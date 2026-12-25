@@ -4775,7 +4775,7 @@ Jr.onclick=()=>{
   tf.hidden=ll.hidden=!qn;
   tf.textContent='Next highlight';
   Vt('#scanhelp').textContent=qn
-    ?'The highlight moves every '+(scanSpeed/1000)+' seconds. Press Enter or Space on “Select highlighted” to choose it. “Next highlight” pauses the movement until you select. Scanning pauses while the bird moves. Escape closes the journal or About.'
+    ?'The highlight moves every '+(scanSpeed/1000)+' seconds. Wait until your choice lights up, then press your switch on “Select highlighted” to choose it. Scanning pauses while the bird moves.'
     :'Keyboard: Tab moves focus, Shift+Tab moves back, Enter or Space activates, Escape closes the journal or About. Switch scan is optional.';
   if(qn){en=null;hl(false,Sh.find(b=>!b.disabled)||moreBtn);ll.focus();startScanTimer();}
   else{clearInterval(jd);en=null;document.querySelectorAll('.scanned').forEach(el=>el.classList.remove('scanned'));showPanels();Jr.focus();}
