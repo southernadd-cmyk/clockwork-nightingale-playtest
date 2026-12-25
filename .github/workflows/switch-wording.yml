@@ -1,0 +1,41 @@
+name: Switch wording checks
+
+on:
+  pull_request:
+
+jobs:
+  wording:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify bundled script and mode-specific instructions
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          import { tmpdir } from 'node:os';
+          import { join } from 'node:path';
+          const html = readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+            .filter(match => !/\bsrc\s*=/.test(match[1]) && (!/\btype\s*=/.test(match[1]) || /\btype\s*=\s*["']module["']/.test(match[1])));
+          assert.ok(scripts.length > 0, 'Expected the inline game script');
+          const dir = mkdtempSync(join(tmpdir(), 'clockwork-check-'));
+          try {
+            scripts.forEach((match, index) => {
+              const file = join(dir, `script-${index}.mjs`);
+              writeFileSync(file, match[2]);
+              execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+            });
+            assert.match(html, /Wait until your choice lights up, then press your switch on “Select highlighted” to choose it/);
+            assert.match(html, /Keyboard: Tab moves focus, Shift\+Tab moves back, Enter or Space activates/);
+            const switchHelp = html.match(/['"]([^'"]*Wait until your choice lights up[^'"]*)['"]/);
+            assert.ok(switchHelp, 'Expected switch-mode instructions');
+            assert.doesNotMatch(switchHelp[1], /\b(?:Space|Enter|Tab|keyboard)\b/i);
+          } finally {
+            rmSync(dir, { recursive: true, force: true });
+          }
+          NODE
