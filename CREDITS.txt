@@ -1,0 +1,138 @@
+THE CLOCKWORK NIGHTINGALE
+18-bird garden playtest: third-party credits
+
+RECORDINGS
+The music-box calls are original. The field recordings remain separately
+licensed as listed below, including the modified ShareAlike excerpts.
+The independently created game code and models are not offered under a
+blanket open-source license by this file.
+
+Common nightingale: Field recording by Joseph Sardin (CC0). Level adjusted and faded. The audio excerpt keeps the source license.
+Source: https://bigsoundbank.com/common-nightingale-2-s3087.html
+Licence: https://creativecommons.org/publicdomain/zero/1.0/
+
+European robin: 120401-132827 Erithacus rubecula.ogg by Gilles San Martin (CC BY-SA 3.0). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license.
+Source: https://commons.wikimedia.org/wiki/File:120401-132827_Erithacus_rubecula.ogg
+Licence: https://creativecommons.org/licenses/by-sa/3.0
+
+Common blackbird: Common blackbird singing denoised.flac by tinga (CC0). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license.
+Source: https://commons.wikimedia.org/wiki/File:Common_blackbird_singing_denoised.flac
+Licence: https://creativecommons.org/publicdomain/zero/1.0/deed.en
+
+Blue tit: CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg by SanoAK: Alexander Kürthy (CC BY-SA 4.0). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license.
+Source: https://commons.wikimedia.org/wiki/File:CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg
+Licence: https://creativecommons.org/licenses/by-sa/4.0
+
+Great tit: Parus major.ogg by Oona Räisänen (Mysid) (Public domain). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license.
+Source: https://commons.wikimedia.org/wiki/File:Parus_major.ogg
+Licence: https://creativecommons.org/publicdomain/mark/1.0/
+
+Eurasian wren: Troglodytes troglodytes song.ogg by Grantus4504 (CC BY-SA 3.0). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license.
+Source: https://commons.wikimedia.org/wiki/File:Troglodytes_troglodytes_song.ogg
+Licence: https://creativecommons.org/licenses/by-sa/3.0
+
+Song thrush: Turdus philomelos in Deutschland.ogg by Toffel (CC BY-SA 3.0). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license.
+Source: https://commons.wikimedia.org/wiki/File:Turdus_philomelos_in_Deutschland.ogg
+Licence: https://creativecommons.org/licenses/by-sa/3.0
+
+House sparrow: Call by Joseph Sardin (CC0 1.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Source: https://commons.wikimedia.org/wiki/File:Joseph_Sardin_-_Passer_domesticus_tschilp_call.oga
+Licence: https://creativecommons.org/publicdomain/zero/1.0/
+
+Common woodpigeon: Call by Jens Kraglund (Sleepytomcat) (Public domain). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Source: https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg
+Licence: https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg
+
+Dunnock: Song by Tim Vochten (CC BY-SA 4.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Source: https://xeno-canto.org/798315
+Licence: https://creativecommons.org/licenses/by-sa/4.0/
+
+Common chaffinch: Song by Sébastien Provost / Sonothèque ADVL (CC0 1.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Source: https://xeno-canto.org/1088506
+Licence: https://creativecommons.org/publicdomain/zero/1.0/
+
+European goldfinch: Song by Gérard Olivier (CC BY-SA 4.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Source: https://commons.wikimedia.org/wiki/File:Carduelis_carduelis_-_Chardonneret_Elegant_-_XC292577.oga
+Licence: https://creativecommons.org/licenses/by-sa/4.0/
+
+European greenfinch: Song by Gérard Olivier (CC BY-SA 4.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Source: https://commons.wikimedia.org/wiki/File:Chloris_chloris_-_Verdier_dEurope_-_XC292576.oga
+Licence: https://creativecommons.org/licenses/by-sa/4.0/
+
+Common starling: Call by Jochem verweij (CC BY-SA 4.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Source: https://commons.wikimedia.org/wiki/File:Sturnus_vulgaris_-_Common_Starling_XC503745.mp3
+Licence: https://creativecommons.org/licenses/by-sa/4.0/
+
+Great spotted woodpecker: Drumming by Latal (CC BY 4.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Source: https://xeno-canto.org/879162
+Licence: https://creativecommons.org/licenses/by/4.0/
+
+Eurasian jay: Call by Joseph Sardin & Axeline T. (CC0 1.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Source: https://bigsoundbank.com/eurasian-jay-1-s3453.html
+Licence: https://creativecommons.org/publicdomain/zero/1.0/
+
+Western jackdaw: Call by Joost van Bruggen (CC BY-SA 4.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Source: https://xeno-canto.org/436939
+Licence: https://creativecommons.org/licenses/by-sa/4.0/
+
+Eurasian magpie: Call by Philippe_Grange (CC0 1.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Source: https://xeno-canto.org/1148526
+Licence: https://creativecommons.org/publicdomain/zero/1.0/
+
+FEATHER TEXTURES
+Feather texture samples: Nightingale, Nachtigall (April 2025) 1.jpg by Romzig (CC0 1.0); robin, Rotkehlchen (März 2025) 2.jpg by Romzig (CC0 1.0); and blackbird, Blackbird (male).jpg by Tony Wills (CC BY 2.5 Generic). The nightingale photo supplied small feather patches separated from the original lighting. The robin and blackbird patches were cropped, desaturated, filtered and blended into new colour and relief textures. No full photographs or external models are included.
+
+Nachtigall (April 2025) 1.jpg: https://commons.wikimedia.org/wiki/File:Nachtigall_(April_2025)_1.jpg
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Rotkehlchen (März 2025) 2.jpg: https://commons.wikimedia.org/wiki/File:Rotkehlchen_(M%C3%A4rz_2025)_2.jpg
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Blackbird (male).jpg: https://commons.wikimedia.org/wiki/File:Blackbird_(male).jpg
+CC BY 2.5 Generic: https://creativecommons.org/licenses/by/2.5/
+
+BUNDLED SOFTWARE
+meshoptimizer decoder 1.3.0
+MIT License
+
+Copyright (c) 2016-2026 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Three.js license:
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
