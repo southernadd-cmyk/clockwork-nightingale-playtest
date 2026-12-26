@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,"><title>The Clockwork Nightingale | 18-Bird Garden Preview</title>
 <style>
-:root{--bg:#101714;--panel:#19231d;--ink:#f6ebd4;--soft:#c0cbbd;--dim:#a7b4a6;--brass:#edc58b;--line:#38473c;--deep:#111a16;--radius:17px}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 62% -20%,#2e3d32,transparent 57%),var(--bg);font:15px/1.45 system-ui,sans-serif}button{font:inherit;cursor:pointer}button:disabled{cursor:default;opacity:.56}a{color:var(--brass)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #fff0b7;outline-offset:3px}.wrap{max-width:1320px;margin:auto;padding:26px clamp(14px,4vw,60px) 24px}.header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.kicker,.micro{font-size:10px;font-weight:700;letter-spacing:.19em;text-transform:uppercase;color:var(--brass)}.kicker{display:flex;align-items:center;gap:8px}.mark{display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:var(--brass);box-shadow:0 0 17px #dfb97a9b}h1,h2,p{margin:0}h1{font:400 clamp(28px,4.2vw,54px)/1.05 Georgia,serif;margin-top:6px;letter-spacing:-.035em}h2{font:400 29px/1.1 Georgia,serif}.quiet{border:1px solid #5a6b5e;color:var(--ink);background:var(--deep);border-radius:999px;padding:10px 14px;white-space:nowrap;min-height:44px}.quiet:hover{border-color:var(--brass)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,355px);gap:17px;align-items:stretch}.window,.controls{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}.window{display:flex;flex-direction:column;margin:0}.view{height:clamp(420px,52vw,540px);position:relative;isolation:isolate;overflow:hidden;background:#263e3a}.landscape,.vignette,canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.vignette{z-index:1;box-shadow:inset 0 -95px 90px -35px #080f0cc7,inset 0 80px 70px -52px #080f0cc0}.view canvas{z-index:2}.stage-top{position:absolute;top:13px;left:13px;right:13px;display:flex;justify-content:space-between;gap:8px;z-index:3;pointer-events:none}.chip{padding:7px 10px;background:#101b18ed;border:1px solid #a0baa06c;border-radius:999px;color:#e1eadd;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.chip.bird{color:#ffdb9b;border-color:#e8c38877}.stage-note{z-index:3;position:absolute;bottom:10px;left:14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:#ecf1e7;text-shadow:0 2px 5px #000}.caption{min-height:77px;padding:12px 15px;display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:start;gap:10px;border-top:1px solid var(--line);font-size:13px;color:var(--soft);flex:1}.caption .micro{color:#a9c5ad;margin-top:3px}.status-title{font-size:15px;font-weight:700;color:var(--ink)}.controls{position:relative;display:flex;flex-direction:column;padding:18px 18px 15px}.controls-head{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}.controls-head svg{width:58px;height:58px;flex:none;color:var(--brass);margin-right:-2px}.controls-head .micro{display:block;margin-bottom:5px}.description{font-size:13px;color:var(--soft);margin:7px 0 13px}.hint{padding:10px 11px;border:1px solid #766341;background:#322e22;color:#ffe8bb;border-radius:9px;font-size:13px;margin-bottom:13px}.hint .micro{margin-right:4px}.slots{display:flex;gap:7px;margin:5px 0 11px}.slot{min-height:47px;flex:1 1 0;display:flex;flex-direction:column;justify-content:center;padding:4px 8px;background:#101a15;border:1px dashed #637565;border-radius:7px;color:var(--soft);font-size:13px}.slot.filled{border-style:solid;border-color:#b8996d;color:#fff0ce;background:#342d21}.slot .micro{color:#a9bdad;letter-spacing:.11em;font-size:9px}.slot.filled .micro{color:#dfc397}.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.note{padding:7px 2px;border:1px solid #637568;border-radius:8px;background:#26352a;color:#fff0d4;min-width:0;min-height:53px;font-weight:650;font-size:14px}.note svg{display:block;width:25px;height:16px;margin:0 auto 4px;stroke:var(--brass);fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.note:hover:not(:disabled){background:#35493a;border-color:var(--brass)}.buttons{display:grid;grid-template-columns:1.8fr 1fr;gap:7px;margin-top:10px}.wind,.clear{min-height:45px;border-radius:8px;font-weight:700;padding:8px}.wind{background:var(--brass);border:1px solid #f9d494;color:#231b12}.wind:hover:not(:disabled){background:#ffda9e}.clear{background:#131d17;border:1px solid #53685a;color:var(--ink)}.clear:hover:not(:disabled){border-color:var(--brass)}.scanrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.scanbtn{color:#e5eadd;background:none;border:1px solid #53695a;border-radius:7px;padding:7px 10px;min-height:40px;font-size:12px;font-weight:650}.scanbtn:hover{border-color:var(--brass)}.scanned{outline:3px solid #fff3a3;outline-offset:1px}.instructions{font-size:11.5px;color:var(--soft);margin-top:7px}.log{color:#b6ccbb;font-size:12px;padding-top:10px;margin-top:auto}.footer{margin-top:14px;color:var(--soft);font-size:12px}.footer summary{cursor:pointer;color:var(--brass);width:max-content;padding:7px 0}.footer details p{max-width:76ch;margin:0 0 6px}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
+:root{--bg:#101714;--panel:#19231d;--ink:#f6ebd4;--soft:#c0cbbd;--dim:#a7b4a6;--brass:#edc58b;--line:#38473c;--deep:#111a16;--radius:17px}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 62% -20%,#2e3d32,transparent 57%),var(--bg);font:15px/1.45 system-ui,sans-serif}button{font:inherit;cursor:pointer}button:disabled{cursor:default;opacity:.56}a{color:var(--brass)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #fff0b7;outline-offset:3px}.wrap{max-width:1320px;margin:auto;padding:26px clamp(14px,4vw,60px) 24px}.header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.kicker,.micro{font-size:10px;font-weight:700;letter-spacing:.19em;text-transform:uppercase;color:var(--brass)}.kicker{display:flex;align-items:center;gap:8px}.mark{display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:var(--brass);box-shadow:0 0 17px #dfb97a9b}h1,h2,p{margin:0}h1{font:400 clamp(28px,4.2vw,54px)/1.05 Georgia,serif;margin-top:6px;letter-spacing:-.035em}h2{font:400 29px/1.1 Georgia,serif}.quiet{border:1px solid #5a6b5e;color:var(--ink);background:var(--deep);border-radius:999px;padding:10px 14px;white-space:nowrap;min-height:44px}.quiet:hover{border-color:var(--brass)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,355px);gap:17px;align-items:stretch}.window,.controls{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}.window{display:flex;flex-direction:column;margin:0}.view{height:clamp(420px,52vw,540px);position:relative;isolation:isolate;overflow:hidden;background:#263e3a}.landscape,.vignette,canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.vignette{z-index:1;box-shadow:inset 0 -95px 90px -35px #080f0cc7,inset 0 80px 70px -52px #080f0cc0}.view canvas,.still-scene{z-index:2}.still-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.stage-top{position:absolute;top:13px;left:13px;right:13px;display:flex;justify-content:space-between;gap:8px;z-index:3;pointer-events:none}.chip{padding:7px 10px;background:#101b18ed;border:1px solid #a0baa06c;border-radius:999px;color:#e1eadd;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.chip.bird{color:#ffdb9b;border-color:#e8c38877}.stage-note{z-index:3;position:absolute;bottom:10px;left:14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:#ecf1e7;text-shadow:0 2px 5px #000}.caption{min-height:77px;padding:12px 15px;display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:start;gap:10px;border-top:1px solid var(--line);font-size:13px;color:var(--soft);flex:1}.caption .micro{color:#a9c5ad;margin-top:3px}.status-title{font-size:15px;font-weight:700;color:var(--ink)}.controls{position:relative;display:flex;flex-direction:column;padding:18px 18px 15px}.controls-head{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}.controls-head svg{width:58px;height:58px;flex:none;color:var(--brass);margin-right:-2px}.controls-head .micro{display:block;margin-bottom:5px}.description{font-size:13px;color:var(--soft);margin:7px 0 13px}.hint{padding:10px 11px;border:1px solid #766341;background:#322e22;color:#ffe8bb;border-radius:9px;font-size:13px;margin-bottom:13px}.hint .micro{margin-right:4px}.slots{display:flex;gap:7px;margin:5px 0 11px}.slot{min-height:47px;flex:1 1 0;display:flex;flex-direction:column;justify-content:center;padding:4px 8px;background:#101a15;border:1px dashed #637565;border-radius:7px;color:var(--soft);font-size:13px}.slot.filled{border-style:solid;border-color:#b8996d;color:#fff0ce;background:#342d21}.slot .micro{color:#a9bdad;letter-spacing:.11em;font-size:9px}.slot.filled .micro{color:#dfc397}.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.note{padding:7px 2px;border:1px solid #637568;border-radius:8px;background:#26352a;color:#fff0d4;min-width:0;min-height:53px;font-weight:650;font-size:14px}.note svg{display:block;width:25px;height:16px;margin:0 auto 4px;stroke:var(--brass);fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.note:hover:not(:disabled){background:#35493a;border-color:var(--brass)}.buttons{display:grid;grid-template-columns:1.8fr 1fr;gap:7px;margin-top:10px}.wind,.clear{min-height:45px;border-radius:8px;font-weight:700;padding:8px}.wind{background:var(--brass);border:1px solid #f9d494;color:#231b12}.wind:hover:not(:disabled){background:#ffda9e}.clear{background:#131d17;border:1px solid #53685a;color:var(--ink)}.clear:hover:not(:disabled){border-color:var(--brass)}.scanrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.scanbtn{color:#e5eadd;background:none;border:1px solid #53695a;border-radius:7px;padding:7px 10px;min-height:40px;font-size:12px;font-weight:650}.scanbtn:hover{border-color:var(--brass)}.scanned{outline:3px solid #fff3a3;outline-offset:1px}.instructions{font-size:11.5px;color:var(--soft);margin-top:7px}.log{color:#b6ccbb;font-size:12px;padding-top:10px;margin-top:auto}.footer{margin-top:14px;color:var(--soft);font-size:12px}.footer summary{cursor:pointer;color:var(--brass);width:max-content;padding:7px 0}.footer details p{max-width:76ch;margin:0 0 6px}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
 @media(max-width:830px){.wrap{padding-top:17px}.header{margin-bottom:14px}.layout{grid-template-columns:minmax(0,1fr) minmax(264px,310px);gap:10px}.controls{padding:14px}.view{height:430px}.controls-head svg{width:48px;height:48px}}
 @media(max-width:650px){.layout{grid-template-columns:minmax(0,1fr)}.window{order:0}.controls{order:1}.view{height:clamp(220px,59vw,315px)}.caption{min-height:58px;padding:8px 12px;font-size:11.5px;gap:7px}.status-title{font-size:13px}.caption .micro{font-size:9px}.stage-top{top:8px;left:8px;right:8px}.chip{font-size:8px;padding:5px 7px}.stage-note{bottom:7px;left:8px;font-size:8px}.quiet{font-size:12px;padding:8px 10px}.kicker{font-size:9px}.mark{width:6px;height:6px}.controls-head svg{height:40px}.header{gap:9px}.description{margin:5px 0 8px}.hint{margin-bottom:8px}.slots{margin-bottom:8px}}
 
@@ -22,7 +22,7 @@ button{scroll-margin:14px}
 html.hub-large-text body{font-size:18px}html.hub-large-text .description,html.hub-large-text .hint,html.hub-large-text .caption,html.hub-large-text .instructions,html.hub-large-text .log{font-size:16px}html.hub-large-text .scanbtn,html.hub-large-text .note,html.hub-large-text .wind,html.hub-large-text .clear{min-height:52px}
 html.hub-high-contrast{--bg:#000;--panel:#000;--ink:#fff;--soft:#fff;--dim:#e8e8e8;--brass:#ffd75e;--line:#fff;--deep:#000}
 html.hub-high-contrast .window,html.hub-high-contrast .controls,html.hub-high-contrast .hint,html.hub-high-contrast .slot{border-color:#fff;background:#000;color:#fff}
-html.hub-reduced-motion *,html.hub-reduced-motion *::before,html.hub-reduced-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.still-mode *,html.still-mode *::before,html.still-mode *::after,html.hub-reduced-motion *,html.hub-reduced-motion *::before,html.hub-reduced-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 </style></head><body><main class="wrap">
 <header class="header"><div><div class="kicker"><span class="mark"></span> Garden window <span class="preview-tag">18-bird playtest</span></div><h1>The Clockwork Nightingale</h1></div><button class="quiet" id="mute" aria-pressed="true">Sound on</button></header>
 <div class="layout"><figure class="window"><div id="view" class="view" aria-hidden="true">
@@ -31,7 +31,7 @@ html.hub-reduced-motion *,html.hub-reduced-motion *::before,html.hub-reduced-mot
 <g fill="#e8eed6" opacity=".63"><circle cx="82" cy="73" r="1"/><circle cx="185" cy="109" r=".8"/><circle cx="212" cy="47" r="1.1"/><circle cx="321" cy="116" r=".75"/><circle cx="404" cy="81" r="1"/><circle cx="482" cy="33" r=".85"/><circle cx="552" cy="117" r="1.3"/><circle cx="741" cy="50" r=".84"/><circle cx="786" cy="163" r="1"/><circle cx="722" cy="206" r="1.2"/><circle cx="809" cy="96" r=".95"/><circle cx="132" cy="168" r=".9"/></g>
 <path fill="#34564e" opacity=".6" d="M0 268Q94 208 194 255T359 279Q481 242 562 281T720 271Q777 241 850 253V545H0Z"/><path fill="#325448" opacity=".73" d="M0 336Q77 307 151 326T326 337Q459 280 571 321T728 332Q808 290 850 318V545H0Z"/><path fill="url(#field)" d="M0 396Q119 345 232 380T434 378Q596 344 694 404T850 369V545H0Z"/>
 <g fill="#102821" stroke="#142d24" stroke-width="2" opacity=".75"><path d="M0 449Q54 435 78 459T160 486Q207 492 218 545H0Zm850-24q-58 1-88 42t-88 42q-24 4-40 36h216Z"/><path fill="none" d="M50 500q26-110-7-201m15 110Q5 386 11 341m47 64q39-44 36-73m-29 125q32-24 47-56m-78 46q-8-25-30-42m788 82q21-69 2-172m-28 150q-38-46-35-84m59 46q38-32 49-64m-34 43q-26-20-28-51"/><path d="M44 301q2-17-14-29-3 20 14 29m49 37q23-1 24-28-20 4-24 28m-74 34q-3-14-18-20-1 13 18 20m87 39q22-1 27-23-19 1-27 23m689-91q18-13 13-32-14 8-13 32m-54 100q-24-2-28-24 22 3 28 24m88-19q24-5 26-26-20 2-26 26m-51-24q-18-10-18-31 16 12 18 31"/></g>
-<rect width="850" height="545" fill="url(#grain)" opacity=".4" style="mix-blend-mode:soft-light"/></svg><div class="vignette"></div>
+<rect width="850" height="545" fill="url(#grain)" opacity=".4" style="mix-blend-mode:soft-light"/></svg><div class="vignette"></div><img id="still-scene" class="still-scene" width="535" height="345" alt="" hidden>
 <div class="stage-top"><span class="chip" id="phase">Loading</span><span class="chip bird" id="species" hidden>Common nightingale · 3D</span></div><div class="stage-note">The garden window</div></div>
 <figcaption class="caption"><span class="micro">Field notes</span><div id="status" role="status" aria-live="polite" aria-atomic="true"><div class="status-title" id="status-title">Opening the window</div><div id="status-text">Preparing the scene.</div></div></figcaption></figure>
 <section class="controls" aria-labelledby="compose"><div class="controls-head"><div><span class="micro">Music box</span><h2 id="compose">Make a call</h2></div><svg viewBox="0 0 68 68" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="34" cy="34" r="31" opacity=".4"/><circle cx="34" cy="34" r="26" opacity=".45" stroke-dasharray="1 4"/><path d="M13 41h42v8H13zm7-2v-7h29v7m-24-8 8-5 7 1 4-9 6 3-4 4-1 5m-9-3-12-6 1 8m-11 6h40m-30 10-3 5m26-5 3 5M27 16q-10 2-12 10m13-5q-6 0-8 6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -40,7 +40,7 @@ html.hub-reduced-motion *,html.hub-reduced-motion *::before,html.hub-reduced-mot
 <div class="notes" role="group" aria-label="Music box notes"><button class="note" data-note="Rise" data-scan disabled><svg viewBox="0 0 26 16" aria-hidden="true"><path d="m2 13 7-6 5 2 9-7m-7 0h7v7"/></svg>Rise</button><button class="note" data-note="Trill" data-scan disabled><svg viewBox="0 0 26 16" aria-hidden="true"><path d="m2 11 4-6 4 6 4-6 4 6 4-6 2 4"/></svg>Trill</button><button class="note" data-note="Hold" data-scan disabled><svg viewBox="0 0 26 16" aria-hidden="true"><path d="M3 8h20M3 5v6m20-6v6"/></svg>Hold</button></div>
 <div class="buttons"><button class="wind" id="wind" data-scan disabled>Wind the key</button><button class="clear" id="clear" data-scan disabled>Clear notes</button></div>
 <div class="scanrow"><button class="scanbtn" id="scan" aria-pressed="false">Switch scan: off</button><button class="scanbtn" id="step" hidden>Next highlight</button><button class="scanbtn" id="activate" hidden>Select highlighted</button></div><p class="instructions" id="scanhelp">Keyboard: Tab moves focus, Shift+Tab moves back, Enter or Space activates, Escape closes the journal or About. Switch scan is optional.</p><button class="scanbtn" id="more" type="button" aria-expanded="false">More choices</button><div class="more-panel" id="more-panel" hidden><button class="scanbtn" id="repeat" type="button">Repeat information</button><button class="scanbtn" id="settings-open" type="button">Settings</button><button class="scanbtn" id="exit-hub" type="button" hidden>Exit to hub</button><button class="scanbtn" id="back-call" type="button">Back to call</button></div><div class="more-panel" id="settings-panel" hidden><button class="scanbtn" id="speech" type="button" aria-pressed="false">Speech: off</button><button class="scanbtn" id="scan-speed" type="button">Scan speed: 3 seconds</button><button class="scanbtn" id="back-more" type="button">Back</button></div><p class="log" id="log">Journal · no visits yet</p><button class="quiet journal-toggle" id="journal-toggle" type="button" aria-expanded="false" aria-controls="journal-panel">Open journal</button></section></div>
-<section class="journal-panel" id="journal-panel" aria-labelledby="journal-title" hidden><h2 id="journal-title">The field journal</h2><p class="journal-sub">Start with 12 calls, using two or three notes. Find any two window birds to unlock six more calls in the hedge. The journal keeps your discoveries in this browser.</p><button class="quiet journal-toggle" id="journal-filter" type="button" aria-pressed="false" hidden>Show only birds you have seen</button><ul class="journal-grid"><li id="entry-nightingale" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-robin" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-blackbird" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-bluetit" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-greattit" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-wren" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-thrush" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-sparrow" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-woodpigeon" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-dunnock" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-chaffinch" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-goldfinch" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-greenfinch" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-starling" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-woodpecker" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-jay" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-jackdaw" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-magpie" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li></ul></section><footer class="footer"><details id="about"><summary>About this playtest &amp; credits</summary><button class="quiet journal-toggle" type="button" id="load-detail" aria-describedby="detail-state" hidden>Load original nightingale detail</button><p class="right-note" id="detail-state" role="status" tabindex="-1" hidden>Quick detail is the default here. Optional original detail downloads about 3.5 MB and applies on the next call once ready.</p><p>Both nightingale detail levels use the original keyframed animation and recording. Quick detail uses lighter meshes and smaller textures. You can load the original detail separately; it will appear only on a later call, never during the flight. The robin and adult male blackbird use photo-based textures. Fifteen other birds have hand-shaped, layered feather models on a shared rig. Their approach and landing timing varies by bird. These are stylised models, not full flight studies. The robin and blackbird now have distinct approaches and landings. The robin flutters up to the sill and folds quickly; the blackbird brakes with a wider flare and settles with a tail flick. Both are field-inspired, game-authored motion. The nightingale keeps its original motion. The notes are game rules, not a way to call wild birds.</p><ul><li>Common nightingale: <a href="https://bigsoundbank.com/common-nightingale-2-s3087.html">Field recording</a> by Joseph Sardin (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>). Level adjusted and faded. The audio excerpt keeps the source license. </li><li>European robin: <a href="https://commons.wikimedia.org/wiki/File:120401-132827_Erithacus_rubecula.ogg">120401-132827 Erithacus rubecula.ogg</a> by Gilles San Martin (<a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/robin/">Species reference</a>.</li><li>Common blackbird: <a href="https://commons.wikimedia.org/wiki/File:Common_blackbird_singing_denoised.flac">Common blackbird singing denoised.flac</a> by tinga (<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/blackbird">Species reference</a>.</li><li>Blue tit: <a href="https://commons.wikimedia.org/wiki/File:CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg">CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg</a> by SanoAK: Alexander Kürthy (<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/blue-tit/">Species reference</a>.</li><li>Great tit: <a href="https://commons.wikimedia.org/wiki/File:Parus_major.ogg">Parus major.ogg</a> by Oona Räisänen ( Mysid ) (<a href="https://creativecommons.org/publicdomain/mark/1.0/">Public domain</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/great-tit">Species reference</a>.</li><li>Eurasian wren: <a href="https://commons.wikimedia.org/wiki/File:Troglodytes_troglodytes_song.ogg">Troglodytes troglodytes song.ogg</a> by Grantus4504 (<a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/wren/">Species reference</a>.</li><li>Song thrush: <a href="https://commons.wikimedia.org/wiki/File:Turdus_philomelos_in_Deutschland.ogg">Turdus philomelos in Deutschland.ogg</a> by Toffel (<a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/song-thrush">Species reference</a>.</li><li>House sparrow: <a href="https://commons.wikimedia.org/wiki/File:Joseph_Sardin_-_Passer_domesticus_tschilp_call.oga">Call</a> by Joseph Sardin (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/most-common-garden-birds-uk">Species reference</a>.</li><li>Common woodpigeon: <a href="https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg">Call</a> by Jens Kraglund (Sleepytomcat) (<a href="https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg">Public domain</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.nhm.ac.uk/discover/bird-song-identification-common-garden-birds.html">Species reference</a>.</li><li>Dunnock: <a href="https://xeno-canto.org/798315">Song</a> by Tim Vochten (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/identifying-birds/small-brown-birds-you-might-see-in-your-garden">Species reference</a>.</li><li>Common chaffinch: <a href="https://xeno-canto.org/1088506">Song</a> by Sébastien Provost / Sonothèque ADVL (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/chaffinch">Species reference</a>.</li><li>European goldfinch: <a href="https://commons.wikimedia.org/wiki/File:Carduelis_carduelis_-_Chardonneret_Elegant_-_XC292577.oga">Song</a> by Gérard Olivier (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/types-of-uk-finches-and-tits">Species reference</a>.</li><li>European greenfinch: <a href="https://commons.wikimedia.org/wiki/File:Chloris_chloris_-_Verdier_dEurope_-_XC292576.oga">Song</a> by Gérard Olivier (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/greenfinch">Species reference</a>.</li><li>Common starling: <a href="https://commons.wikimedia.org/wiki/File:Sturnus_vulgaris_-_Common_Starling_XC503745.mp3">Call</a> by Jochem verweij (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/most-common-garden-birds-uk">Species reference</a>.</li><li>Great spotted woodpecker: <a href="https://xeno-canto.org/879162">Drumming</a> by Latal (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/sounds-of-spring/sounds-of-woodlands">Species reference</a>.</li><li>Eurasian jay: <a href="https://bigsoundbank.com/eurasian-jay-1-s3453.html">Call</a> by Joseph Sardin &amp; Axeline T. (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/sounds-of-spring/sounds-of-woodlands">Species reference</a>.</li><li>Western jackdaw: <a href="https://xeno-canto.org/436939">Call</a> by Joost van Bruggen (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.nhm.ac.uk/discover/bird-song-identification-common-garden-birds.html">Species reference</a>.</li><li>Eurasian magpie: <a href="https://xeno-canto.org/1148526">Call</a> by Philippe_Grange (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/most-common-garden-birds-uk">Species reference</a>.</li></ul><p>Feather texture samples: Nightingale, <a href="https://commons.wikimedia.org/wiki/File:Nachtigall_(April_2025)_1.jpg">Nachtigall (April 2025) 1.jpg</a> by Romzig (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>); robin, <a href="https://commons.wikimedia.org/wiki/File:Rotkehlchen_(M%C3%A4rz_2025)_2.jpg">Rotkehlchen (März 2025) 2.jpg</a> by Romzig (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>); and blackbird, <a href="https://commons.wikimedia.org/wiki/File:Blackbird_(male).jpg">Blackbird (male).jpg</a> by Tony Wills (<a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5 Generic</a>). The nightingale photo supplied small feather patches separated from the original lighting. The robin and blackbird patches were cropped, desaturated, filtered and blended into new colour and relief textures. No full photographs or external models are included.</p> <p><a href="./CREDITS.txt">Full recording, texture and software credits</a>.</p></details></footer>
+<section class="journal-panel" id="journal-panel" aria-labelledby="journal-title" hidden><h2 id="journal-title">The field journal</h2><p class="journal-sub">Start with 12 calls, using two or three notes. Find any two window birds to unlock six more calls in the hedge. The journal keeps your discoveries in this browser.</p><button class="quiet journal-toggle" id="journal-filter" type="button" aria-pressed="false" hidden>Show only birds you have seen</button><button class="quiet journal-toggle" id="journal-close" type="button">Close journal</button><ul class="journal-grid"><li id="entry-nightingale" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-robin" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-blackbird" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-bluetit" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-greattit" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-wren" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-thrush" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-sparrow" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-woodpigeon" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-dunnock" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-chaffinch" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-goldfinch" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-greenfinch" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-starling" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-woodpecker" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-jay" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-jackdaw" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li><li id="entry-magpie" class="entry"><span class="entry-mark"></span><span class="entry-name"></span><span class="entry-latin"></span><p class="entry-clue"></p><span class="entry-notes"></span></li></ul></section><footer class="footer"><details id="about"><summary>About this playtest &amp; credits</summary><button class="quiet journal-toggle" type="button" id="load-detail" aria-describedby="detail-state" hidden>Load original nightingale detail</button><p class="right-note" id="detail-state" role="status" tabindex="-1" hidden>Quick detail is the default here. Optional original detail downloads about 3.5 MB and applies on the next call once ready.</p><p>Both nightingale detail levels use the original keyframed animation and recording. Quick detail uses lighter meshes and smaller textures. You can load the original detail separately; it will appear only on a later call, never during the flight. The robin and adult male blackbird use photo-based textures. Fifteen other birds have hand-shaped, layered feather models on a shared rig. Their approach and landing timing varies by bird. These are stylised models, not full flight studies. The robin and blackbird now have distinct approaches and landings. The robin flutters up to the sill and folds quickly; the blackbird brakes with a wider flare and settles with a tail flick. Both are field-inspired, game-authored motion. The nightingale keeps its original motion. The notes are game rules, not a way to call wild birds.</p><ul><li>Common nightingale: <a href="https://bigsoundbank.com/common-nightingale-2-s3087.html">Field recording</a> by Joseph Sardin (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>). Level adjusted and faded. The audio excerpt keeps the source license. </li><li>European robin: <a href="https://commons.wikimedia.org/wiki/File:120401-132827_Erithacus_rubecula.ogg">120401-132827 Erithacus rubecula.ogg</a> by Gilles San Martin (<a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/robin/">Species reference</a>.</li><li>Common blackbird: <a href="https://commons.wikimedia.org/wiki/File:Common_blackbird_singing_denoised.flac">Common blackbird singing denoised.flac</a> by tinga (<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/blackbird">Species reference</a>.</li><li>Blue tit: <a href="https://commons.wikimedia.org/wiki/File:CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg">CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg</a> by SanoAK: Alexander Kürthy (<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/blue-tit/">Species reference</a>.</li><li>Great tit: <a href="https://commons.wikimedia.org/wiki/File:Parus_major.ogg">Parus major.ogg</a> by Oona Räisänen ( Mysid ) (<a href="https://creativecommons.org/publicdomain/mark/1.0/">Public domain</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/great-tit">Species reference</a>.</li><li>Eurasian wren: <a href="https://commons.wikimedia.org/wiki/File:Troglodytes_troglodytes_song.ogg">Troglodytes troglodytes song.ogg</a> by Grantus4504 (<a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/wren/">Species reference</a>.</li><li>Song thrush: <a href="https://commons.wikimedia.org/wiki/File:Turdus_philomelos_in_Deutschland.ogg">Turdus philomelos in Deutschland.ogg</a> by Toffel (<a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/song-thrush">Species reference</a>.</li><li>House sparrow: <a href="https://commons.wikimedia.org/wiki/File:Joseph_Sardin_-_Passer_domesticus_tschilp_call.oga">Call</a> by Joseph Sardin (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/most-common-garden-birds-uk">Species reference</a>.</li><li>Common woodpigeon: <a href="https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg">Call</a> by Jens Kraglund (Sleepytomcat) (<a href="https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg">Public domain</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.nhm.ac.uk/discover/bird-song-identification-common-garden-birds.html">Species reference</a>.</li><li>Dunnock: <a href="https://xeno-canto.org/798315">Song</a> by Tim Vochten (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/identifying-birds/small-brown-birds-you-might-see-in-your-garden">Species reference</a>.</li><li>Common chaffinch: <a href="https://xeno-canto.org/1088506">Song</a> by Sébastien Provost / Sonothèque ADVL (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/chaffinch">Species reference</a>.</li><li>European goldfinch: <a href="https://commons.wikimedia.org/wiki/File:Carduelis_carduelis_-_Chardonneret_Elegant_-_XC292577.oga">Song</a> by Gérard Olivier (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/types-of-uk-finches-and-tits">Species reference</a>.</li><li>European greenfinch: <a href="https://commons.wikimedia.org/wiki/File:Chloris_chloris_-_Verdier_dEurope_-_XC292576.oga">Song</a> by Gérard Olivier (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/greenfinch">Species reference</a>.</li><li>Common starling: <a href="https://commons.wikimedia.org/wiki/File:Sturnus_vulgaris_-_Common_Starling_XC503745.mp3">Call</a> by Jochem verweij (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/most-common-garden-birds-uk">Species reference</a>.</li><li>Great spotted woodpecker: <a href="https://xeno-canto.org/879162">Drumming</a> by Latal (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/sounds-of-spring/sounds-of-woodlands">Species reference</a>.</li><li>Eurasian jay: <a href="https://bigsoundbank.com/eurasian-jay-1-s3453.html">Call</a> by Joseph Sardin &amp; Axeline T. (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/birds-and-wildlife/sounds-of-spring/sounds-of-woodlands">Species reference</a>.</li><li>Western jackdaw: <a href="https://xeno-canto.org/436939">Call</a> by Joost van Bruggen (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.nhm.ac.uk/discover/bird-song-identification-common-garden-birds.html">Species reference</a>.</li><li>Eurasian magpie: <a href="https://xeno-canto.org/1148526">Call</a> by Philippe_Grange (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license. <a href="https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/most-common-garden-birds-uk">Species reference</a>.</li></ul><p>Feather texture samples: Nightingale, <a href="https://commons.wikimedia.org/wiki/File:Nachtigall_(April_2025)_1.jpg">Nachtigall (April 2025) 1.jpg</a> by Romzig (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>); robin, <a href="https://commons.wikimedia.org/wiki/File:Rotkehlchen_(M%C3%A4rz_2025)_2.jpg">Rotkehlchen (März 2025) 2.jpg</a> by Romzig (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>); and blackbird, <a href="https://commons.wikimedia.org/wiki/File:Blackbird_(male).jpg">Blackbird (male).jpg</a> by Tony Wills (<a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5 Generic</a>). The nightingale photo supplied small feather patches separated from the original lighting. The robin and blackbird patches were cropped, desaturated, filtered and blended into new colour and relief textures. No full photographs or external models are included.</p> <p><a href="./CREDITS.txt">Full recording, texture and software credits</a>.</p></details></footer>
 </main>
 
 <script>
@@ -4680,7 +4680,11 @@ const hubMode=(()=>{try{return window.parent!==window&&window.parent.location.or
 let hubAutoScan=true,hubSpaceBrake=true,hubWaitForSpeech=false,hubParking='off',hubLoops=2,hubInputMs=50,hubParked=false,hubNeutral=false,hubLoopsDone=0,hubSpeaking=false,hubLastPress=0;
 let voicePrefs={rate:1,pitch:1,volume:1,voiceName:null,voiceIndex:0};
 function hubPost(msg){if(hubMode)try{window.parent.postMessage(msg,location.origin);}catch{}}
-function hubScanHelp(){Vt('#scanhelp').textContent='The highlight moves every '+(scanSpeed/1000)+' seconds. Wait until your choice lights up, then press your switch on “Select highlighted” to choose it. Scanning pauses while the bird moves.';}
+function hubScanHelp(){
+  Vt('#scanhelp').textContent=hubAutoScan
+    ?'The highlight moves every '+(scanSpeed/1000)+' seconds. Wait until your choice lights up, then press your switch on “Select highlighted” to choose it. Scanning pauses while a call plays.'
+    :'Use your next switch to move the highlight and your select switch to choose. The highlight does not advance on its own.';
+}
 function applyHubScan(st){
   if(!st||typeof st!=='object'||Array.isArray(st))return;
   if(typeof st.autoScan==='boolean')hubAutoScan=st.autoScan;
@@ -4694,7 +4698,7 @@ function applyHubScan(st){
   qn=true;scanManual=!hubAutoScan;hubParked=false;
   Jr.setAttribute('aria-pressed',String(hubAutoScan));
   Jr.textContent='Automatic scanning: '+(hubAutoScan?'on':'off');
-  tf.hidden=ll.hidden=false;tf.textContent=hubAutoScan?'Next highlight':'Next highlight';
+  tf.hidden=ll.hidden=false;tf.textContent='Next highlight';
   exitBtn.hidden=false;
   updateSpeedBtn();hubScanHelp();
   document.documentElement.dataset.hubScan=JSON.stringify({autoScan:hubAutoScan,scanSpeed,spaceBrake:hubSpaceBrake,waitForSpeech:hubWaitForSpeech,parking:hubParking,loops:hubLoops,inputMs:hubInputMs});
@@ -4715,7 +4719,7 @@ function applyHubDisplay(st){
   const root=document.documentElement;
   if(typeof st.highContrast==='boolean')root.classList.toggle('hub-high-contrast',st.highContrast);
   if(typeof st.largeText==='boolean')root.classList.toggle('hub-large-text',st.largeText);
-  if(typeof st.reducedMotion==='boolean'){root.classList.toggle('hub-reduced-motion',st.reducedMotion);root.dataset.reducedMotion=String(st.reducedMotion);}
+  if(typeof st.reducedMotion==='boolean'){root.classList.toggle('hub-reduced-motion',st.reducedMotion);root.dataset.reducedMotion=String(st.reducedMotion);hubReducedMotion=st.reducedMotion;updatePresentation();}
   const colours={yellow:'#fff3a3',cyan:'#7ff3ff',white:'#ffffff',pink:'#ffb7e3'};
   if(colours[st.highlight])root.style.setProperty('--scan-highlight',colours[st.highlight]);
   document.documentElement.dataset.hubDisplay=JSON.stringify(st);
@@ -4769,14 +4773,14 @@ function scanItems(){
   let items;
   if(scanGroup==='more')items=[repeatBtn,journalBtn,settingsBtn,exitBtn,backCallBtn];
   else if(scanGroup==='settings')items=[rl,speechBtn,speedBtn,Jr,backMoreBtn];
-  else if(scanGroup==='journal')items=[filterBtn,journalBtn,repeatBtn,backCallBtn];
+  else if(scanGroup==='journal')items=[filterBtn,Vt('#journal-close')];
   else items=[...Sh,ol,Mh,moreBtn];
-  return items.filter(el=>el&&!el.disabled&&!el.hidden);
+  return items.filter(el=>el&&!el.disabled&&!el.closest('[hidden]')&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
 }
 function hl(advance=false,target=null){
   showPanels();
   const items=scanItems();
-  if(!items.length)return;
+  if(!items.length){en=null;document.querySelectorAll('button.scanned').forEach(el=>el.classList.remove('scanned'));ll.setAttribute('aria-label','Select highlighted: nothing yet');return;}
   const prev=en;
   if(hubMode&&hubNeutral&&!target){
     if(!advance){en=null;document.querySelectorAll('button.scanned').forEach(el=>el.classList.remove('scanned'));ll.setAttribute('aria-label','Select highlighted: nothing yet');return;}
@@ -4821,16 +4825,18 @@ function repeatInfo(){
   speakAlways(text);
 }
 function focusCallStart(){
-  if(qn){scanGroup='call';scanManual=false;hl(false,Sh[0]);ll.focus();startScanTimer();}
-  else if(!Sh[0].disabled)Sh[0].focus();
+  if(qn){if(scanGroup!=='call')return;hl(false,Sh[0]);ll.focus();startScanTimer();}
+  else if(!Sh[0].disabled&&Vt('#journal-panel').hidden)Sh[0].focus();
 }
 function focusAfterState(state){
+  // A finished call must not pull the scan out of an open journal or menu.
+  if(scanGroup!=='call'||!Vt('#journal-panel').hidden)return;
   const active=document.activeElement;
   const ours=qn?active===ll:[ol,Mh,ll,document.body].includes(active);
   if(!ours)return;
   if(state==='miss'||state==='locked')focusCallStart();
   else if(state==='landed'){
-    if(qn){scanGroup='call';scanManual=false;hl(false,ol);ll.focus();startScanTimer();}
+    if(qn){hl(false,ol);ll.focus();startScanTimer();}
     else if(!ol.disabled)ol.focus();
   }
 }
@@ -4865,7 +4871,7 @@ if(hubMode){
 }
 window.addEventListener('resize',()=>{if(qn)hl(false);});
 Jr.onclick=()=>{
-  if(hubMode){hubAutoScan=!hubAutoScan;scanManual=!hubAutoScan;hubPost({type:'narbe-scan-settings-changed',settings:{autoScan:hubAutoScan}});Jr.setAttribute('aria-pressed',String(hubAutoScan));Jr.textContent='Automatic scanning: '+(hubAutoScan?'on':'off');startScanTimer();ll.focus();return;}
+  if(hubMode){hubAutoScan=!hubAutoScan;scanManual=!hubAutoScan;hubPost({type:'narbe-scan-settings-changed',settings:{autoScan:hubAutoScan}});Jr.setAttribute('aria-pressed',String(hubAutoScan));Jr.textContent='Automatic scanning: '+(hubAutoScan?'on':'off');tf.textContent='Next highlight';hubScanHelp();startScanTimer();ll.focus();return;}
   qn=!qn;scanManual=false;scanGroup='call';
   Jr.setAttribute('aria-pressed',String(qn));
   Jr.textContent='Switch scan: '+(qn?'on':'off');
@@ -4879,7 +4885,7 @@ Jr.onclick=()=>{
 };
 tf.onclick=()=>{
   if(!qn)return;
-  scanManual=true;tf.textContent='Next highlight (paused)';
+  scanManual=true;tf.textContent=hubMode&&!hubAutoScan?'Next highlight':'Next highlight (paused)';
   hl(true);ll.focus();
 };
 ll.onclick=()=>{
@@ -4888,9 +4894,6 @@ ll.onclick=()=>{
   scanManual=hubMode?!hubAutoScan:false;tf.textContent='Next highlight';
   if(hubMode&&hubParking==='chosen')hubParked=true;
   target.click();
-  if(target===journalBtn){
-    scanGroup=Vt('#journal-panel').hidden?'call':'journal';
-  }
   if(qn){hl(false);ll.focus();startScanTimer();}
 };
 document.addEventListener('keydown',e=>{
@@ -4906,7 +4909,7 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   const about=document.getElementById('about');
   if(about&&about.open){about.open=false;if(qn){hl(false);ll.focus();}else about.querySelector('summary').focus();return;}
-  if(!Vt('#journal-panel').hidden){journalBtn.click();scanGroup='call';showPanels();if(qn){hl(false,moreBtn);ll.focus();}else journalBtn.focus();return;}
+  if(!Vt('#journal-panel').hidden){Vt('#journal-close').click();return;}
   if(scanGroup==='settings'||scanGroup==='more'){setScanGroup('call',moreBtn);if(qn)ll.focus();}
 });document.addEventListener('keyup',e=>{if(hubMode&&qn&&(e.key==='Enter'||e.key===' '))e.preventDefault();});
 async function ef(s){let e=Vt("#embedded-"+s);if(e){let i=Uint8Array.fromBase64?Uint8Array.fromBase64(e.textContent.trim()):Uint8Array.from(atob(e.textContent.trim()),r=>r.charCodeAt(0));return e.remove(),i.buffer}let n=await fetch("./"+(s==="bird"?"nightingale-lite-v2.glb":"nightingale-song.flac"));if(!n.ok)throw Error("Asset "+n.status);return await n.arrayBuffer()}function Tx(){wi=new $o({antialias:!0,alpha:!0,powerPreference:"high-performance"}),wi.setPixelRatio(Math.min(2,devicePixelRatio)),wi.toneMapping=Nr,wi.toneMappingExposure=1.12,Xs.append(wi.domElement),di=new fr,Qi=new vt(35,1,.002,20),di.add(new Er(16514000,5666195,2.35));for(let[d,f,_]of[[16768164,[-1.3,1.55,1.6],3.6],[11198438,[.8,.9,-.85],4.0],[15649684,[-.8,.5,-.14],1.15]]){let y=new Yi(d,_);y.position.set(...f),di.add(y)}let s=document.createElement("canvas");s.width=1024,s.height=256;let e=s.getContext("2d"),t=e.createImageData(s.width,s.height);for(let d=0;d<s.height;d++)for(let f=0;f<s.width;f++){let _=(d*s.width+f)*4,y=d+.76*Math.sin(f*.016)+2.1*Math.sin(f*.003+d*.028),m=.8*Math.sin(y*.138)+.32*Math.sin(y*.62)+.18*Math.sin(y*1.46+f*.004)+.19*Math.sin(f*23.13+d*87.61);t.data[_]=88+14*m,t.data[_+1]=61+10*m,t.data[_+2]=39+7*m,t.data[_+3]=255}e.putImageData(t,0,0);let n=new Ps(s);n.colorSpace=dt,n.anisotropy=Math.min(8,wi.capabilities.getMaxAnisotropy());let i=13064e-8,r=new St(new si(.56,.03,.21),new Dn({map:n,roughness:.83}));r.position.set(-.071,i-.015,-.031),di.add(r);let a=new St(new si(.57,.014,.017),new Dn({map:n,roughness:.84}));a.position.set(-.071,i-.022,.078),di.add(a);let o=document.createElement("canvas");o.width=o.height=96;let l=o.getContext("2d"),c=l.createRadialGradient(48,48,1,48,48,47);c.addColorStop(0,"rgba(13,9,5,0.67)"),c.addColorStop(1,"rgba(13,9,5,0)"),l.fillStyle=c,l.fillRect(0,0,96,96);let h=new Ps(o),u=(d,f,_)=>{let y=new St(new Wi(d,f),new hn({map:h,transparent:!0,depthWrite:!1,opacity:0}));return y.rotation.x=-Math.PI/2,y.position.set(.005,i+_,0),di.add(y),y};nf=u(.15,.061,6e-5),Ys=[["FootL",u(.034,.018,1e-4)],["FootR",u(.034,.018,1e-4)]],new ResizeObserver(()=>{Qi.aspect=Xs.clientWidth/Xs.clientHeight,Qi.updateProjectionMatrix(),wi.setSize(Xs.clientWidth,Xs.clientHeight,!1),drawScene(Math.max(0,(performance.now()-$r)/1e3))}).observe(Xs)}
@@ -5290,12 +5293,47 @@ function makeGardenBird(s){
   }
   pose('landed',0);return {root,pose};
 }
-const packs=new Map(), sessions=new Set();
+const packs=new Map(), packBytes=new Map(), recordings=new Map(), sessions=new Set();
 const hubProfileParam=new URLSearchParams(location.search).get('hubProfile');
 function hubParentValid(){try{return window.parent!==window&&window.parent.location.origin===location.origin&&['/switch/','/switch/index.html'].includes(window.parent.location.pathname);}catch{return false;}}
 const seenKey=hubProfileParam===null?'clockwork-window-v2-roster':(/^[0-9a-f]{32}$/.test(hubProfileParam)&&hubParentValid()?'switch-hub-save-v1:'+hubProfileParam+':clockwork-nightingale:seen':null);
 const gameMetrics={chooseAt:0,packReadyAt:0,flightAt:0,songAt:0,id:null,decoded:false};
-let current=null, visit=null, onSill=null, token=0, lastRetry=null, waitUntil=0, scanPanelOpen=false, fullDetail=null, loadingDetail=false, usingLegacy=null, nightAudio=null;
+let current=null, visit=null, onSill=null, token=0, lastRetry=null, waitUntil=0, journalReturnGroup='call', fullDetail=null, loadingDetail=false, usingLegacy=null;
+const reducedMotionMedia=matchMedia('(prefers-reduced-motion: reduce)');
+let hubReducedMotion=hubMode&&window.parent.document.documentElement.dataset.motion==='reduced';
+let presentationReady=false, webglUnavailable=false;
+const stillScene=Vt('#still-scene');
+const preferStills=()=>hubReducedMotion||reducedMotionMedia.matches||webglUnavailable;
+const usingStills=()=>preferStills()||!!visit?.still;
+function refreshStill(){
+  const still=usingStills();
+  document.documentElement.classList.toggle('still-mode',still);
+  if(wi)wi.domElement.hidden=still;
+  stillScene.hidden=!still;
+  Vt('.stage-note').textContent=still?'The garden window · Still image':'The garden window';
+  if(stillScene.hidden){stillScene.removeAttribute('src');return;}
+  const bird=visit&&['flight','landing','song','landed'].includes(gt)?current:null;
+  const src='./stills/'+(bird?.id||'empty')+'.webp';
+  if(stillScene.getAttribute('src')!==src)stillScene.src=src;
+}
+function updatePresentation(){
+  if(!presentationReady)return;
+  if(preferStills()&&visit)visit.still=true;
+  if(!usingStills()&&!wi){
+    try{
+      Tx();
+      wi.domElement.addEventListener('webglcontextlost',()=>{webglUnavailable=true;updatePresentation();});
+    }catch{webglUnavailable=true;}
+  }
+  refreshStill();
+  if(preferStills()&&['flight','landing'].includes(gt)&&visit){
+    gameState('song');
+    stageSong(visit,token);
+  }else if(['song','landed'].includes(gt)){status(gt,false);}
+  drawNotebook();
+}
+if(reducedMotionMedia.addEventListener)reducedMotionMedia.addEventListener('change',updatePresentation);
+else reducedMotionMedia.addListener(updatePresentation);
 try { JSON.parse((seenKey&&localStorage.getItem(seenKey))||'[]').filter(id=>roster.some(b=>b.id===id)).forEach(id=>sessions.add(id)); } catch{}
 const hedgeOpen=()=>roster.filter(b=>b.region==='The window'&&sessions.has(b.id)).length>=2;
 const unlocked=b=>b.region==='The window'||hedgeOpen();
@@ -5305,6 +5343,28 @@ const bytesFor=async name=>{
   if(encoded){let b=encoded.textContent.trim();return (Uint8Array.fromBase64?Uint8Array.fromBase64(b):Uint8Array.from(atob(b),x=>x.charCodeAt(0))).buffer;}
   const r=await fetch('./'+name);if(!r.ok)throw Error('Bird asset unavailable ('+r.status+')');return r.arrayBuffer();
 };
+async function loadPackBytes(id){
+  if(!packBytes.has(id))packBytes.set(id,(async()=>{
+    const bin=await bytesFor('packs/'+id+'.v1.bird'), data=new DataView(bin);
+    if(bin.byteLength<9||data.getUint32(0)!==0x42524431)throw Error('Unrecognized bird pack');
+    const length=data.getUint16(4,true);
+    if(6+length+2>=bin.byteLength)throw Error('Incomplete bird pack');
+    return {recipeBytes:new Uint8Array(bin,6,length),record:bin.slice(6+length)};
+  })().catch(e=>{packBytes.delete(id);throw e;}));
+  return packBytes.get(id);
+}
+async function loadRecording(b,ctx){
+  if(!ctx)return null;
+  if(!recordings.has(b.id))recordings.set(b.id,(async()=>{
+    if(b.id==='nightingale'){
+      try{return await ctx.decodeAudioData(await bytesFor('nightingale-song.flac'));}
+      catch{return await ctx.decodeAudioData(await bytesFor('nightingale-song.wav'));}
+    }
+    if(['robin','blackbird'].includes(b.id))return ctx.decodeAudioData(await bytesFor(`packs/${b.id}.field.v1.mp3`));
+    return ctx.decodeAudioData((await loadPackBytes(b.id)).record.slice(0));
+  })().catch(err=>{recordings.delete(b.id);throw err;}));
+  return recordings.get(b.id);
+}
 async function loadBird(b,mode="quick"){
   const key=b.id==="nightingale"?`${b.id}-${mode}`:b.id;
   if(!packs.has(key)) packs.set(key,(async()=>{
@@ -5319,23 +5379,20 @@ async function loadBird(b,mode="quick"){
       const mixer=new Us(assembly), actions={};for(const [id,name] of Object.entries(xx))actions[id]=mixer.clipAction(rig.animations.find(a=>a.name===name));
       return {assembly,joints,mixer,actions,mode,birdKey:b.id};
     }
-    const bin=await bytesFor('packs/'+b.id+'.v1.bird'), data=new DataView(bin);
-    if(bin.byteLength<9||data.getUint32(0)!==0x42524431)throw Error('Unrecognized bird pack');
-    const length=data.getUint16(4,true);
-    if(6+length+2>=bin.byteLength)throw Error('Incomplete bird pack');
-    const recipe=JSON.parse(new TextDecoder().decode(new Uint8Array(bin,6,length)));
-    return {sculpt:makeGardenBird(recipe),record:bin.slice(6+length),recipe};
+    const {recipeBytes}=await loadPackBytes(b.id);
+    const recipe=JSON.parse(new TextDecoder().decode(recipeBytes));
+    return {sculpt:makeGardenBird(recipe),recipe};
   })().catch(e=>{packs.delete(key);throw e;}));
   return packs.get(key);
 }
 function drawNotebook(){
-  const open=hedgeOpen();const seenOnly=Vt('#journal-filter').getAttribute('aria-pressed')==='true';const foundNight=sessions.has('nightingale');Vt('#load-detail').hidden=!foundNight;Vt('#detail-state').hidden=!foundNight;Vt('#log').textContent=`Journal · ${sessions.size} / ${roster.length} seen · ${open?18:12} callable`;
+  const open=hedgeOpen();const seenOnly=Vt('#journal-filter').getAttribute('aria-pressed')==='true';const foundNight=sessions.has('nightingale')&&!usingStills();Vt('#load-detail').hidden=!foundNight;Vt('#detail-state').hidden=!foundNight;Vt('#log').textContent=`Journal · ${sessions.size} / ${roster.length} seen · ${open?18:12} callable`;
   Vt('#hint-label').textContent=open?'Window clue · the hedge is open':'Window clue';
   const target=roster.find(b=>unlocked(b)&&!sessions.has(b.id));
   Vt('#hint-current').textContent=target?target.hint:'All birds found. Revisit a clue from the journal.';
   for(const b of roster){const li=document.getElementById('entry-'+b.id), found=sessions.has(b.id); li.querySelector('.entry-name').textContent=found?b.name:'Undiscovered bird';li.querySelector('.entry-latin').textContent=found?b.latin:b.region;li.querySelector('.entry-clue').textContent=!unlocked(b)?'Locked. Find two window birds to open the hedge.':found?b.field:b.hint;li.querySelector('.entry-notes').textContent=found?b.notes.join(' → '):'';li.querySelector('.entry-mark').textContent=found?'Seen':unlocked(b)?'Clue':'Locked';li.dataset.seen=found?'yes':'no';li.hidden=seenOnly&&!found;}
 }
-function status(s){
+function status(s,announce=true){
   const b=current||onSill;
   const ns=b?b.name:'A bird';
   const messages={
@@ -5349,15 +5406,14 @@ function status(s){
     flight:['Approaching',`${ns} is coming in`,'Watch for the bird as it approaches.'],
     landing:['Landing',`${ns} lands`,'It spreads its wings and reaches for the sill.'],
     song:['Field recording',`${ns}${b?.sampleKind==='Drumming'?' drums':b?.sampleKind==='Call'?' calls':' sings'}`,Ei?'Sound is off.':gh?`Real recording by ${b?.author||'the credited recordist'}.`:'The bird is here. The recording could not play.'],
-    landed:['On the sill',ns,'Wind again to replay the recording, or clear notes and bird to try another call.'],
-    error:['Unavailable','The 3D scene did not load','Open this preview in a browser with WebGL2.']
+    landed:['On the sill',ns,'Wind again to replay the recording, or clear notes and bird to try another call.']
   };
   const [phase,title,text]=messages[s];vx.textContent=phase;Vt('#status-title').textContent=title;Vt('#status-text').textContent=text;
-  if(['miss','locked','landed','packerror'].includes(s))speak(title+'. '+text);
-  Vt('#species').hidden=!['flight','landing','song','landed'].includes(s);Vt('#species').textContent=b?`${b.name} · ${b.id==='nightingale'?(visit?.mode==='full'?'Original detail':'Quick detail'):'3D'}`:'';
+  if(announce&&['miss','locked','landed','packerror'].includes(s))speak(title+'. '+text);
+  Vt('#species').hidden=!['flight','landing','song','landed'].includes(s);Vt('#species').textContent=b?`${b.name} · ${usingStills()?'Still image':b.id==='nightingale'?(visit?.mode==='full'?'Original detail':'Quick detail'):'3D'}`:'';
 }
 function syncGame(){
-  const busy=['lure','buffering','flight','landing','song'].includes(gt),blocked=['loading','error'].includes(gt);
+  const busy=['lure','buffering','flight','landing','song'].includes(gt),blocked=gt==='loading';
   Sh.forEach(t=>t.disabled=busy||blocked||mn.length>=3);ol.disabled=busy||blocked||mn.length<2;Mh.disabled=blocked||(!mn.length||busy&&gt!=='buffering');
   ol.textContent=gt==='landed'?'Wind again':gt==='packerror'?'Retry the call':'Wind the key';
   Mh.textContent=gt==='landed'?'Clear notes and bird':'Clear notes';
@@ -5373,14 +5429,15 @@ function gameState(s,t=performance.now()){
     gameMetrics.songAt=t; sessions.add(current.id);try{if(seenKey)localStorage.setItem(seenKey,JSON.stringify([...sessions]));}catch{}
     drawNotebook();bx();
   }
-  status(s);syncGame();focusAfterState(s);
+  status(s);refreshStill();syncGame();focusAfterState(s);
   if(s==='song'){const started=t;setTimeout(()=>{if(gt==='song'&&$r===started)gameState('landed');},Math.max(current?.id==='nightingale'?4:2.5,visit?.audio?.duration||0)*1000+150);}
 }
 const birdMotion={robin:{fly:1.29,land:1.62,rest:.0467,shadow:.15},blackbird:{fly:1.63,land:2.22,rest:.069,shadow:-.04}};
 function setVisit(b,v){
   v.motion=birdMotion[b.id]||null;
   visit=v;current=b;onSill=b;
-  if(v.assembly){
+  if(v.still){if(pn)pn.visible=false;}
+  else if(v.assembly){
     if(usingLegacy!==v){
       if(!pn){pn=new $t();di.add(pn);} pn.clear();pn.add(v.assembly);
       if(b.id==='robin')pn.scale.set(.93,.90,.96);
@@ -5394,35 +5451,32 @@ function setVisit(b,v){
   yh=v.audio||null;
 }
 async function stageSong(v,own){
+  const bird=current;
   try{
-    const ctx=Mx(); if(!ctx)return;
-    let audio;
-    if(v.birdKey==='nightingale'){
-      nightAudio ||= (async()=>{
-        try{return await ctx.decodeAudioData(await bytesFor('nightingale-song.flac'));}
-        catch{return await ctx.decodeAudioData(await bytesFor('nightingale-song.wav'));}
-      })().catch(err=>{nightAudio=null;throw err});
-      audio=await nightAudio;
-    }else{
-      v.audio ||= await ctx.decodeAudioData(await bytesFor(`packs/${v.birdKey}.field.v1.mp3`));audio=v.audio;
-    }
+    const ctx=Mx(); if(!ctx||!bird)return;
+    const audio=await loadRecording(bird,ctx);
     if(own!==token||v!==visit)return;
     v.audio=yh=audio;gameMetrics.decoded=true;
     if(gt==='song'&&!gh){bx();status('song');}
-  }catch(e){console.warn('Nightingale recording unavailable:',e);}
+  }catch(e){console.warn('Bird recording unavailable:',e);}
+}
+function finishCall(t=performance.now()){
+  if(usingStills())gameState('song',t);
+  else gameState('flight',t);
 }
 function clearSill(){
   if(Zr){try{Zr.stop();}catch{}Zr=null;}
   if(pn)pn.visible=false;
   if(visit?.sculpt)visit.sculpt.root.visible=false;
+  const wasStill=usingStills();
   current=onSill=visit=null;
   gh=false;yh=null;
+  if(wasStill!==usingStills())updatePresentation();
 }
 async function callGarden(){
   if(ol.disabled)return;
   if(gt==='landed'&&visit&&current){
     const ctx=Mx();try{await ctx?.resume();}catch{}
-    if(!visit.audio&&visit.record&&ctx){try{visit.audio=await ctx.decodeAudioData(visit.record.slice(0));}catch{}}
     yh=visit.audio||yh;
     gameState('song');
     if(!yh)stageSong(visit,token);
@@ -5434,21 +5488,21 @@ async function callGarden(){
   let outcome=b?(unlocked(b)?'pending':'locked'):'miss';lastRetry=outcome;waitUntil=gameMetrics.chooseAt+(mn.length===3?2030:1550);gameState('lure');setTimeout(()=>{if(own===token&&['lure','buffering'].includes(gt)&&lastRetry!=='pending'&&lastRetry!=='fly')gameState(lastRetry);},(mn.length===3?2030:1550)+60);Sx(mn.slice()); drawScene(0); if(matchMedia('(max-width:650px)').matches){const r=Xs.getBoundingClientRect();if(Math.min(innerHeight,r.bottom)-Math.max(0,r.top)<r.height*.68) Xs.scrollIntoView({block:'start',behavior:'instant'});}
   if(outcome!=='pending')return;
   try{
-    const v=b.id==='nightingale'?(fullDetail||await loadBird(b,'quick')):await loadBird(b);
+    const still=usingStills();
+    let v=still?{still:true}:b.id==='nightingale'?(fullDetail||await loadBird(b,'quick')):await loadBird(b);
     if(own!==token)return;
-    const ctx=Mx();
-    if(ctx&&!v.assembly){
-      if(!v.audio){
-        try{v.audio=await ctx.decodeAudioData(v.record.slice(0));}
-        catch(e){if(b.id==='nightingale'){try{v.audio=await ctx.decodeAudioData(await bytesFor('nightingale-song.wav'));}catch{}}}
-      }
+    if(usingStills()&&!v.still)v={still:true};
+    if(v.still||!v.assembly){
+      try{v.audio=await loadRecording(b,Mx());}
+      catch(e){console.warn('Bird recording unavailable:',e);}
     }
     if(own!==token)return;
-    setVisit(b,v);lastRetry='fly';gameMetrics.packReadyAt=performance.now();gameMetrics.decoded=!!v.audio;performance.mark('clockwork:pack-ready');if(performance.now()>=waitUntil&&['lure','buffering'].includes(gt))gameState('flight');
+    if(preferStills())v.still=true;
+    setVisit(b,v);refreshStill();lastRetry='fly';gameMetrics.packReadyAt=performance.now();gameMetrics.decoded=!!v.audio;performance.mark('clockwork:pack-ready');if(performance.now()>=waitUntil&&['lure','buffering'].includes(gt))finishCall();
   }catch(e){if(own===token){console.warn('One bird failed to load:',e);lastRetry='packerror';if(performance.now()>=waitUntil&&['lure','buffering'].includes(gt))gameState('packerror');}}
 }
 function drawScene(t){
-  if(!wi)return;
+  if(!wi||usingStills())return;
   if(visit)visit.visualT=t;
   if(visit?.sculpt&&['flight','landing','song','landed'].includes(gt)){
     if(pn)pn.visible=false;
@@ -5476,7 +5530,7 @@ function gardenFrame(t){
   let seconds=(t-$r)/1e3;
   if(['lure','buffering'].includes(gt)&&t>=waitUntil){
     if(lastRetry==='pending'&&gt==='lure')gameState('buffering',t);
-    else if(lastRetry==='fly')gameState('flight',t);
+    else if(lastRetry==='fly')finishCall(t);
     else if(lastRetry!=='pending'){gameState(lastRetry,t);drawScene(0);}
   }else if(gt==='flight'&&seconds>=(visit?.motion?.fly??(visit?.sculpt?(visit.recipe?.profile?.[0]||1.32):1.8)))gameState('landing',t);
   else if(gt==='landing'&&seconds>=(visit?.motion?.land??(visit?.sculpt?(visit.recipe?.profile?.[1]||2.20):2.76)))gameState('song',t);
@@ -5489,17 +5543,24 @@ function gardenInit(){
   const panel=Vt('#journal-panel');
   const shortcut=Vt('#journal-toggle');
   const detail=Vt('#load-detail');
-  const reveal=()=>{const ok=sessions.has('nightingale');detail.hidden=!ok;Vt('#detail-state').hidden=!ok;};
-  reveal();
   detail.onclick=async()=>{
-    if(loadingDetail||fullDetail)return;
+    if(loadingDetail||fullDetail||usingStills())return;
     const bird=roster.find(b=>b.id==='nightingale');
     loadingDetail=true;detail.disabled=true;detail.textContent='Loading original detail…';Vt('#detail-state').focus();
-    try{fullDetail=await loadBird(bird,'full');detail.textContent='Original detail ready';Vt('#detail-state').textContent='The next nightingale call will use the original detail.';document.querySelector('#about summary')?.focus();}
+    try{fullDetail=await loadBird(bird,'full');detail.textContent='Original detail ready';Vt('#detail-state').textContent='The next nightingale call will use the original detail in 3D mode.';document.querySelector('#about summary')?.focus();}
     catch{detail.disabled=false;detail.textContent='Retry original detail';Vt('#detail-state').textContent='The original did not load. Quick detail still works.';detail.focus();}
     finally{loadingDetail=false;}
   };
-  shortcut.onclick=()=>{scanPanelOpen=!scanPanelOpen; panel.hidden=!scanPanelOpen;Vt('#journal-filter').hidden=!scanPanelOpen;shortcut.setAttribute('aria-expanded',String(scanPanelOpen));shortcut.textContent=scanPanelOpen?'Close journal':'Open journal';if(!qn){if(scanPanelOpen)Vt('#journal-filter').focus();else shortcut.focus();}};
+  function toggleJournal(open){
+    if(open)journalReturnGroup=scanGroup;
+    panel.hidden=filterBtn.hidden=!open;
+    shortcut.setAttribute('aria-expanded',String(open));
+    shortcut.hidden=open;
+    if(qn){setScanGroup(open?'journal':journalReturnGroup,open?filterBtn:shortcut);ll.focus();}
+    else (open?filterBtn:shortcut).focus();
+  }
+  shortcut.onclick=()=>toggleJournal(panel.hidden);
+  Vt('#journal-close').onclick=()=>toggleJournal(false);
   const fil=Vt('#journal-filter'); fil.onclick=()=>{const selected=fil.getAttribute('aria-pressed')==='true';fil.setAttribute('aria-pressed',String(!selected));fil.textContent='Show only birds you have seen';drawNotebook();if(!qn)fil.focus();};
   const about=document.getElementById('about');
   if(about){
@@ -5511,7 +5572,7 @@ function gardenInit(){
   ol.onclick=callGarden;
   Mh.onclick=()=>{if(Mh.disabled)return;++token;clearSill();mn=[];gameState('ready');drawScene(0);focusCallStart();};
   rl.onclick=()=>{Ei=!Ei;rl.textContent=Ei?'Sound off':'Sound on';rl.setAttribute('aria-pressed',String(!Ei));if(es&&Yn)es.gain.setTargetAtTime(Ei?0:.85,Yn.currentTime,.015);if(gt==='song')status(gt);};
-  try{Tx();gameState('ready');drawScene(0);requestAnimationFrame(gardenFrame);}catch(e){console.error(e);gameState('error');}
+  presentationReady=true;updatePresentation();gameState('ready');drawScene(0);requestAnimationFrame(gardenFrame);
 }
 
 gardenInit();})();
