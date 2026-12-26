@@ -98,11 +98,43 @@ async function assertStill(frame,id){
   const seen=await frame.locator('html').evaluate(()=>[...window.testStates]);
   assert.ok(!seen.includes('flight')&&!seen.includes('landing'),`unexpected movement states: ${seen}`);
 }
-async function call(page,frame,notes,{auto=false,still,recordings}={}){
-  for(const n of notes)await select(page,frame,n,auto);
+async function assertCallCleared(frame){
+  assert.deepEqual(await frame.locator('.slot-value').allTextContents(),['Empty','Empty','Empty']);
+  assert.equal(await frame.locator('.slot.filled').count(),0);
+  assert.ok(await frame.locator('#species').isVisible(),'clearing the call removed the bird');
+}
+async function call(page,frame,notes,{auto=false,still,recordings,arrivalShot,journalOnArrival=false}={}){
+  for(let i=0;i<notes.length;i++){
+    await select(page,frame,notes[i],auto);
+    if(i===0){
+      assert.equal(await frame.locator('#wind').textContent(),'Wind the key');
+      assert.equal(await frame.locator('#wind').isEnabled(),false,'one note should not replay or place a call');
+    }
+  }
+  const filled=await frame.locator('.slot.filled .slot-value').allTextContents();
+  assert.equal(filled.length,notes.length);
   await select(page,frame,'#wind',auto);
+  if(!still){
+    await waitState(frame,'flight');
+    assert.deepEqual(await frame.locator('.slot.filled .slot-value').allTextContents(),filled,'notes cleared before the landing');
+  }
+  await waitState(frame,'song');
+  await assertCallCleared(frame);
+  if(journalOnArrival){
+    await select(page,frame,'#more');await select(page,frame,'#journal-toggle');
+  }
   if(still)await assertStill(frame,still);
+  if(arrivalShot){await frame.locator('.slots').scrollIntoViewIfNeeded();await shot(page,arrivalShot);}
   await waitState(frame,'landed');
+  await assertCallCleared(frame);
+  assert.equal(await frame.locator('#wind').textContent(),'Wind the key');
+  assert.equal(await frame.locator('#wind').isEnabled(),false,'an empty call must not start another recording');
+  assert.doesNotMatch(await frame.locator('#status-text').textContent(),/replay|wind again/i);
+  if(journalOnArrival){
+    assert.ok(await selected(frame,'#journal-filter'),'landing pulled the scan out of the journal');
+    await select(page,frame,'#journal-close');await select(page,frame,'#back-call');
+  }
+  if(arrivalShot)await shot(page,arrivalShot+'-ready');
   if(recordings)assert.equal(await frame.locator('html').evaluate(()=>window.testPlayback.length),recordings,'field recording did not start');
 }
 async function journal(page,frame,auto=false){
@@ -134,18 +166,16 @@ try{
   await stableManual(frame,note('Rise'));await shot(page,'nightingale-manual-clear');
   await select(page,frame,note('Rise'));await select(page,frame,note('Rise'));await select(page,frame,note('Rise'));await select(page,frame,'#wind');
   await waitState(frame,'miss');await stableManual(frame,note('Rise'));
-  await call(page,frame,night,{still:'nightingale',recordings:1});
-  await stableManual(frame,'#wind');
-  await select(page,frame,'#wind');
-  await select(page,frame,'#more');await select(page,frame,'#journal-toggle');
-  await waitState(frame,'landed');assert.ok(await selected(frame,'#journal-filter'),'landing pulled the scan out of the journal');
-  await select(page,frame,'#journal-close');await select(page,frame,'#back-call');
-  assert.equal(await frame.locator('html').evaluate(()=>window.testPlayback.length),2);
-  await select(page,frame,'#clear');
-  await call(page,frame,robin,{still:'robin',recordings:3});
+  await call(page,frame,night,{still:'nightingale',recordings:1,arrivalShot:'nightingale-next-call-ready'});
+  await stableManual(frame,note('Rise'));
+  // A new call should work while the previous bird is still perched.
+  assert.match(await frame.locator('#species').textContent(),/Common nightingale/);
+  await call(page,frame,robin,{still:'robin',recordings:2,journalOnArrival:true});
   assert.match(await frame.locator('#log').textContent(),/2 \/ 18 seen · 18 callable/);
   const jay=await frame.locator('#entry-jay .entry-clue').textContent();assert.doesNotMatch(jay,/Locked/);
+  assert.equal(await frame.locator('#clear').textContent(),'Clear bird');
   await select(page,frame,'#clear');
+  await assertStill(frame,'empty');
   await select(page,frame,'#more');await select(page,frame,'#journal-toggle');
   await press(page,'n');assert.ok(await selected(frame,'#journal-close'));await shot(page,'nightingale-visible-journal-close');
   await select(page,frame,'#journal-close');
@@ -157,15 +187,13 @@ try{
   await page.getByRole('button',{name:'Back to games',exact:true}).click();
   frame=await openGame(page);assert.match(await frame.locator('#log').textContent(),/0 \/ 18 seen/);
   assert.ok(!a.loaded.some(path=>path.endsWith('.glb')),'reduced motion loaded a 3D asset');valid(a);await a.context.close();
-  console.log('PASS Hub reduced motion: manual clear/miss/landed, journal, real recording/replay, unlock, saves and isolation');
+  console.log('PASS Hub reduced motion: manual clear/miss/landed, journal, real recordings, new calls, unlock, saves and isolation');
 
   const b=await session({noWebgl:true,auto:true});page=b.page;frame=await openGame(page);
   await assertStill(frame,'empty');assert.match(await frame.locator('#scan').textContent(),/scanning: on/);
   await call(page,frame,night,{auto:true,still:'nightingale',recordings:1});
-  await select(page,frame,'#clear',true);
   await call(page,frame,robin,{auto:true,still:'robin',recordings:2});
   await frame.locator('#view').scrollIntoViewIfNeeded();await shot(page,'nightingale-no-webgl-robin');
-  await select(page,frame,'#clear',true);
   const jayNotes=roster.find(bird=>bird.id==='jay').notes.map(note);
   await call(page,frame,jayNotes,{auto:true,still:'jay',recordings:3});
   assert.match(await frame.locator('#log').textContent(),/3 \/ 18 seen/);
@@ -178,7 +206,7 @@ try{
   await call(page,frame,night,{recordings:1});
   const seen=await frame.locator('html').evaluate(()=>[...window.testStates]);assert.ok(seen.includes('flight')&&seen.includes('landing'));
   await journal(page,frame);await exit(page,frame);valid(c);await c.context.close();
-  console.log('PASS ordinary motion: manual 3D flight, landing, recording and journal');
+  console.log('PASS ordinary motion: manual 3D flight, notes cleared at landing, recording and journal');
 
   const d=await session({systemMotion:true});page=d.page;frame=await openGame(page);
   await assertStill(frame,'empty');valid(d);await d.context.close();
