@@ -79,6 +79,10 @@ Eurasian magpie: Call by Philippe_Grange (CC0 1.0). Cropped, level adjusted, fil
 Source: https://xeno-canto.org/1148526
 Licence: https://creativecommons.org/publicdomain/zero/1.0/
 
+CLOCKWORK PORTRAIT
+The brass bird and winding key portrait is cropped and colour-adjusted
+from the original generated Nightingale room concept (24 December 2026).
+
 FEATHER TEXTURES
 Feather texture samples: Nightingale, Nachtigall (April 2025) 1.jpg by Romzig (CC0 1.0); robin, Rotkehlchen (März 2025) 2.jpg by Romzig (CC0 1.0); and blackbird, Blackbird (male).jpg by Tony Wills (CC BY 2.5 Generic). The nightingale photo supplied small feather patches separated from the original lighting. The robin and blackbird patches were cropped, desaturated, filtered and blended into new colour and relief textures. No full photographs or external models are included.
 

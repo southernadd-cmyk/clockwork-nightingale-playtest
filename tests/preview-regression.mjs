@@ -98,6 +98,14 @@ async function assertStill(frame,id){
   const seen=await frame.locator('html').evaluate(()=>[...window.testStates]);
   assert.ok(!seen.includes('flight')&&!seen.includes('landing'),`unexpected movement states: ${seen}`);
 }
+async function assertClockworkArt(frame){
+  const art=frame.locator('.clockwork-portrait');
+  await art.evaluate(img=>img.decode());
+  assert.ok(await art.isVisible(),'the clockwork bird portrait is missing');
+  assert.equal(await art.evaluate(img=>img.naturalWidth),388);
+  assert.equal(await frame.locator('#wind .wind-key[aria-hidden="true"][focusable="false"]').count(),1);
+  assert.equal(await frame.getByRole('button',{name:'Wind the key',exact:true}).count(),1);
+}
 async function assertCallCleared(frame){
   assert.deepEqual(await frame.locator('.slot-value').allTextContents(),['Empty','Empty','Empty']);
   assert.equal(await frame.locator('.slot.filled').count(),0);
@@ -114,6 +122,8 @@ async function call(page,frame,notes,{auto=false,still,recordings,arrivalShot,jo
   const filled=await frame.locator('.slot.filled .slot-value').allTextContents();
   assert.equal(filled.length,notes.length);
   await select(page,frame,'#wind',auto);
+  await waitState(frame,'lure');
+  assert.notEqual(await frame.locator('.clockwork-portrait').evaluate(el=>getComputedStyle(el).boxShadow),'none','clockwork bird did not highlight during its call');
   if(!still){
     await waitState(frame,'flight');
     assert.deepEqual(await frame.locator('.slot.filled .slot-value').allTextContents(),filled,'notes cleared before the landing');
@@ -127,6 +137,8 @@ async function call(page,frame,notes,{auto=false,still,recordings,arrivalShot,jo
   if(arrivalShot){await frame.locator('.slots').scrollIntoViewIfNeeded();await shot(page,arrivalShot);}
   await waitState(frame,'landed');
   await assertCallCleared(frame);
+  assert.equal(await frame.locator('.clockwork-portrait').evaluate(el=>getComputedStyle(el).boxShadow),'none');
+  await assertClockworkArt(frame);
   assert.equal(await frame.locator('#wind').textContent(),'Wind the key');
   assert.equal(await frame.locator('#wind').isEnabled(),false,'an empty call must not start another recording');
   assert.doesNotMatch(await frame.locator('#status-text').textContent(),/replay|wind again/i);
@@ -160,6 +172,11 @@ function valid({errors,failed}){assert.deepEqual(errors,[]);assert.deepEqual(fai
 try{
   const a=await session({reduced:true});let {page}=a;let frame=await openGame(page);
   await assertStill(frame,'empty');
+  await assertClockworkArt(frame);
+  if(screenshots){
+    await frame.locator('.controls-head').evaluate(el=>el.scrollIntoView({block:'start'}));
+    await shot(page,'nightingale-clockwork-bird-ready');
+  }
   assert.match(await frame.locator('#scanhelp').textContent(),/next switch.*select switch/);
   assert.doesNotMatch(await frame.locator('#scanhelp').textContent(),/\b(?:Space|Enter|Tab|wait)\b/i);
   await select(page,frame,note('Rise'));await select(page,frame,'#clear');
