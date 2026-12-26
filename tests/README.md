@@ -1,0 +1,13 @@
+# Nightingale preview regression
+
+Run from this repository with Node 22 and Playwright:
+
+```sh
+npm install --no-save --no-package-lock playwright@1.56.1
+npx playwright install chromium
+node tests/preview-regression.mjs
+```
+
+The script loads the deployed hidden Hub preview in isolated browser contexts and substitutes the local game files only in those browsers. It does not write to the deployed site. `HUB_URL` can point to an equivalent Hub preview on a different origin. `SCREENSHOTS` optionally saves test screenshots. For WebKit, install the Playwright WebKit browser and its OS dependencies, then run with `BROWSER=webkit`. `CHROME_BIN` can point to an existing Chrome installation. Override `PLAYWRIGHT_MODULE` if Playwright lives in another checkout.
+
+The script checks remapped one- and two-switch inputs, manual reset after clear/miss/landing, visible journal controls, recorded song playback, replay, the hedge unlock, profile save isolation, and return to the game card. Reduced motion and no-WebGL runs check that the stills load, there are no flight or landing animation states, and no 3D bird models are downloaded; a normal-motion run checks that 3D flight still works. OS reduced motion is also checked. Real switches, native mobile devices and audio output are not covered.
