@@ -4801,7 +4801,7 @@ document.addEventListener('keydown',e=>{
   if(about&&about.open){about.open=false;if(qn){hl(false);ll.focus();}else about.querySelector('summary').focus();return;}
   if(!Vt('#journal-panel').hidden){journalBtn.click();scanGroup='call';showPanels();if(qn){hl(false,moreBtn);ll.focus();}else journalBtn.focus();return;}
   if(scanGroup==='settings'||scanGroup==='more'){setScanGroup('call',moreBtn);if(qn)ll.focus();}
-});async function ef(s){let e=Vt("#embedded-"+s);if(e){let i=Uint8Array.fromBase64?Uint8Array.fromBase64(e.textContent.trim()):Uint8Array.from(atob(e.textContent.trim()),r=>r.charCodeAt(0));return e.remove(),i.buffer}let n=await fetch("./"+(s==="bird"?"nightingale-lite-v2.glb":"nightingale-song.flac"));if(!n.ok)throw Error("Asset "+n.status);return await n.arrayBuffer()}function Tx(){wi=new $o({antialias:!0,alpha:!0,powerPreference:"high-performance"}),wi.setPixelRatio(Math.min(1.5,devicePixelRatio)),wi.toneMapping=Nr,wi.toneMappingExposure=1.2,Xs.append(wi.domElement),di=new fr,Qi=new vt(35,1,.002,20),di.add(new Er(15003884,8222561,2.1));for(let[d,f,_]of[[16768164,[-1.3,1.55,1.6],3.15],[11198438,[.8,.9,-.85],3.5],[15649684,[-.8,.5,-.14],.75]]){let y=new Yi(d,_);y.position.set(...f),di.add(y)}let s=document.createElement("canvas");s.width=1024,s.height=256;let e=s.getContext("2d"),t=e.createImageData(s.width,s.height);for(let d=0;d<s.height;d++)for(let f=0;f<s.width;f++){let _=(d*s.width+f)*4,y=d+.76*Math.sin(f*.016)+2.1*Math.sin(f*.003+d*.028),m=.8*Math.sin(y*.138)+.32*Math.sin(y*.62)+.18*Math.sin(y*1.46+f*.004)+.19*Math.sin(f*23.13+d*87.61);t.data[_]=88+14*m,t.data[_+1]=61+10*m,t.data[_+2]=39+7*m,t.data[_+3]=255}e.putImageData(t,0,0);let n=new Ps(s);n.colorSpace=dt,n.anisotropy=Math.min(8,wi.capabilities.getMaxAnisotropy());let i=13064e-8,r=new St(new si(.56,.03,.21),new Dn({map:n,roughness:.83}));r.position.set(-.071,i-.015,-.031),di.add(r);let a=new St(new si(.57,.014,.017),new Dn({map:n,roughness:.84}));a.position.set(-.071,i-.022,.078),di.add(a);let o=document.createElement("canvas");o.width=o.height=96;let l=o.getContext("2d"),c=l.createRadialGradient(48,48,1,48,48,47);c.addColorStop(0,"rgba(13,9,5,0.67)"),c.addColorStop(1,"rgba(13,9,5,0)"),l.fillStyle=c,l.fillRect(0,0,96,96);let h=new Ps(o),u=(d,f,_)=>{let y=new St(new Wi(d,f),new hn({map:h,transparent:!0,depthWrite:!1,opacity:0}));return y.rotation.x=-Math.PI/2,y.position.set(.005,i+_,0),di.add(y),y};nf=u(.15,.061,6e-5),Ys=[["FootL",u(.034,.018,1e-4)],["FootR",u(.034,.018,1e-4)]],new ResizeObserver(()=>{Qi.aspect=Xs.clientWidth/Xs.clientHeight,Qi.updateProjectionMatrix(),wi.setSize(Xs.clientWidth,Xs.clientHeight,!1),drawScene(Math.max(0,(performance.now()-$r)/1e3))}).observe(Xs)}
+});async function ef(s){let e=Vt("#embedded-"+s);if(e){let i=Uint8Array.fromBase64?Uint8Array.fromBase64(e.textContent.trim()):Uint8Array.from(atob(e.textContent.trim()),r=>r.charCodeAt(0));return e.remove(),i.buffer}let n=await fetch("./"+(s==="bird"?"nightingale-lite-v2.glb":"nightingale-song.flac"));if(!n.ok)throw Error("Asset "+n.status);return await n.arrayBuffer()}function Tx(){wi=new $o({antialias:!0,alpha:!0,powerPreference:"high-performance"}),wi.setPixelRatio(Math.min(2,devicePixelRatio)),wi.toneMapping=Nr,wi.toneMappingExposure=1.12,Xs.append(wi.domElement),di=new fr,Qi=new vt(35,1,.002,20),di.add(new Er(16514000,5666195,2.35));for(let[d,f,_]of[[16768164,[-1.3,1.55,1.6],3.6],[11198438,[.8,.9,-.85],4.0],[15649684,[-.8,.5,-.14],1.15]]){let y=new Yi(d,_);y.position.set(...f),di.add(y)}let s=document.createElement("canvas");s.width=1024,s.height=256;let e=s.getContext("2d"),t=e.createImageData(s.width,s.height);for(let d=0;d<s.height;d++)for(let f=0;f<s.width;f++){let _=(d*s.width+f)*4,y=d+.76*Math.sin(f*.016)+2.1*Math.sin(f*.003+d*.028),m=.8*Math.sin(y*.138)+.32*Math.sin(y*.62)+.18*Math.sin(y*1.46+f*.004)+.19*Math.sin(f*23.13+d*87.61);t.data[_]=88+14*m,t.data[_+1]=61+10*m,t.data[_+2]=39+7*m,t.data[_+3]=255}e.putImageData(t,0,0);let n=new Ps(s);n.colorSpace=dt,n.anisotropy=Math.min(8,wi.capabilities.getMaxAnisotropy());let i=13064e-8,r=new St(new si(.56,.03,.21),new Dn({map:n,roughness:.83}));r.position.set(-.071,i-.015,-.031),di.add(r);let a=new St(new si(.57,.014,.017),new Dn({map:n,roughness:.84}));a.position.set(-.071,i-.022,.078),di.add(a);let o=document.createElement("canvas");o.width=o.height=96;let l=o.getContext("2d"),c=l.createRadialGradient(48,48,1,48,48,47);c.addColorStop(0,"rgba(13,9,5,0.67)"),c.addColorStop(1,"rgba(13,9,5,0)"),l.fillStyle=c,l.fillRect(0,0,96,96);let h=new Ps(o),u=(d,f,_)=>{let y=new St(new Wi(d,f),new hn({map:h,transparent:!0,depthWrite:!1,opacity:0}));return y.rotation.x=-Math.PI/2,y.position.set(.005,i+_,0),di.add(y),y};nf=u(.15,.061,6e-5),Ys=[["FootL",u(.034,.018,1e-4)],["FootR",u(.034,.018,1e-4)]],new ResizeObserver(()=>{Qi.aspect=Xs.clientWidth/Xs.clientHeight,Qi.updateProjectionMatrix(),wi.setSize(Xs.clientWidth,Xs.clientHeight,!1),drawScene(Math.max(0,(performance.now()-$r)/1e3))}).observe(Xs)}
 const roster=[{"id":"nightingale","name":"Common nightingale","latin":"Luscinia megarhynchos","notes":["Trill","Hold"],"hint":"Flutter, then a steady note.","field":"Warm brown plumage and a rich, varied song.","region":"The window","author":"Joseph Sardin","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","source":"https://bigsoundbank.com/common-nightingale-2-s3087.html","changes":"Level adjusted and faded."},{"id":"robin","name":"European robin","latin":"Erithacus rubecula","notes":["Rise","Hold"],"hint":"Climb, then hold steady.","field":"An orange-red face and breast, a round body and an olive-brown back.","region":"The window","ref":"https://www.rspb.org.uk/birds-and-wildlife/robin/","author":"Gilles San Martin","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0","source":"https://commons.wikimedia.org/wiki/File:120401-132827_Erithacus_rubecula.ogg","recordingTitle":"120401-132827 Erithacus rubecula.ogg","changes":"Excerpt; mono, filtered, faded, and encoded as MP3."},{"id":"blackbird","name":"Common blackbird","latin":"Turdus merula","notes":["Hold","Rise"],"hint":"Hold steady, then climb.","field":"Adult male: black plumage with a yellow-orange bill and eye ring.","region":"The window","ref":"https://www.rspb.org.uk/birds-and-wildlife/blackbird","author":"tinga","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","source":"https://commons.wikimedia.org/wiki/File:Common_blackbird_singing_denoised.flac","recordingTitle":"Common blackbird singing denoised.flac","changes":"Excerpt; mono, filtered, faded, and encoded as MP3."},{"id":"bluetit","name":"Blue tit","latin":"Cyanistes caeruleus","notes":["Rise","Trill"],"hint":"Climb, then flutter.","field":"Blue cap and wings, yellow underside and a dark stripe through the white face.","region":"The window","ref":"https://www.rspb.org.uk/birds-and-wildlife/blue-tit/","author":"SanoAK: Alexander Kürthy","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","source":"https://commons.wikimedia.org/wiki/File:CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg","recordingTitle":"CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg","changes":"Excerpt; mono, filtered, faded, and encoded as MP3."},{"id":"greattit","name":"Great tit","latin":"Parus major","notes":["Hold","Hold"],"hint":"Hold both notes steady.","field":"Black head and midline, white cheeks, olive back and yellow underside.","region":"The window","ref":"https://www.rspb.org.uk/birds-and-wildlife/great-tit","author":"Oona Räisänen ( Mysid )","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/","source":"https://commons.wikimedia.org/wiki/File:Parus_major.ogg","recordingTitle":"Parus major.ogg","changes":"Excerpt; mono, filtered, faded, and encoded as MP3."},{"id":"wren","name":"Eurasian wren","latin":"Troglodytes troglodytes","notes":["Trill","Trill"],"hint":"Flutter twice.","field":"Tiny and round, with a fine bill, pale eyebrow and a short tail held high.","region":"The window","ref":"https://www.rspb.org.uk/birds-and-wildlife/wren/","author":"Grantus4504","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0","source":"https://commons.wikimedia.org/wiki/File:Troglodytes_troglodytes_song.ogg","recordingTitle":"Troglodytes troglodytes song.ogg","changes":"Excerpt; mono, filtered, faded, and encoded as MP3."},{"id":"thrush","name":"Song thrush","latin":"Turdus philomelos","notes":["Trill","Rise"],"hint":"Flutter, then climb.","field":"Brown above, with dark markings on a pale breast and phrases repeated in song.","region":"The window","ref":"https://www.rspb.org.uk/birds-and-wildlife/song-thrush","author":"Toffel","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0","source":"https://commons.wikimedia.org/wiki/File:Turdus_philomelos_in_Deutschland.ogg","recordingTitle":"Turdus philomelos in Deutschland.ogg","changes":"Excerpt; mono, filtered, faded, and encoded as MP3."},{"id":"sparrow","name":"House sparrow","latin":"Passer domesticus","hint":"Two notes climb, one after the other.","field":"Adult male: grey crown, dark bib, chestnut head sides and a pale wing bar.","notes":["Rise","Rise"],"region":"The window","author":"Joseph Sardin","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","source":"https://commons.wikimedia.org/wiki/File:Joseph_Sardin_-_Passer_domesticus_tschilp_call.oga","changes":"Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.","sampleKind":"Call","ref":"https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/most-common-garden-birds-uk"},{"id":"woodpigeon","name":"Common woodpigeon","latin":"Columba palumbus","hint":"Start steady; finish with a flutter.","field":"A broad grey pigeon with white neck patches and wing flashes, and a muted pink breast.","notes":["Hold","Trill"],"region":"The window","author":"Jens Kraglund (Sleepytomcat)","license":"Public domain","licenseUrl":"https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg","source":"https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg","changes":"Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.","sampleKind":"Call","ref":"https://www.nhm.ac.uk/discover/bird-song-identification-common-garden-birds.html"},{"id":"dunnock","name":"Dunnock","latin":"Prunella modularis","hint":"Hold low, flutter, then rise.","field":"Grey face and breast, narrow bill and a streaked brown back.","notes":["Hold","Trill","Rise"],"region":"The window","author":"Tim Vochten","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/","source":"https://xeno-canto.org/798315","changes":"Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.","sampleKind":"Song","ref":"https://www.rspb.org.uk/birds-and-wildlife/identifying-birds/small-brown-birds-you-might-see-in-your-garden"},{"id":"chaffinch","name":"Common chaffinch","latin":"Fringilla coelebs","hint":"Rise twice, then flutter down.","field":"Adult male: blue-grey crown, rusty breast and two white wing bars.","notes":["Rise","Rise","Trill"],"region":"The window","author":"Sébastien Provost / Sonothèque ADVL","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","source":"https://xeno-canto.org/1088506","changes":"Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.","sampleKind":"Song","ref":"https://www.rspb.org.uk/birds-and-wildlife/chaffinch"},{"id":"goldfinch","name":"European goldfinch","latin":"Carduelis carduelis","hint":"Flutter, then climb twice.","field":"A red face set into black and cream, with broad yellow wing flashes.","notes":["Trill","Rise","Rise"],"region":"The window","author":"Gérard Olivier","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/","source":"https://commons.wikimedia.org/wiki/File:Carduelis_carduelis_-_Chardonneret_Elegant_-_XC292577.oga","changes":"Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.","sampleKind":"Song","ref":"https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/types-of-uk-finches-and-tits"},{"id":"greenfinch","name":"European greenfinch","latin":"Chloris chloris","hint":"Climb, then two held notes.","field":"An olive-green finch with a hefty bill and bright yellow wing and tail edges.","notes":["Rise","Hold","Hold"],"region":"The hedge","author":"Gérard Olivier","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/","source":"https://commons.wikimedia.org/wiki/File:Chloris_chloris_-_Verdier_dEurope_-_XC292576.oga","changes":"Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.","sampleKind":"Song","ref":"https://www.rspb.org.uk/birds-and-wildlife/greenfinch"},{"id":"starling","name":"Common starling","latin":"Sturnus vulgaris","hint":"Two quick flutters, then hold.","field":"Dark plumage with green-violet tones and pale speckles; a pointed yellow bill.","notes":["Trill","Trill","Hold"],"region":"The hedge","author":"Jochem verweij","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/","source":"https://commons.wikimedia.org/wiki/File:Sturnus_vulgaris_-_Common_Starling_XC503745.mp3","changes":"Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.","sampleKind":"Call","ref":"https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/most-common-garden-birds-uk"},{"id":"woodpecker","name":"Great spotted woodpecker","latin":"Dendrocopos major","hint":"Rise, tap out a flutter, then rise again.","field":"Black-and-white shoulders, red under the tail, and a short red nape patch on the adult male.","notes":["Rise","Trill","Rise"],"region":"The hedge","author":"Latal","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0/","source":"https://xeno-canto.org/879162","changes":"Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.","sampleKind":"Drumming","ref":"https://www.rspb.org.uk/birds-and-wildlife/sounds-of-spring/sounds-of-woodlands"},{"id":"jay","name":"Eurasian jay","latin":"Garrulus glandarius","hint":"Hold, rise, then flutter.","field":"Pink-brown plumage, black moustache stripes and a barred blue wing panel.","notes":["Hold","Rise","Trill"],"region":"The hedge","author":"Joseph Sardin & Axeline T.","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","source":"https://bigsoundbank.com/eurasian-jay-1-s3453.html","changes":"Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.","sampleKind":"Call","ref":"https://www.rspb.org.uk/birds-and-wildlife/sounds-of-spring/sounds-of-woodlands"},{"id":"jackdaw","name":"Western jackdaw","latin":"Coloeus monedula","hint":"Flutter, stay steady, then rise.","field":"A small crow with a pale grey iris, grey nape and a short black bill.","notes":["Trill","Hold","Rise"],"region":"The hedge","author":"Joost van Bruggen","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/","source":"https://xeno-canto.org/436939","changes":"Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.","sampleKind":"Call","ref":"https://www.nhm.ac.uk/discover/bird-song-identification-common-garden-birds.html"},{"id":"magpie","name":"Eurasian magpie","latin":"Pica pica","hint":"Steady, rise, and steady again.","field":"Black and white with a long graduated tail and a muted blue-green sheen.","notes":["Hold","Rise","Hold"],"region":"The hedge","author":"Philippe_Grange","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","source":"https://xeno-canto.org/1148526","changes":"Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.","sampleKind":"Call","ref":"https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/most-common-garden-birds-uk"}];
 // Shared parametric garden bird rig. Positions in meters; facing negative X.
 const BIRD_TAU = Math.PI * 2;
@@ -4817,7 +4817,7 @@ function birdSurface(parent, fun, dye, us=32, vs=22, rough=.88){
     if(i<us&&j<vs){const k=j*(us+1)+i;idx.push(k,k+1,k+us+1,k+1,k+us+2,k+us+1)}
   }
   const g=new Wt(); g.setAttribute('position',new Ot(pts,3));g.setAttribute('color',new Ot(colors,3));g.setIndex(idx);g.computeVertexNormals();
-  const mesh=new St(g,new Dn({vertexColors:true,side:2,roughness:rough}));parent.add(mesh);return mesh;
+  const mesh=new St(g,new Dn({vertexColors:true,side:2,roughness:rough*.90,metalness:.035}));parent.add(mesh);return mesh;
 }
 function egg(parent,at,dim,dye,tilt=0,segments=[36,30],rough=.88){
   const m=birdSurface(parent,(u,v)=>{let a=u*BIRD_TAU,b=v*Math.PI;return [Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a)]},dye,...segments,rough);
@@ -4830,7 +4830,7 @@ function bar(parent,a,b,rad,color,taper=.65,rough=.80){
 }
 function plumage(base){
   const c=new Ee(base);
-  return (u,v)=>c.clone().multiplyScalar(.91+.05*Math.sin((u*37+v*26)*BIRD_TAU)+.11*Math.sin((u*10-v*4)*BIRD_TAU)**2);
+  return (u,v)=>c.clone().multiplyScalar(.88+.07*Math.sin((u*37+v*26)*BIRD_TAU)+.15*Math.sin((u*10-v*4)*BIRD_TAU)**2);
 }
 function blendBird(a,b,t){return new Ee(a).lerp(new Ee(b),clamp01(t));}
 // Parametric field marks for the expansion. Colours are authored, not photo maps.
@@ -4843,11 +4843,21 @@ function flockPigment(s,part,x,y,z,c){
  if(part==='body'){
   if(mark==='sparrow') {pick('#252623',smoothBird(.32,.69,front+.14*y)*(1-smoothBird(.63,.89,side))*smoothBird(-.40,.32,y));pick('#594032',smoothBird(.12,.42,y)*dot([7.1,8.6],.13)*.64);}
   if(mark==='dunnock'){pick('#66503c',smoothBird(.18,.55,side+.48*y)*dot([3.8,9.8],.19)*.91);pick('#788789',smoothBird(.13,.71,front)*smoothBird(.26,-.68,y)*.58);}
-  if(mark==='greenfinch')pick('#b3ab54',smoothBird(.04,.65,front)*smoothBird(.36,-.50,y)*.64);
+  if(mark==='blackbird'){pick('#3a3f4a',smoothBird(.10,.80,y+front*.30)*.55);pick('#565064',dot([9.1,9.7],.07)*.35);}
+  if(mark==='greenfinch'){pick('#a3a34c',smoothBird(.04,.65,front)*smoothBird(.36,-.50,y)*.52);pick('#77813f',smoothBird(.30,.85,y)*.45);}
   if(mark==='starling'){pick('#5e4e5e',smoothBird(.06,.79,y+front*.34)*.5);pick('#adab94',dot([8.7,9.1],.081)*(.47+.34*Math.sin(x*18+side*3)**2));}
   if(mark==='woodpigeon'){pick('#aaa5b3',smoothBird(.33,.99,front)*smoothBird(-.18,.59,y)*.54);pick('#c78f9b',smoothBird(.26,.72,front)*smoothBird(.65,-.60,y)*.45);}
   if(mark==='woodpecker'){pick('#dcd4bc',smoothBird(.71,.29,y+side*.08));pick('#b52f35',smoothBird(.18,.63,x)*smoothBird(.22,-.52,y));}
-  if(mark==='magpie'){pick('#232a30',smoothBird(.16,.57,front+.22*y));pick('#e4e0d5',smoothBird(.31,-.12,y)*(1-smoothBird(.24,.62,front))*.95);pick('#ece7da',smoothBird(.59,.86,y+side*.52)*smoothBird(-.60,-.05,x)*smoothBird(.72,.17,x));}
+  if(mark==='great'){pick('#171c1a',(1-smoothBird(.10,.24,side))*smoothBird(.25,.75,front)*smoothBird(.45,-.75,y));pick('#e6cf55',smoothBird(.35,.85,front)*smoothBird(.25,-.55,y)*.5);}
+  if(mark==='blue'){pick('#e8d35e',smoothBird(.30,.85,front)*smoothBird(.25,-.55,y)*.55);pick('#71803e',smoothBird(.35,.90,y)*.55);}
+  if(mark==='chaffinch'){pick('#7d8a4a',smoothBird(.45,.95,x)*smoothBird(.10,.70,y)*.8);pick('#c48a6e',smoothBird(.30,.85,front)*smoothBird(.30,-.60,y)*.6);}
+  if(mark==='dunnock')pick('#7d8a8e',smoothBird(.25,.80,front)*smoothBird(.35,-.65,y)*.85);
+  if(mark==='thrush'){pick('#f2e2c0',smoothBird(.25,.85,front)*smoothBird(.30,-.70,y)*.8);pick('#4a3421',dot([8.5,9.5],.09)*smoothBird(.15,.75,front)*smoothBird(.25,-.75,y));}
+  if(mark==='thrush')pick('#f2e2c0',smoothBird(.25,.85,front)*smoothBird(.30,-.70,y)*.8);
+  if(mark==='magpie'){pick('#161c22',smoothBird(-.45,.15,y));pick('#f2efe6',smoothBird(-.15,-.65,y)*smoothBird(.05,.65,front));}
+  if(mark==='jay')pick('#c2a189',smoothBird(.20,.80,front)*.5);
+  if(mark==='woodpecker')pick('#c22e35',smoothBird(.35,.90,x)*smoothBird(-.25,-.80,y));
+  if(mark==='magpie'){pick('#232a30',smoothBird(.16,.57,front+.22*y));pick('#e4e0d5',smoothBird(.31,-.12,y)*(1-smoothBird(.24,.62,front))*.95);pick('#ece7da',smoothBird(-.20,-.70,y)*smoothBird(-.60,-.05,x));}
   return c;
  }
  if(mark==='sparrow'){pick('#85827a',smoothBird(.43,.67,y));pick('#c3b29c',smoothBird(-.29,-.58,y)*smoothBird(.45,.75,side));pick('#232529',smoothBird(.54,.76,front-y*.41)*(1-smoothBird(.63,.91,side)));}
@@ -4871,6 +4881,13 @@ function flockPigment(s,part,x,y,z,c){
   pick('#e9dbcf',smoothBird(.57,.82,y*.77+front*.51));pick('#493d39',smoothBird(.56,.80,y)*dot([5.2,6.7],.082)*.86);
   pick('#292a2d',(1-smoothBird(.40,1.05,d(-.45,-.41,.58,.19)))*smoothBird(.18,.49,side));
  }
+ if(mark==='greenfinch'){pick('#5d6b3a',smoothBird(.15,.65,y)*.6);pick('#8b9455',smoothBird(.30,.80,front)*smoothBird(.30,-.60,y)*.55);}
+ if(mark==='chaffinch'){pick('#54687f',smoothBird(.05,.55,y)*.85);pick('#c48a6e',smoothBird(.30,.80,front)*smoothBird(.35,-.55,y)*.8);}
+ if(mark==='sparrow'){pick('#5f564e',smoothBird(.20,.65,y)*.9);pick('#7a4a2c',smoothBird(.25,.70,side)*smoothBird(.20,.75,y)*.9);pick('#1f1c1a',smoothBird(.45,.85,front)*smoothBird(.10,-.70,y));}
+ if(mark==='jay'){pick('#16161a',(1-smoothBird(.10,.24,Math.abs(y+.30)))*smoothBird(.25,.75,front)*smoothBird(.15,.65,side));pick('#a37a5e',smoothBird(.10,.70,side)*.55);pick('#8a6a52',smoothBird(.35,.85,y)*dot([9.5,7.5],.10)*.7);}
+ if(mark==='jackdaw')pick('#8b949c',smoothBird(.05,.70,x)*smoothBird(.45,-.35,y)*.85);
+ if(mark==='woodpecker'){pick('#ece4d0',smoothBird(.25,.75,side)*smoothBird(.30,-.50,y)*.85);pick('#1c2024',smoothBird(.12,.50,y));pick('#c22e35',smoothBird(.55,.95,x)*smoothBird(.05,.55,y)*(1-smoothBird(.55,.90,side)));}
+ if(mark==='starling')pick('#3d5a52',smoothBird(.10,.80,y+front*.3)*.6);
  if(mark==='jackdaw')pick('#9b9b9f',smoothBird(.11,.57,x+side*.24-.24*y)*(1-smoothBird(.55,.86,y))*.9);
  return c;
 }
@@ -4909,7 +4926,7 @@ function featherShade(s,u,v,x,y,z,head=false){
   const vane=(1-smoothBird(.02,.46,Math.abs(side)))*smoothBird(.15,.49,progress);
   const streak=Math.cos((side*3.2+progress*3.8)*Math.PI)**4;
   const strength=(head?.58:1)*smoothBird(.07,.27,Math.sin(v*Math.PI));
-  return 1+strength*((noise-.48)*.16-rim*.20+vane*.12+(streak-.50)*.072);
+  return 1+strength*((noise-.48)*.23-rim*.31+vane*.17+(streak-.50)*.10);
 }
 function almond(parent,at,dim,dye,segments,rough,shape,tilt=0){
   const mesh=birdSurface(parent,(u,v)=>{
@@ -4922,8 +4939,16 @@ function almond(parent,at,dim,dye,segments,rough,shape,tilt=0){
 function closedWing(parent,s,l,h,w,sign,wing,tailc){
   const outline=(x,y)=> Math.sqrt(Math.max(0,1-((x-.56)/.93)**2-((y+.18)/.57)**2));
   const fill=(x,y)=> w*(.085+.40*outline(x,y));
-  almond(parent,[l*.54,-h*.18,w*.064*sign],[l*.96,h*.56,w*.39],(u,v,[x,y,z])=>
-    new Ee(wing).multiplyScalar(featherShade(s,u,v,x,y,z)*(.90+.12*y)),[40,30],.91,(x,y,z)=>[x,y*(1-.24*x)-.16*x,z*(1-.35*x)],-.04);
+  almond(parent,[l*.54,-h*.18,w*.064*sign],[l*.96,h*.56,w*.39],(u,v,[x,y,z])=>{
+    const c=new Ee(wing);
+    if(s.mark==='greenfinch')c.lerp(new Ee('#d6b72e'),(1-smoothBird(.10,.34,v))*.75);
+    if(s.mark==='blue')c.lerp(new Ee('#24567f'),smoothBird(.55,.95,v)*.55);
+    if(s.mark==='great')c.lerp(new Ee('#3d5261'),smoothBird(.55,.95,v)*.5);
+    if(s.mark==='magpie')c.lerp(new Ee('#1e242a'),(1-smoothBird(.25,.60,v))*.8);
+    if(s.mark==='chaffinch')c.lerp(new Ee('#e8e2cc'),smoothBird(.58,.68,v)*(1-smoothBird(.78,.88,v))*.8);
+    if(s.mark==='blue')c.lerp(new Ee('#e5dbbf'),smoothBird(.60,.70,v)*(1-smoothBird(.78,.88,v))*.65);
+    if(s.mark==='great')c.lerp(new Ee('#e5dbbf'),smoothBird(.58,.70,v)*(1-smoothBird(.80,.94,v))*.75);
+    return c.multiplyScalar(featherShade(s,u,v,x,y,z)*(.86+.18*y));},[40,30],.91,(x,y,z)=>[x,y*(1-.24*x)-.16*x,z*(1-.35*x)],-.04);
   const positions=[],colors=[],indices=[];
   const palette=[new Ee(wing),new Ee(tailc),new Ee('#e5dbbf'),new Ee('#384044'),new Ee('#dbbc39')];
   for(let row=0;row<3;row++){
@@ -4942,7 +4967,7 @@ function closedWing(parent,s,l,h,w,sign,wing,tailc){
         const ridge=(1-a*a)*silhouette;
         const z=fill(x,y)+w*(.023+row*.021+ridge*.035+(n-i)*.0013);
         positions.push(x*l,y*h,z*sign);
-        const shade=.87+.20*ridge+.067*Math.cos((u*2.6+v*8.5)*BIRD_TAU)**2-.24*smoothBird(.67,1,Math.abs(a));
+        const shade=.82+.24*ridge+.067*Math.cos((u*2.6+v*8.5)*BIRD_TAU)**2-.34*smoothBird(.60,1,Math.abs(a))-.16*smoothBird(.82,1,v);
         const c=palette[row===0?1:0].clone();
         const edge=smoothBird(.63,.96,Math.abs(a))*(1-smoothBird(.85,1,v));
         if(['sparrow','dunnock','wren','thrush','chaffinch'].includes(s.mark))c.lerp(palette[2],edge*(s.mark==='sparrow'?.43:.25));
@@ -4951,21 +4976,26 @@ function closedWing(parent,s,l,h,w,sign,wing,tailc){
           if(row<2)c.lerp(palette[4],smoothBird(.43,.57,x)*(1-smoothBird(.92,1.09,x))*smoothBird(.30,.58,v)*.97);
           if(row===0&&i%3!==2)c.lerp(palette[2],smoothBird(.87,.99,v)*.85);
         }else if(['chaffinch','blue','great','woodpecker','magpie'].includes(s.mark)){
-          if(row===1||(row===2&&s.mark==='chaffinch'))c.lerp(palette[2],smoothBird(.62,.91,v)*(s.mark==='magpie'?.63:.87));
+          if(row===1||(row===2&&s.mark==='chaffinch'))c.lerp(palette[2],smoothBird(.62,.80,v)*(1-smoothBird(.86,.97,v))*(s.mark==='magpie'?.55:.80));
           if(s.mark==='woodpecker'&&row===0)c.lerp(palette[2],smoothBird(.49,.8,Math.sin(v*33+i*.24))*.84);
         }else if(s.mark==='jay'&&row>=1){
           c.lerp(new Ee('#4599d8'),smoothBird(.20,.45,x)*.97);
           c.lerp(palette[3],smoothBird(.44,.85,Math.sin(x*39+q*1.15))*.79);
-        }else if(s.mark==='greenfinch'&&row===0)c.lerp(palette[4],smoothBird(.50,.87,Math.abs(a))*smoothBird(.09,.41,v)*.78);
+        }else if(s.mark==='greenfinch')c.lerp(palette[4],smoothBird(.62,.95,Math.abs(a))*smoothBird(.05,.45,v)*(row===0?.85:.35));
         if(s.mark==='wren')c.multiplyScalar(.63+.37*smoothBird(-.12,.49,Math.cos(x*24.3)));
         if(s.mark==='starling')c.lerp(palette[2],smoothBird(.89,1,v)*.69);
+        if(s.mark==='greenfinch'&&row===2)c.lerp(palette[4],smoothBird(.55,.90,Math.abs(a))*.9);
+        if(s.mark==='thrush'&&row===1)c.lerp(new Ee('#d8b98a'),smoothBird(.62,.91,v)*.55);
+        if(s.mark==='magpie'&&row===0)c.lerp(palette[2],smoothBird(.45,.75,v)*.85);
+        if(s.mark==='dunnock')c.lerp(new Ee('#4a3826'),smoothBird(.20,.80,Math.sin(v*30+i*1.7))*.35);
+        if(s.mark==='blue'||s.mark==='great')c.lerp(new Ee('#1f3a52'),(row===0?.45:.18)*smoothBird(.55,.95,v));
         c.multiplyScalar(shade);colors.push(c.r,c.g,c.b);
         if(j<vSteps&&k<uSteps){const m=offset+j*(uSteps+1)+k;indices.push(m,m+1,m+uSteps+1,m+1,m+uSteps+2,m+uSteps+1);}
       }
     }
   }
   const g=new Wt();g.setAttribute('position',new Ot(positions,3));g.setAttribute('color',new Ot(colors,3));g.setIndex(indices);g.computeVertexNormals();
-  parent.add(new St(g,new Dn({vertexColors:true,side:2,roughness:.91,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})));
+  parent.add(new St(g,new Dn({vertexColors:true,side:2,roughness:.82,metalness:.035,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})));
 }
 function plumageLeg(parent,points,radius,base,tip){
   // The joint and toe are a continuous curved, tapering tube.
@@ -5060,7 +5090,7 @@ function makeGardenBird(s){
     let c=blendBird(back,belly,smoothBird(.42,.9,-x*.58-y*.64+Math.abs(z)*.23)),front=Math.max(0,-x);
     if(s.mark==='robin') c.lerp(new Ee(mask),smoothBird(-.12,.09,front*.99+y*.46-Math.abs(z)*.38-.57));
     if(s.mark==='great' || s.mark==='blue') c.lerp(new Ee(mask), smoothBird(.66,.91,front*.80-y*.42)* (1-smoothBird(s.mark==='blue'?.062:.105,s.mark==='blue'?.13:.19,Math.abs(z))));
-    if(s.mark==='thrush'&&x<-.24&&y<.76){const q=Math.abs(z)*8.15+.23*Math.floor((y+1)*10), r=(y+1)*9.2;const dx=Math.abs(q-Math.floor(q)-.5),dy=r-Math.floor(r)-.5; if(Math.abs(dy)<.35&&dx<(.10+.44*(.32-dy))&&Math.sin(Math.floor(q)*37+Math.floor(r)*13)>.0-0.68)c.lerp(new Ee('#39291e'),.86);}
+    if(s.mark==='thrush'&&x<.25&&y<.55){const q=Math.abs(z)*8.15+.23*Math.floor((y+1)*10), r=(y+1)*9.2;const dx=Math.abs(q-Math.floor(q)-.5),dy=r-Math.floor(r)-.5; if(Math.abs(dy)<.35&&dx<(.10+.44*(.32-dy))&&Math.sin(Math.floor(q)*37+Math.floor(r)*13)>.0-0.68)c.lerp(new Ee('#39291e'),.86);}
     if(s.mark==='sparrow')c.lerp(new Ee('#3a3027'),smoothBird(.15,.68,y)*smoothBird(.18,.75,Math.sin(x*9.5+y*4.3+Math.abs(z)*9.3))*.45);
     if(s.mark==='dunnock')c.lerp(new Ee('#453626'),smoothBird(.14,.64,y)*smoothBird(.24,.84,Math.sin(x*8.8-y*4.2+Math.abs(z)*11.1))*.5);
     return flockPigment(s,'body',x,y,z,c).multiplyScalar(featherShade(s,u,v,x,y,z));
@@ -5068,11 +5098,11 @@ function makeGardenBird(s){
   const headDye=(u,v,[x,y,z])=>{
     let c=new Ee(head);const front=-x, cheek=Math.abs(z);
     if(s.mark==='robin') c.lerp(new Ee(mask),smoothBird(.37,.54,front*.93-y*.46+cheek*.12));
-    if(s.mark==='great') c.lerp(new Ee('#f9f0d9'),smoothBird(.45,.63,cheek*.95-y*.31+front*.14)*smoothBird(-.72,-.48,y)*(1-smoothBird(.09,.3,y)));
+    if(s.mark==='great'){c.lerp(new Ee('#f9f0d9'),smoothBird(.38,.58,cheek*.95-y*.31+front*.14)*smoothBird(-.72,-.48,y)*(1-smoothBird(.09,.3,y)));c.lerp(new Ee('#14181a'),Math.max(smoothBird(.18,.42,y),smoothBird(.45,.80,front)*smoothBird(.05,-.75,y)));}
     if(s.mark==='blue'){
       c.lerp(new Ee('#f2f1e4'),(1-smoothBird(.30,.54,y+.08*front))*smoothBird(.13,.47,cheek+front*.36)*smoothBird(-.91,-.61,y));
       c.lerp(new Ee(mask), (1-smoothBird(.10,.17,Math.abs(y-.04-.10*x)))*smoothBird(.21,.55,cheek+front*.26));
-      c.lerp(new Ee('#2978ac'),smoothBird(.32,.53,y+.08*front));
+      c.lerp(new Ee('#256b9e'),smoothBird(.28,.50,y+.08*front));c.lerp(new Ee('#1d2b3a'),smoothBird(.55,.85,front)*smoothBird(-.05,-.65,y)*.9);
     }
     if(s.mark==='wren') c.lerp(new Ee('#e5c99c'),(1-smoothBird(.066,.125,Math.abs(y-.30+.19*x)))*smoothBird(.36,.58,cheek+front*.14));
     if(s.mark==='thrush')c.lerp(new Ee('#dfc399'),smoothBird(.59,.84,cheek*.64-y*.45+front*.22));
@@ -5092,27 +5122,27 @@ function makeGardenBird(s){
       const pupil=s.mark==='jackdaw'?.52:s.mark==='woodpigeon'?.57:.66;
       return blendBird('#15181a',irisColor,smoothBird(pupil,pupil+.10,radius)*(1-smoothBird(.90,1.05,radius))).multiplyScalar(.85+.15*Math.cos(a*14+radius*8)**2);
     },0,[36,27],.235);
-    egg(socket,[-e*.26,e*.31,sign*e*.82],[e*.21,e*.16,e*.065],()=> '#fff2d4',-.35,[12,10],.32);
+    egg(socket,[-e*.26,e*.31,sign*e*.84],[e*.30,e*.22,e*.07],()=> '#fff8e6',-.35,[12,10],.14);
   }
   const jaw=new $t();headPivot.add(jaw);
   const [bl,br]=s.beak, base=[-hh*.79,-hv*.12,0];jaw.position.set(...base);
-  const stub=['sparrow','chaffinch','greenfinch','great','blue'].includes(s.mark),hook=['jay','jackdaw','magpie','woodpigeon'].includes(s.mark);
+  const stub=['sparrow','chaffinch','greenfinch','goldfinch','great','blue'].includes(s.mark),hook=['jay','jackdaw','magpie','woodpigeon'].includes(s.mark);
   for(const sign of [1,-1]){
     const p=sign===1?headPivot:jaw;const [a,b]=sign===1?base:[0,0,0];
     birdSurface(p,(u,v)=>{
       const t=u*Math.PI,r=(1-v)**(stub?.67:.80),down=bl*((hook?.16:.060)*v*v+.027*v);
       return [a-bl*v,b-down+sign*(br*r*Math.sin(t)*(sign>0?.91:.47)+.00009),br*r*Math.cos(t)];
-    },(u,v)=>blendBird(bill,s.mark==='starling'?'#79634c':s.mark==='woodpigeon'?'#d8c09a':'#382e28',v*.40+(sign<0?.09:0)).multiplyScalar(.89+.11*Math.sin(u*Math.PI)),26,17,.64);
+    },(u,v)=>blendBird(bill,s.mark==='starling'?'#c98f2a':s.mark==='woodpigeon'?'#c2543e':s.mark==='goldfinch'?'#8a7a5e':s.mark==='greenfinch'?'#a8906c':'#382e28',v*(s.mark==='starling'||s.mark==='goldfinch'?.55:.40)+(sign<0?.09:0)).multiplyScalar(.89+.11*Math.sin(u*Math.PI)),26,17,.64);
   }
   for(const sign of [-1,1]){
     egg(headPivot,[base[0]-bl*.23,base[1]+br*.46,sign*br*.68],[bl*.079,br*.125,br*.09],()=>s.mark==='woodpigeon'?'#71675e':'#332d26',-.18,[14,10],.82);
   }
   function feather(parent,at,length,width,color,angle=0,bars=false,paint=-1,spread=false){
-    const f=birdSurface(parent,(u,v)=>{let k=Math.sin(Math.PI*(.20+.80*v))**.57,a=u*BIRD_TAU;return [length*v,Math.sin(a)*Math.min(.0012,width*.052)*k+Math.sin(v*Math.PI)*width*.13,Math.cos(a)*.48*width*k]},(u,v)=>{const c=plumage(color)(u,v);if(bars)c.multiplyScalar(.67+.33*smoothBird(-.4,.3,Math.sin(v*25+.6*u)));if(paint>=0)paintedVane(s,c,paint,u,v,spread);return c.multiplyScalar(.86+.14*Math.sin(u*Math.PI));},10,12);
+    const f=birdSurface(parent,(u,v)=>{let k=Math.sin(Math.PI*(.20+.80*v))**.57,a=u*BIRD_TAU;return [length*v,Math.sin(a)*Math.min(.0012,width*.052)*k+Math.sin(v*Math.PI)*width*.13,Math.cos(a)*.48*width*k]},(u,v)=>{const c=plumage(color)(u,v);if(bars)c.multiplyScalar(.67+.33*smoothBird(-.4,.3,Math.sin(v*25+.6*u)));if(paint>=0)paintedVane(s,c,paint,u,v,spread);if(paint===-2){if(s.mark==='greenfinch')c.lerp(new Ee('#d6b72e'),smoothBird(.15,.55,Math.abs(u-.5)*2)*.85);if(s.mark==='chaffinch')c.lerp(new Ee('#e8e2cc'),smoothBird(.25,.65,Math.abs(u-.5)*2)*.8);if(s.mark==='goldfinch')c.lerp(new Ee('#f0e8d8'),smoothBird(.78,.95,v)*.8);if(s.mark==='magpie')c.lerp(new Ee('#2a7a86'),smoothBird(.35,.95,v)*.55);if(s.mark==='woodpecker')c.lerp(new Ee('#ece4d0'),smoothBird(.30,.80,Math.sin(v*22))*.35);}return c.multiplyScalar(.86+.14*Math.sin(u*Math.PI));},10,12);
     f.position.set(...at);f.rotation.y=angle;return f;
   }
   tail.position.set(l*.77,-h*.14,0);tail.rotation.z=s.tail[2];tail.rotation.x=.29;
-  for(let i=-3;i<=3;i++)feather(tail,[0,(3-Math.abs(i))*.00034,i*s.tail[1]*.119],s.tail[0]*(1-Math.abs(i)*(s.mark==='magpie'?.092:.032)),s.tail[1]*.30,tailc,i*.050,s.mark==='wren');
+  for(let i=-3;i<=3;i++)feather(tail,[0,(3-Math.abs(i))*.00034,i*s.tail[1]*.119],s.tail[0]*(1-Math.abs(i)*(s.mark==='magpie'?.055:s.mark==='greenfinch'?.075:.032)),s.tail[1]*.30,tailc,i*.050,s.mark==='wren'||s.mark==='dunnock',-2);
   for(const sign of [-1,1]){
     const wng=new $t(); wng.position.set(-l*.31,h*.22,w*.74*sign);torso.add(wng);wings.push(wng);
     const fold=new $t(),spread=new $t();wng.add(fold,spread);wng.userData={fold,spread,sign};
@@ -5143,7 +5173,7 @@ function makeGardenBird(s){
     torso.position.y=.0013064+h*.76+s.leg+(f?.0031*Math.sin(t*25):0)+(song?.0008*Math.sin(t*7):0);
     torso.rotation.z=posture;
     torso.rotation.y=f?-.20+(d?d[7]*Math.sin(t*5)*.78:0):land?lerpBird(-.20,-.51,smoothBird(.64,.93,progress)):-.51+.08*Math.sin(Math.min(t,3.9)*2.1);
-    headPivot.rotation.y=f?.02: .11*Math.sin(t*3.7);
+    const calm=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;headPivot.rotation.y=f?.02: .11*Math.sin(t*3.7)*calm+.05*Math.sin(t*1.3)*calm;if(!f&&!land)torso.position.y+=.00045*Math.sin(t*2.6)*calm;
     headPivot.rotation.z=(song?-.054+.029*Math.sin(t*9):0);coatPose(headPivot.rotation.y,headPivot.rotation.z);
     jaw.rotation.z=song?Math.max(0,Math.sin(t*13+1))*s.jaw:0;
     tail.rotation.z=s.tail[2]+(f?-.11*.5*Math.sin(25*t):land?-.38*(1-smoothBird(.34,.91,progress)):song?.09*Math.sin(t*4):0);
@@ -5170,7 +5200,10 @@ async function loadBird(b,mode="quick"){
     if(['nightingale','robin','blackbird'].includes(b.id)){
       const glb=await bytesFor(b.id==='nightingale'?(mode==='full'?'nightingale-lite-v2.glb':'nightingale-quick.v1.glb'):`packs/${b.id}.motion.v1.glb`);
       const rig=await new el().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb,'');
-      const assembly=rig.scene, joints={}; assembly.traverse(i=>{joints[i.name.replace(/[^a-zA-Z0-9]/g,'')]=i;if(i.isSkinnedMesh)i.frustumCulled=false;});
+      const assembly=rig.scene, joints={}; assembly.traverse(i=>{joints[i.name.replace(/[^a-zA-Z0-9]/g,'')]=i;if(i.isSkinnedMesh)i.frustumCulled=false;
+        const mats=Array.isArray(i.material)?i.material:(i.material?[i.material]:[]);
+        for(const m of mats){if('roughness' in m)m.roughness=Math.min(m.roughness,.82);if('metalness' in m)m.metalness=Math.max(m.metalness,.03);if(m.normalScale)m.normalScale.multiplyScalar(b.id==='blackbird'?1.45:1.2);if(m.name==='Eyes')m.roughness=.12;if(m.name&&m.name.includes('bill'))m.roughness=Math.min(m.roughness,.38);if(b.id==='blackbird'&&m.name&&m.name.includes('plumage'))m.roughness=Math.min(m.roughness,.72);if('envMapIntensity' in m)m.envMapIntensity=1.25;
+          for(const k of ['map','normalMap','roughnessMap'])if(m[k]){m[k].anisotropy=Math.min(8,wi.capabilities.getMaxAnisotropy());m[k].needsUpdate=true;}}});
       if(!joints.Torso||!joints.FootL||!joints.FootR)throw Error('Nightingale rig is incomplete');
       const mixer=new Us(assembly), actions={};for(const [id,name] of Object.entries(xx))actions[id]=mixer.clipAction(rig.animations.find(a=>a.name===name));
       return {assembly,joints,mixer,actions,mode,birdKey:b.id};
