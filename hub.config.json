@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "clockwork-nightingale",
+  "title": "The Clockwork Nightingale",
+  "description": "Choose notes on a music box and lure eighteen garden birds to the window. Each bird answers with a real field recording. Nothing is timed.",
+  "version": "0.2.0",
+  "launchPath": "./",
+  "standalone": true,
+  "profileSaves": 1,
+  "hubs": { "switch": false, "benny": false }
+}
