@@ -4834,11 +4834,7 @@ function focusAfterState(state){
   const active=document.activeElement;
   const ours=qn?active===ll:[ol,Mh,ll,document.body].includes(active);
   if(!ours)return;
-  if(state==='miss'||state==='locked')focusCallStart();
-  else if(state==='landed'){
-    if(qn){hl(false,ol);ll.focus();startScanTimer();}
-    else if(!ol.disabled)ol.focus();
-  }
+  if(state==='miss'||state==='locked'||state==='landed')focusCallStart();
 }
 moreBtn.onclick=()=>{setScanGroup(scanGroup==='more'?'call':'more',repeatBtn);if(qn)ll.focus();};
 settingsBtn.onclick=()=>{setScanGroup('settings',speechBtn);if(qn)ll.focus();};
@@ -5406,22 +5402,23 @@ function status(s,announce=true){
     flight:['Approaching',`${ns} is coming in`,'Watch for the bird as it approaches.'],
     landing:['Landing',`${ns} lands`,'It spreads its wings and reaches for the sill.'],
     song:['Field recording',`${ns}${b?.sampleKind==='Drumming'?' drums':b?.sampleKind==='Call'?' calls':' sings'}`,Ei?'Sound is off.':gh?`Real recording by ${b?.author||'the credited recordist'}.`:'The bird is here. The recording could not play.'],
-    landed:['On the sill',ns,'Wind again to replay the recording, or clear notes and bird to try another call.']
+    landed:['On the sill',ns,'Choose new notes to make another call.']
   };
   const [phase,title,text]=messages[s];vx.textContent=phase;Vt('#status-title').textContent=title;Vt('#status-text').textContent=text;
   if(announce&&['miss','locked','landed','packerror'].includes(s))speak(title+'. '+text);
   Vt('#species').hidden=!['flight','landing','song','landed'].includes(s);Vt('#species').textContent=b?`${b.name} · ${usingStills()?'Still image':b.id==='nightingale'?(visit?.mode==='full'?'Original detail':'Quick detail'):'3D'}`:'';
 }
 function syncGame(){
-  const busy=['lure','buffering','flight','landing','song'].includes(gt),blocked=gt==='loading';
-  Sh.forEach(t=>t.disabled=busy||blocked||mn.length>=3);ol.disabled=busy||blocked||mn.length<2;Mh.disabled=blocked||(!mn.length||busy&&gt!=='buffering');
-  ol.textContent=gt==='landed'?'Wind again':gt==='packerror'?'Retry the call':'Wind the key';
-  Mh.textContent=gt==='landed'?'Clear notes and bird':'Clear notes';
+  const busy=['lure','buffering','flight','landing','song'].includes(gt),blocked=gt==='loading',perched=gt==='landed';
+  Sh.forEach(t=>t.disabled=busy||blocked||mn.length>=3);ol.disabled=busy||blocked||mn.length<2;Mh.disabled=blocked||(!mn.length&&!perched)||(busy&&gt!=='buffering');
+  ol.textContent=gt==='packerror'?'Retry the call':'Wind the key';
+  Mh.textContent=gt==='landed'?(mn.length?'Clear notes and bird':'Clear bird'):'Clear notes';
   for(let i=0;i<3;i++){let el=Vt('#slot'+i);el.classList.toggle('filled',!!mn[i]);el.querySelector('.slot-value').textContent=mn[i]||'Empty';}
   if(qn)hl();
 }
 function gameState(s,t=performance.now()){
-  if(s==='miss'||s==='locked')mn=[];
+  // Both an animated landing and a still-image arrival begin the recording here.
+  if(s==='song'||s==='miss'||s==='locked')mn=[];
   gt=s;document.documentElement.dataset.state=s;$r=t;
   performance.mark('clockwork:'+s);
   if(s==='flight'){gameMetrics.flightAt=t;if(visit?.assembly)stageSong(visit,token);}
@@ -5475,13 +5472,6 @@ function clearSill(){
 }
 async function callGarden(){
   if(ol.disabled)return;
-  if(gt==='landed'&&visit&&current){
-    const ctx=Mx();try{await ctx?.resume();}catch{}
-    yh=visit.audio||yh;
-    gameState('song');
-    if(!yh)stageSong(visit,token);
-    return;
-  }
   const own=++token;clearSill();const b=matchBird();current=b||null;
   for(const k of ['lure','pack-ready','buffering','flight','landing','song'])performance.clearMarks('clockwork:'+k);
   Object.assign(gameMetrics,{chooseAt:performance.now(),packReadyAt:0,flightAt:0,songAt:0,id:b?.id||null,decoded:false});
