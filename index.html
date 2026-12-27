@@ -29,6 +29,20 @@ html.hub-large-text body{font-size:18px}html.hub-large-text .description,html.hu
 html.hub-high-contrast{--bg:#000;--panel:#000;--ink:#fff;--soft:#fff;--dim:#e8e8e8;--brass:#ffd75e;--line:#fff;--deep:#000}
 html.hub-high-contrast .window,html.hub-high-contrast .controls,html.hub-high-contrast .hint,html.hub-high-contrast .slot{border-color:#fff;background:#000;color:#fff}
 html.still-mode *,html.still-mode *::before,html.still-mode *::after,html.hub-reduced-motion *,html.hub-reduced-motion *::before,html.hub-reduced-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+/* Inside the Switch Hub the game sits in a fixed-height frame. Keep the title, the
+   window and the caption in view, and let the controls column scroll instead of
+   the whole page, so opening the game does not land scrolled past its title. */
+@media(min-width:820px){
+ html.hub-embed,html.hub-embed body{height:100%}
+ html.hub-embed{overflow:hidden}
+ html.hub-embed body{overflow:hidden}
+ html.hub-embed .wrap{height:100%;display:flex;flex-direction:column;overflow-y:auto;padding-top:10px;padding-bottom:10px}
+ html.hub-embed .header{margin-bottom:10px}
+ html.hub-embed .layout{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+ html.hub-embed .window{align-self:stretch;min-height:0}
+ html.hub-embed .view{height:auto;flex:1 1 auto;min-height:140px}
+ html.hub-embed .controls{align-self:stretch;height:100%;max-height:100%;min-height:0;overflow-y:auto}
+}
 </style>
 <style id="uiux-prototype">
 :root{--bg:#0d1512;--panel:#17211b;--panel2:#1e2a22;--line:#405247;--radius:20px}
@@ -4766,12 +4780,13 @@ void main() {
 
 const exitBtn=Vt('#exit-hub');
 const hubMode=(()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin&&['/switch/','/switch/index.html'].includes(window.parent.location.pathname);}catch{return false;}})();
+if(hubMode)document.documentElement.classList.add('hub-embed');
 let hubAutoScan=true,hubSpaceBrake=true,hubWaitForSpeech=false,hubParking='off',hubLoops=2,hubInputMs=50,hubParked=false,hubNeutral=false,hubLoopsDone=0,hubSpeaking=false,hubLastPress=0,hubSelectSeen=false;
 let voicePrefs={rate:1,pitch:1,volume:1,voiceName:null,voiceIndex:0};
 function hubPost(msg){if(hubMode)try{window.parent.postMessage(msg,location.origin);}catch{}}
 function hubScanHelp(){
   Vt('#scanhelp').textContent=hubAutoScan
-    ?'The highlight moves every '+(scanSpeed/1000)+' seconds. Wait until your choice lights up, then press your switch on “Select highlighted” to choose it. Scanning pauses while a call plays.'
+    ?'The highlight moves every '+(scanSpeed/1000)+' seconds. Wait until your choice lights up, then press your switch to choose it. Scanning pauses while a call plays.'
     :'Use your next switch to move the highlight and your select switch to choose. The highlight does not advance on its own.';
 }
 function applyHubScan(st){
@@ -4792,7 +4807,7 @@ function applyHubScan(st){
   updateSpeedBtn();hubScanHelp();
   document.documentElement.dataset.hubScan=JSON.stringify({autoScan:hubAutoScan,scanSpeed,spaceBrake:hubSpaceBrake,waitForSpeech:hubWaitForSpeech,parking:hubParking,loops:hubLoops,inputMs:hubInputMs});
   if(!en&&!hubNeutral){hubNeutral=true;}
-  hl(false);ll.focus();startScanTimer();
+  hl(false);ll.focus({preventScroll:true});startScanTimer();
 }
 function applyHubVoice(st){
   if(!st||typeof st!=='object'||Array.isArray(st))return;
@@ -4983,7 +4998,7 @@ Jr.onclick=()=>{
   tf.hidden=ll.hidden=!qn;
   tf.textContent='Next highlight';
   Vt('#scanhelp').textContent=qn
-    ?'The highlight moves every '+(scanSpeed/1000)+' seconds. Wait until your choice lights up, then press your switch on “Select highlighted” to choose it. Scanning pauses while the bird moves.'
+    ?'The highlight moves every '+(scanSpeed/1000)+' seconds. Wait until your choice lights up, then press your switch to choose it. Scanning pauses while the bird moves.'
     :'Keyboard: Tab moves focus, Shift+Tab moves back, Enter or Space activates, Escape closes the journal or About. Switch scan is optional.';
   if(qn){en=null;hl(false,Sh.find(b=>!b.disabled)||moreBtn);ll.focus();startScanTimer();}
   else{clearInterval(jd);en=null;document.querySelectorAll('.scanned').forEach(el=>el.classList.remove('scanned'));showPanels();Jr.focus();}
