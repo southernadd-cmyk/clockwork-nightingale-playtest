@@ -154,7 +154,14 @@ async function journal(page,frame,auto=false){
   await select(page,frame,'#journal-toggle',auto);
   assert.ok(await selected(frame,'#journal-filter'));
   await controlVisible(frame);
-  if(!auto){for(const sel of ['#journal-close','#journal-filter','#journal-close','#journal-filter']){await press(page,'n');assert.ok(await selected(frame,sel));await controlVisible(frame);}}
+  if(!auto){
+    const selection=['#journal-close'];
+    if(await frame.locator('#journal-next').isVisible())selection.push('#journal-next','#journal-prev');
+    selection.push('#journal-repeat','#journal-filter');
+    for(const sel of selection){
+      await press(page,'n');assert.ok(await selected(frame,sel));await controlVisible(frame);
+    }
+  }
   await select(page,frame,'#journal-filter',auto);
   assert.equal(await frame.locator('#journal-filter').getAttribute('aria-pressed'),'true');
   await select(page,frame,'#journal-close',auto);
