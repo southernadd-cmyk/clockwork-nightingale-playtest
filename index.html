@@ -4766,7 +4766,7 @@ void main() {
 
 const exitBtn=Vt('#exit-hub');
 const hubMode=(()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin&&['/switch/','/switch/index.html'].includes(window.parent.location.pathname);}catch{return false;}})();
-let hubAutoScan=true,hubSpaceBrake=true,hubWaitForSpeech=false,hubParking='off',hubLoops=2,hubInputMs=50,hubParked=false,hubNeutral=false,hubLoopsDone=0,hubSpeaking=false,hubLastPress=0;
+let hubAutoScan=true,hubSpaceBrake=true,hubWaitForSpeech=false,hubParking='off',hubLoops=2,hubInputMs=50,hubParked=false,hubNeutral=false,hubLoopsDone=0,hubSpeaking=false,hubLastPress=0,hubSelectSeen=false;
 let voicePrefs={rate:1,pitch:1,volume:1,voiceName:null,voiceIndex:0};
 function hubPost(msg){if(hubMode)try{window.parent.postMessage(msg,location.origin);}catch{}}
 function hubScanHelp(){
@@ -4834,8 +4834,9 @@ function speak(text,queue=false){
   hubSpeaking=true;
   const done=()=>{hubSpeaking=false;};
   try{
-    if(hubMode&&window.parent.SwitchHubSpeech&&typeof window.parent.SwitchHubSpeech.speak==='function'){
-      window.parent.SwitchHubSpeech.speak(window,text,done);
+    // The Hub bridge returns false when it will not speak for the game, for
+    // example when Enhanced hub speech is off, so device speech must still run.
+    if(hubMode&&window.parent.SwitchHubSpeech&&typeof window.parent.SwitchHubSpeech.speak==='function'&&window.parent.SwitchHubSpeech.speak(window,text,done)===true){
       setTimeout(done,Math.max(1500,text.length*110));
       return;
     }
@@ -5005,9 +5006,16 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();
     if(e.repeat)return;
     const now=performance.now();if(now-hubLastPress<hubInputMs)return;hubLastPress=now;
-    if(e.key==='Enter'){if(hubParked){hubParked=false;startScanTimer();}else if(en)ll.click();}
-    else if(!hubAutoScan){hl(true);ll.focus();}
-    else if(hubSpaceBrake){hubParked=!hubParked;if(!hubParked)startScanTimer();}
+    // A player with one switch must always be able to choose with it. The pause
+    // switch only pauses once the select switch has been used, which shows a
+    // second switch is in use. This mirrors the Hub's own rule (accessibility.md).
+    if(e.key==='Enter')hubSelectSeen=true;
+    // Any switch resumes a parked or paused scan without choosing anything.
+    if(hubParked){hubParked=false;startScanTimer();return;}
+    if(e.key==='Enter'){if(en)ll.click();return;}
+    if(!hubAutoScan){hl(true);ll.focus();return;}
+    if(hubSpaceBrake&&hubSelectSeen){hubParked=true;return;}
+    if(en)ll.click();
     return;
   }
   if(e.key!=='Escape')return;
