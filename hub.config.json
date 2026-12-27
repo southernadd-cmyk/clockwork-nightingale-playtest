@@ -5,7 +5,11 @@
   "description": "Choose notes on a music box and lure eighteen garden birds to the window. Each bird answers with a real field recording. Nothing is timed.",
   "version": "0.2.1",
   "launchPath": "./",
+  "image": "cover.png",
   "standalone": true,
   "profileSaves": 1,
-  "hubs": { "switch": false, "benny": false }
+  "hubs": {
+    "switch": false,
+    "benny": false
+  }
 }
