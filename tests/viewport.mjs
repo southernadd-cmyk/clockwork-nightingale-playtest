@@ -1,0 +1,71 @@
+// Isolated same-origin Hub frame. No deployed game or real profile is touched.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const root=new URL('../',import.meta.url);
+const roster=JSON.parse(readFileSync(new URL('index.html',root),'utf8').match(/const roster=(\[.*?\]);/s)[1]);
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--disable-webgl']});
+const errors=[];
+try{
+  const page=await browser.newPage({reducedMotion:'reduce'});
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.pathname==='/switch/')return route.fulfill({contentType:'text/html',body:
+      '<style>*{margin:0;border:0}iframe{display:block;width:100vw;height:100dvh}</style><iframe src="/index.html"></iframe>'});
+    const file=new URL('.'+url.pathname,root);
+    if(!file.href.startsWith(root.href))return route.abort();
+    return route.fulfill({path:fileURLToPath(file)});
+  });
+  await page.addInitScript(ids=>localStorage.setItem('clockwork-window-v2-roster',JSON.stringify(ids)),roster.slice(0,6).map(b=>b.id));
+  await page.goto('http://localhost/switch/');
+  const game=page.frames()[1];
+  await game.waitForSelector('html[data-state="ready"]');
+  await page.evaluate(()=>frames[0].postMessage({type:'narbe-scan-settings-changed',settings:{autoScan:false}},location.origin));
+  await game.waitForSelector('html[data-hub-scan]');
+  async function fit(label){
+    const result=await game.evaluate(()=>{
+      const doc=document.documentElement;
+      const outside=[...document.querySelectorAll('button,.entry:not([hidden]),.caption,.hint')].filter(el=>{
+        const r=el.getBoundingClientRect();
+        return r.height&&(r.top<0||r.left<0||r.right>innerWidth+1||r.bottom>innerHeight+1);
+      });
+      return [doc.scrollWidth-innerWidth,doc.scrollHeight-innerHeight,scrollY,...outside.map(el=>el.id||el.className)];
+    });
+    assert.deepEqual(result,[0,0,0],label+': '+result);
+  }
+  async function choose(id){
+    for(let i=0;i<7&&!await game.locator('#'+id+'.scanned').count();i++){
+      await page.keyboard.press('Space');await page.waitForTimeout(70);
+    }
+    assert.equal(await game.locator('#'+id+'.scanned').count(),1,id);
+    await page.keyboard.press('Enter');await page.waitForTimeout(75);
+  }
+  for(const [width,height] of [[390,844],[360,740],[844,390],[667,375],[320,568],[768,1024],[1280,720],[1366,768]]){
+    await page.setViewportSize({width,height});await page.waitForTimeout(80);
+    await fit('call');
+    await choose('more');await fit('menu');
+    await choose('journal-toggle');await fit('journal');
+    const shown=()=>game.locator('.entry:visible').evaluateAll(cards=>cards.map(c=>c.id));
+    const first=await shown(), all=[...first];
+    while(all.length<roster.length){
+      await choose('journal-next');await fit('next page');
+      const cards=await shown();assert.ok(cards.length);all.push(...cards);
+    }
+    assert.deepEqual(all,roster.map(b=>'entry-'+b.id));
+    await choose('journal-next');assert.deepEqual(await shown(),first);
+    await choose('journal-prev');assert.ok((await shown()).includes(all.at(-1)));
+    await choose('journal-filter');await fit('filtered');
+    assert.equal(await game.locator('.entry[data-seen=no]:visible').count(),0);
+    await choose('journal-repeat');
+    assert.ok((await game.locator('html').getAttribute('data-last-repeat')).includes(roster[0].name));
+    await choose('journal-filter');await choose('journal-close');
+    await choose('settings-open');await fit('settings');await choose('back-more');
+    await choose('credits-open');await fit('credits');
+    await choose('credits-recordings');await fit('recordings');
+    await choose('credits-back');await choose('credits-back');await choose('back-call');
+    console.log('PASS',width,height);
+  }
+  assert.deepEqual(errors,[]);
+}finally{await browser.close();}

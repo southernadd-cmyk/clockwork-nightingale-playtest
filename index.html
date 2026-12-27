@@ -4792,7 +4792,7 @@ function applyHubScan(st){
   updateSpeedBtn();hubScanHelp();
   document.documentElement.dataset.hubScan=JSON.stringify({autoScan:hubAutoScan,scanSpeed,spaceBrake:hubSpaceBrake,waitForSpeech:hubWaitForSpeech,parking:hubParking,loops:hubLoops,inputMs:hubInputMs});
   if(!en&&!hubNeutral){hubNeutral=true;}
-  hl(false);ll.focus();startScanTimer();
+  hl(false);ll.focus();startScanTimer();journalPages();
 }
 function applyHubVoice(st){
   if(!st||typeof st!=='object'||Array.isArray(st))return;
@@ -4812,6 +4812,7 @@ function applyHubDisplay(st){
   const colours={yellow:'#fff3a3',cyan:'#7ff3ff',white:'#ffffff',pink:'#ffb7e3'};
   if(colours[st.highlight])root.style.setProperty('--scan-highlight',colours[st.highlight]);
   document.documentElement.dataset.hubDisplay=JSON.stringify(st);
+  journalPages();
 }
 if(hubMode){
   exitBtn.hidden=false;
@@ -4866,7 +4867,7 @@ function scanItems(){
   if(scanGroup==='more')items=[repeatBtn,journalBtn,settingsBtn,creditsBtn,exitBtn,backCallBtn];
   else if(scanGroup==='settings')items=[rl,speechBtn,speedBtn,Jr,backMoreBtn];
   else if(scanGroup==='credits')items=document.body.dataset.creditsMode==='links'?[...document.querySelectorAll('.credit-link-btn:not([hidden])'),Vt('#credits-more'),creditsRepeatBtn,creditsBackBtn]:[creditsRecBtn,creditsModelBtn,creditsRepeatBtn,creditsBackBtn];
-  else if(scanGroup==='journal')items=[Vt('#journal-repeat'),filterBtn,Vt('#journal-close')];
+  else if(scanGroup==='journal')items=[Vt('#journal-repeat'),filterBtn,Vt('#journal-close'),Vt('#journal-next'),Vt('#journal-prev')];
   else items=[...Sh,ol,Mh,moreBtn];
   return items.filter(el=>el&&!el.disabled&&!el.closest('[hidden]')&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
 }
@@ -4914,7 +4915,7 @@ function updateSpeechBtn(){
 function repeatInfo(){
   const notes=mn.length?mn.join(', '):'no notes yet';
   let text;
-  if(scanGroup==='journal')text='Field journal. '+Vt('#log').textContent+'. Seen birds show their name, notes and field marks. Undiscovered birds show only a clue. Choose Show only birds you have seen to filter, or Close journal to return to the call.';
+  if(scanGroup==='journal')text=journalInfo();
   else if(scanGroup==='credits')text=document.documentElement.dataset.creditsRepeat||'Credits. Choose Recordings or Models and textures, then choose a link. More links shows the next page. Back returns.';
   else if(scanGroup==='settings')text='Settings. Sound, speech, scan speed and scanning are here. Back returns to the menu. Your call and journal are unchanged.';
   else if(scanGroup==='more')text='Menu. Repeat clue and status, open the journal, change settings, read credits, or go back to the call. '+Vt('#log').textContent+'.';
@@ -4943,8 +4944,9 @@ function showCreditGroup(kind){const about=Vt('#about');const body=Vt('#credits-
  else{const ps=[...about.querySelectorAll(':scope > p')];ps.forEach(x=>body.append(x.cloneNode(true)));}
  body.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer';a.tabIndex=0;});
  if(window.__clockworkCredits)window.__clockworkCredits(kind,body);
+ setScanGroup('credits',Vt('.credit-link-btn:not([hidden])'));
  speakAlways(kind==='recordings'?'Recording credits shown. Choose a link, or More links for the next page.':'Model and texture credits shown. Choose a link, or More links for the next page.');}
-creditsBtn.onclick=()=>{showCreditGroup('recordings');setScanGroup('credits',creditsRecBtn);if(qn)ll.focus();};
+creditsBtn.onclick=()=>{document.body.dataset.creditsMode='groups';setScanGroup('credits',creditsRecBtn);if(qn)ll.focus();};
 creditsRecBtn.onclick=()=>showCreditGroup('recordings');
 creditsModelBtn.onclick=()=>showCreditGroup('models');
 creditsRepeatBtn.onclick=()=>repeatInfo();
@@ -5550,18 +5552,54 @@ async function loadBird(b,mode="quick"){
   })().catch(e=>{packs.delete(key);throw e;}));
   return packs.get(key);
 }
+let journalStart=0;
+function journalPages(direction=0){
+  const panel=Vt('#journal-panel'), grid=Vt('.journal-grid');
+  if(panel.hidden||!Vt('#journal-next'))return;
+  const filter=Vt('#journal-filter'), seenOnly=filter.getAttribute('aria-pressed')==='true';
+  const cards=[...grid.children].filter(card=>!seenOnly||card.dataset.seen==='yes');
+  const prev=Vt('#journal-prev'), next=Vt('#journal-next'), title=Vt('#journal-title');
+  filter.textContent=seenOnly?'Show all birds':'Show seen birds';
+  title.textContent='Field journal · 18 of 18';
+  prev.hidden=next.hidden=false;
+  for(const card of grid.children)card.hidden=!cards.includes(card);
+  // Reserve space for both switch buttons even when the scan bar has
+  // just moved from the controls. Measure complete rows, including notes.
+  const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  const gap=parseFloat(getComputedStyle(grid).rowGap);
+  const bar=Vt('.scanrow');
+  const room=innerHeight-grid.getBoundingClientRect().top-window.scrollY-
+    (bar.offsetHeight?bar.offsetHeight+10:Vt('#activate').hidden?0:64)-28;
+  const tallest=Math.max(1,...cards.map(card=>card.offsetHeight));
+  const count=cols*Math.max(1,Math.floor((room+gap)/(tallest+gap)));
+  const pages=Math.max(1,Math.ceil(cards.length/count));
+  const page=(Math.min(Math.floor(journalStart/count),pages-1)+direction+pages)%pages;
+  journalStart=page*count;
+  cards.forEach((card,i)=>card.hidden=i<journalStart||i>=journalStart+count);
+  prev.hidden=next.hidden=pages===1;
+  title.textContent=cards.length?'Field journal · '+(page+1)+' of '+pages:'No birds seen yet';
+  title.setAttribute('aria-live','polite');
+  if(direction)speak(journalInfo());
+}
+function journalInfo(){
+  const entries=[...document.querySelectorAll('.journal-grid .entry:not([hidden])')];
+  return Vt('#journal-title').textContent+'. '+Vt('#log').textContent+'. '+
+    entries.map(card=>card.innerText.replace(/\n+/g,'. ')).join('. ');
+}
+window.addEventListener('resize',()=>journalPages());
 function drawNotebook(){
   const open=hedgeOpen();const seenOnly=Vt('#journal-filter').getAttribute('aria-pressed')==='true';const foundNight=sessions.has('nightingale')&&!usingStills();Vt('#load-detail').hidden=!foundNight;Vt('#detail-state').hidden=!foundNight;Vt('#log').textContent=`Journal · ${sessions.size} / ${roster.length} seen · ${open?18:12} callable`;
   Vt('#hint-label').textContent=open?'Window clue · the hedge is open':'Window clue';
   const target=roster.find(b=>unlocked(b)&&!sessions.has(b.id));
   Vt('#hint-current').textContent=target?target.hint:'All birds found. Revisit a clue from the journal.';
   for(const b of roster){const li=document.getElementById('entry-'+b.id), found=sessions.has(b.id); li.querySelector('.entry-name').textContent=found?b.name:'Undiscovered bird';li.querySelector('.entry-latin').textContent=found?b.latin:b.region;li.querySelector('.entry-clue').textContent=!unlocked(b)?'Locked. Find two window birds to open the hedge.':found?b.field:b.hint;li.querySelector('.entry-notes').textContent=found?b.notes.join(' → '):'';li.querySelector('.entry-mark').textContent=found?'Seen':unlocked(b)?'Clue':'Locked';li.dataset.seen=found?'yes':'no';li.hidden=seenOnly&&!found;}
+  journalPages();
 }
 function status(s,announce=true){
   const b=current||onSill;
   const ns=b?b.name:'A bird';
   const messages={
-    ready:['Waiting','An empty sill','Use the clue or open your journal. There is no time limit.'],
+    ready:['Waiting','An empty sill','Choose two or three notes, then wind the key.'],
     loading:['Opening','Opening the window','Getting the scene ready.'],
     lure:['Music box','The music box plays','An invented lure for the game, not a recording.'],
     buffering:['Waiting','Listening for an answer','The bird is loading. You can wait or clear the call.'],
@@ -5735,15 +5773,22 @@ function gardenInit(){
   function toggleJournal(open){
     if(open)journalReturnGroup=scanGroup;
     panel.hidden=filterBtn.hidden=!open;
-    if(open)document.body.dataset.sheet='journal';else showPanels();
+    scanGroup=open?'journal':journalReturnGroup;showPanels();
+    if(open){journalPages();requestAnimationFrame(()=>journalPages());}
     shortcut.setAttribute('aria-expanded',String(open));
     shortcut.hidden=open;
     if(qn){setScanGroup(open?'journal':journalReturnGroup,open?filterBtn:shortcut);ll.focus();}
     else (open?filterBtn:shortcut).focus();
   }
+  for(const [id,label,dir] of [['next','Next page',1],['prev','Previous page',-1]]){
+    const button=document.createElement('button');
+    button.type='button';button.className='quiet journal-toggle';button.id='journal-'+id;
+    button.textContent=label;button.onclick=()=>journalPages(dir);
+    panel.append(button);
+  }
   shortcut.onclick=()=>toggleJournal(panel.hidden);
   Vt('#journal-close').onclick=()=>toggleJournal(false);
-  const fil=Vt('#journal-filter'); fil.onclick=()=>{const selected=fil.getAttribute('aria-pressed')==='true';fil.setAttribute('aria-pressed',String(!selected));fil.textContent='Show only birds you have seen';drawNotebook();if(!qn)fil.focus();};
+  const fil=Vt('#journal-filter'); fil.onclick=()=>{const selected=fil.getAttribute('aria-pressed')==='true';fil.setAttribute('aria-pressed',String(!selected));journalStart=0;drawNotebook();if(!qn)fil.focus();};
   const about=document.getElementById('about');
   if(about){
     const links=[...about.querySelectorAll('a')];
@@ -5768,10 +5813,19 @@ gardenInit();})();
  stepper.innerHTML='<div class="step active" id="step-notes"><b>1 · Choose notes</b>Two or three</div><div class="step" id="step-wind"><b>2 · Wind the key</b>Listen for an answer</div>';
  q('.description').after(stepper);
  q('.description').textContent='Choose two or three notes, then wind the key. Twelve birds can visit now. Find any two to open the hedge.';
- q('#more').textContent='Menu · repeat, journal, settings';
+ q('#more').textContent='Menu · journal and settings';
+ q('#compose').textContent='Make a call';
+ const tip=document.createElement('p');tip.className='short-tip';
+ q('#scanhelp').after(tip);
+ function updateTip(){
+   tip.textContent=q('#activate').hidden?'Tab to move · Enter to choose':
+     q('#scanhelp').textContent.includes('your next switch')?'Next to move · Select to choose':'Wait for the highlight, then select.';
+ }
+ new MutationObserver(updateTip).observe(q('#scanhelp'),{childList:true});
+ updateTip();
  const jh=document.createElement('div');jh.className='journal-head';
  const jt=document.createElement('div');jt.append(q('#journal-title'),q('.journal-sub'));
- const ja=document.createElement('div');ja.className='journal-actions';ja.append(q('#journal-filter'),q('#journal-close'));jh.append(jt,ja);q('#journal-panel').prepend(jh);
+ const ja=document.createElement('div');ja.className='journal-actions';ja.append(q('#journal-filter'),q('#journal-close'),q('#journal-next'),q('#journal-prev'));jh.append(jt,ja);q('#journal-panel').prepend(jh);
  const sync=()=>{pill.textContent=q('#log').textContent.replace('Journal · ','');
   const n=[...document.querySelectorAll('.slot.filled')].length;
   q('#step-notes').className='step '+(n>=2?'done':'active');q('#step-wind').className='step '+(n>=2?'active':'');};
@@ -5784,7 +5838,7 @@ gardenInit();})();
 (()=>{const q=s=>document.querySelector(s);
  // Exactly one Wind button: remove any duplicate wind-like buttons beyond #wind
  document.querySelectorAll('button').forEach(b=>{if(b.id!=='wind'&&/wind the key/i.test(b.textContent))b.remove();});
- // Journal Repeat in scan group (max 3: Repeat, Filter, Close)
+ // Journal reading, filter, close and page controls share one scan group.
  const jr=document.createElement('button');jr.className='quiet journal-toggle';jr.id='journal-repeat';jr.type='button';jr.textContent='Repeat information';
  jr.onclick=()=>document.querySelector('#repeat').click();
  const ja=q('.journal-actions'); if(ja)ja.prepend(jr); q('#repeat').after(q('#journal-toggle')); q('#journal-toggle').className='scanbtn';
@@ -5936,8 +5990,133 @@ html.hub-reduced-motion .progress-fill{transition:none}
      document.documentElement.dataset.creditsRepeat='Credits. Choose Recordings or Models and textures, then choose a link. Back returns to the menu.';
      q('#credits-recordings').focus();}
  },true);
- q('#credits-repeat').textContent='Repeat credit links';
- q('#journal-repeat').textContent='Repeat journal information';
+ q('#credits-repeat').textContent='Repeat credits';
+ q('#journal-repeat').textContent='Read this page';
 })();
 </script>
+<style id="viewport-layout">
+/* Use the space left after the controls for the garden. Short screens
+   can still grow naturally when a player increases text size. */
+.wrap{padding:10px clamp(8px,2vw,26px);max-width:1440px}
+.header{margin-bottom:10px;align-items:center}
+.header h1{font-size:clamp(22px,3vw,36px);white-space:normal}
+.progress-pill{font-size:14px;padding:6px 12px}
+.footer{display:none}
+body[data-sheet=credits]:not([data-credits-mode=links]) .footer{display:block!important;margin:8px auto;max-width:1180px}
+body:is([data-sheet=call],:not([data-sheet])) .wrap{min-height:100dvh;display:grid;grid-template-rows:auto 1fr}
+.layout{gap:10px;grid-template-columns:minmax(0,1.4fr) minmax(344px,1fr)}
+.window{align-self:stretch;display:grid;grid-template-rows:minmax(130px,1fr) auto}
+.view{height:auto;min-height:0;contain:size}
+.caption{margin:0;padding:10px 12px;min-height:0;border:0;border-radius:0}
+.state-banner,.stage-note,.sill-dressing,.coach,.description,.controls>.micro,.caption>.micro{display:none}
+.controls{align-self:center;position:static;padding:14px}
+.controls-head{grid-template-columns:1fr 54px;margin:0;padding:0;border:0}
+.controls h2{font-size:26px}
+.clockwork-portrait{display:block;width:50px;height:46px;object-fit:cover}
+.stepper,.slots{margin:8px 0}
+.step{padding:6px 10px}
+.hint{margin:8px 0;padding:8px 10px;line-height:1.3}
+.slot{min-height:46px;padding:5px}
+.note{min-height:58px}
+.buttons,#more,.scanrow{margin-top:9px}
+.wind,.clear,#more{min-height:46px}
+.scanrow,.scanrow.sheet-scanbar{padding:0;border:0;background:none;gap:10px}
+.scanrow.sheet-scanbar{position:static;transform:none;margin:0 auto 8px;max-width:740px}
+.scanrow.sheet-scanbar .scanbtn,.scanrow .scanbtn{min-height:46px;font-size:15px;flex:1}
+.instructions{margin:8px 0 0;line-height:1.3}
+.header{gap:6px}
+@media(max-height:800px),(max-width:900px){
+ .kicker,.controls-head .micro{display:none}
+ .controls{padding:10px}
+ .header{margin-bottom:7px}
+ .controls-head{grid-template-columns:1fr 44px}
+ .clockwork-portrait{width:42px;height:38px}
+ .stepper{display:none}
+ .controls h2{font-size:21px}
+ .slot{line-height:1.15}
+ .slot-value{font-size:16px}
+ .caption{padding:6px 9px}
+ .hint{font-size:15px}
+ .stage-top{top:6px}
+}
+@media(max-width:699px) and (orientation:portrait),(max-width:599px),(max-width:900px) and (min-height:901px){
+ .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(min-content,1fr) auto}
+ .controls{width:100%}
+ .header{flex-wrap:nowrap}
+ .header h1{font-size:21px}
+ .header-actions{max-width:44%}
+ .progress-pill{font-size:12px;min-width:0;padding:5px 8px;border-radius:14px}
+ .progress-track{margin-top:4px;height:4px}
+ .view canvas{transform:none}
+}
+@media(max-height:600px){
+ .wrap{padding:6px 8px}
+ .header{display:none}
+ .layout{grid-template-columns:minmax(0,1fr) minmax(310px,1.25fr)}
+ .controls-head{position:relative;display:block}
+ .controls-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .controls-head .clockwork-portrait{position:absolute;right:2px;top:2px;width:36px;height:34px}
+ .hint{padding:4px 44px 4px 6px;margin:0;min-height:38px}
+ .note{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px;gap:5px}
+ .note svg{width:18px;margin:0}
+ .slot{min-height:40px;padding:3px}
+ .slots{margin:6px 0}
+ .buttons,#more,.scanrow{margin-top:8px}
+ .wind,.clear,#more,.scanrow .scanbtn{min-height:44px;padding:4px}
+ .instructions{margin-top:5px}
+ body[data-sheet=more] .controls,body[data-sheet=settings] .controls{padding:10px}
+ body[data-sheet=more] .more-panel .scanbtn,body[data-sheet=settings] #settings-panel .scanbtn{min-height:44px;padding:5px}
+ body[data-sheet=more] .more-panel::before,body[data-sheet=settings] #settings-panel::before{font-size:22px;margin:0}
+}
+@media(max-width:599px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+}
+.journal-panel,.credits-panel{padding:12px}
+.journal-head{display:block}
+.journal-actions{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:8px 0;min-width:0}
+.journal-actions .journal-toggle,#journal-filter{padding:6px;margin:0;min-height:46px;font-size:15px;line-height:1.2}
+.journal-actions [hidden],.journal-grid [hidden],.credit-link-btn[hidden],.credits-body,.credits-page{display:none!important}
+.journal-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.entry{flex-direction:row;align-items:stretch;overflow:visible}
+.entry-art{width:28%;height:auto;min-height:105px;border-radius:12px 0 0 12px}
+.entry-body{padding:8px;min-width:0;overflow-wrap:anywhere}
+.entry-clue,.entry-notes{font-size:14px}
+.entry-name{font-size:17px}
+.entry-mark{font-size:11px;padding:0}
+.entry-latin{font-size:13px}
+.journal-sub{margin:4px 0}
+.credits-nav{margin:8px 0 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.credit-link-btn{overflow-wrap:anywhere}
+@media(max-width:980px){.journal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:670px){
+ .journal-grid{grid-template-columns:minmax(0,1fr)}
+ .journal-actions,.credits-nav{grid-template-columns:1fr 1fr}
+ #journal-repeat{grid-column:1/-1}
+ .journal-head h2{font-size:22px}
+}
+@media(max-height:600px){
+ .journal-head h2,.credits-panel h2{font-size:20px}
+ .journal-head .journal-sub,.sheet-head .journal-sub,.sheet-head .micro{display:none}
+ .journal-panel,.credits-panel{padding:9px}
+ .credits-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .credits-nav .scanbtn{min-height:44px}
+}
+body{min-height:100dvh}
+.short-tip{display:none}
+@media(max-height:600px),(max-width:420px) and (max-height:800px){
+ body[data-sheet=call] #scanhelp{display:none}
+ body[data-sheet=call] .short-tip{display:block;font-size:14px;text-align:center;margin:5px 0 0;color:var(--soft)}
+ .scanrow .scanbtn{padding:4px}
+}
+@media(min-width:600px) and (max-height:600px){
+ .journal-actions{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #journal-repeat{grid-column:auto}
+ .journal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .journal-actions .journal-toggle,#journal-filter{padding:4px}
+}
+@media(max-width:359px) and (max-height:600px){
+ .window{grid-template-rows:minmax(95px,1fr) auto}
+ .header{display:none}
+}
+</style>
 </body></html>
