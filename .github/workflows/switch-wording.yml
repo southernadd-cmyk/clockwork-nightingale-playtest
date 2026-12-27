@@ -30,11 +30,14 @@ jobs:
               writeFileSync(file, match[2]);
               execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
             });
-            assert.match(html, /Wait until your choice lights up, then press your switch on “Select highlighted” to choose it/);
+            assert.match(html, /Wait until your choice lights up, then press your switch to choose it/);
             assert.match(html, /Keyboard: Tab moves focus, Shift\+Tab moves back, Enter or Space activates/);
             const switchHelp = html.match(/['"]([^'"]*Wait until your choice lights up[^'"]*)['"]/);
             assert.ok(switchHelp, 'Expected switch-mode instructions');
             assert.doesNotMatch(switchHelp[1], /\b(?:Space|Enter|Tab|keyboard)\b/i);
+            // The one-switch scan never stops on the on-screen scan buttons, so the
+            // instructions must not send the player to one of them.
+            assert.doesNotMatch(switchHelp[1], /Select highlighted|Next highlight/);
           } finally {
             rmSync(dir, { recursive: true, force: true });
           }
