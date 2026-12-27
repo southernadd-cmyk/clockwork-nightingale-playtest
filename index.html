@@ -5444,6 +5444,55 @@ if(reducedMotionMedia.addEventListener)reducedMotionMedia.addEventListener('chan
 else reducedMotionMedia.addListener(updatePresentation);
 try { JSON.parse((seenKey&&localStorage.getItem(seenKey))||'[]').filter(id=>roster.some(b=>b.id===id)).forEach(id=>sessions.add(id)); } catch{}
 const hedgeOpen=()=>roster.filter(b=>b.region==='The window'&&sessions.has(b.id)).length>=2;
+// Achievement backfill for birds found before achievements shipped. Only a
+// validated Hub profile save counts: the standalone/shared journal key is
+// never read here. A profile-scoped credit record makes this one-time per
+// species/unlock (and lets a restored profile journal reconcile only the
+// species not yet credited), so reloads and repeat visits send nothing.
+// Window Complete and All Eighteen are progress achievements: the Hub
+// unlocks them from these distinct bird-found occurrences and rejects
+// direct unlocks for them, so no direct unlock is sent for either.
+const achievementCreditKey=hubMode&&seenKey&&seenKey.startsWith('switch-hub-save-v1:')?seenKey.replace(/:seen$/,':achievements-backfill-v1'):null;
+const achievementCredit={birds:new Set(),unlocks:new Set()};
+let achievementCreditStored=false;
+if(achievementCreditKey){
+  try{
+    const raw=localStorage.getItem(achievementCreditKey);achievementCreditStored=raw!==null;
+    const saved=JSON.parse(raw||'{}');
+    (Array.isArray(saved.birds)?saved.birds:[]).filter(id=>roster.some(b=>b.id===id)).forEach(id=>achievementCredit.birds.add(id));
+    (Array.isArray(saved.unlocks)?saved.unlocks:[]).filter(id=>['first-answer','hedge-open'].includes(id)).forEach(id=>achievementCredit.unlocks.add(id));
+  }catch{}
+}
+function saveAchievementCredit(){
+  if(!achievementCreditKey)return;
+  try{localStorage.setItem(achievementCreditKey,JSON.stringify({version:1,birds:[...achievementCredit.birds],unlocks:[...achievementCredit.unlocks]}));}catch{}
+}
+function earnedAchievementUnlocks(){
+  const earned=[];
+  if(sessions.size>=1)earned.push('first-answer');
+  if(hedgeOpen())earned.push('hedge-open');
+  return earned;
+}
+function backfillAchievements(){
+  if(!achievementCreditKey)return;
+  let changed=false;
+  for(const b of roster){
+    if(sessions.has(b.id)&&!achievementCredit.birds.has(b.id)){
+      hubPost({type:'hub-achievement-progress',eventId:'bird-found',occurrenceId:b.id});
+      achievementCredit.birds.add(b.id);changed=true;
+    }
+  }
+  for(const id of earnedAchievementUnlocks()){
+    if(!achievementCredit.unlocks.has(id)){
+      hubPost({type:'hub-achievement-unlocked',achievementId:id});
+      achievementCredit.unlocks.add(id);changed=true;
+    }
+  }
+  // Write the record even for an empty journal: it versions the profile,
+  // while the credited sets above still reconcile any later-restored birds.
+  if(changed||!achievementCreditStored)saveAchievementCredit();
+}
+backfillAchievements();
 const unlocked=b=>b.region==='The window'||hedgeOpen();
 const matchBird=()=>roster.find(b=>b.notes.join('|')===mn.join('|'));
 const bytesFor=async name=>{
@@ -5536,9 +5585,9 @@ function gameState(s,t=performance.now()){
   if(s==='flight'){gameMetrics.flightAt=t;if(visit?.assembly)stageSong(visit,token);}
   if(s==='song'){
     gameMetrics.songAt=t;
-    // Achievements: only a species newly found at song counts. Nothing is
-    // sent on boot from an existing/shared save, and a repeat visit sends
-    // no progress, so occurrenceIds stay distinct per species.
+    // Achievements: a species newly found at song sends one progress
+    // occurrence. Existing Hub-profile birds were credited once by
+    // backfillAchievements() on load; a repeat visit sends nothing.
     const newlyFound=!!current&&!sessions.has(current.id);
     const windowBefore=roster.filter(b=>b.region==='The window'&&sessions.has(b.id)).length;
     const totalBefore=sessions.size;
@@ -5546,9 +5595,17 @@ function gameState(s,t=performance.now()){
     try{if(seenKey)localStorage.setItem(seenKey,JSON.stringify([...sessions]));}catch{}
     if(newlyFound){
       hubPost({type:'hub-achievement-progress',eventId:'bird-found',occurrenceId:current.id});
-      if(totalBefore===0)hubPost({type:'hub-achievement-unlocked',achievementId:'first-answer'});
+      achievementCredit.birds.add(current.id);
+      if(totalBefore===0&&!achievementCredit.unlocks.has('first-answer')){
+        hubPost({type:'hub-achievement-unlocked',achievementId:'first-answer'});
+        achievementCredit.unlocks.add('first-answer');
+      }
       const windowAfter=roster.filter(b=>b.region==='The window'&&sessions.has(b.id)).length;
-      if(current.region==='The window'&&windowBefore<2&&windowAfter>=2)hubPost({type:'hub-achievement-unlocked',achievementId:'hedge-open'});
+      if(current.region==='The window'&&windowBefore<2&&windowAfter>=2&&!achievementCredit.unlocks.has('hedge-open')){
+        hubPost({type:'hub-achievement-unlocked',achievementId:'hedge-open'});
+        achievementCredit.unlocks.add('hedge-open');
+      }
+      saveAchievementCredit();
     }
     drawNotebook();bx();
   }
