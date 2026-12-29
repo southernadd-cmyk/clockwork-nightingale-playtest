@@ -13,14 +13,17 @@ try{
   await page.route('**/*',route=>{
     const url=new URL(route.request().url());
     if(url.pathname==='/switch/')return route.fulfill({contentType:'text/html',body:
-      '<style>*{margin:0;border:0}iframe{display:block;width:100vw;height:100dvh}</style><iframe src="/index.html"></iframe>'});
+      '<style>*{margin:0;border:0}iframe{display:block;width:100vw;height:100dvh}</style><iframe src="/index.html?hubProfile='+((url.searchParams.get('player')==='2'?'b':'a').repeat(32))+'"></iframe>'});
     const file=new URL('.'+url.pathname,root);
     if(!file.href.startsWith(root.href))return route.abort();
     return route.fulfill({path:fileURLToPath(file)});
   });
-  await page.addInitScript(ids=>localStorage.setItem('clockwork-window-v2-roster',JSON.stringify(ids)),roster.slice(0,6).map(b=>b.id));
+  await page.addInitScript(ids=>{
+    const key='switch-hub-save-v1:'+'a'.repeat(32)+':clockwork-nightingale:seen';
+    if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(ids));
+  },roster.slice(0,6).map(b=>b.id));
   await page.goto('http://localhost/switch/');
-  const game=page.frames()[1];
+  let game=page.frames()[1];
   await game.waitForSelector('html[data-state="ready"]');
   await page.evaluate(()=>frames[0].postMessage({type:'narbe-scan-settings-changed',settings:{autoScan:false}},location.origin));
   await game.waitForSelector('html[data-hub-scan]');
@@ -35,14 +38,15 @@ try{
     });
     assert.deepEqual(result,[0,0,0],label+': '+result);
   }
-  async function choose(id){
-    for(let i=0;i<7&&!await game.locator('#'+id+'.scanned').count();i++){
+  async function choose(id){return chooseSelector('#'+id);}
+  async function chooseSelector(selector){
+    for(let i=0;i<8&&!await game.locator(selector+'.scanned').count();i++){
       await page.keyboard.press('Space');await page.waitForTimeout(70);
     }
-    assert.equal(await game.locator('#'+id+'.scanned').count(),1,id);
+    assert.equal(await game.locator(selector+'.scanned').count(),1,selector);
     await page.keyboard.press('Enter');await page.waitForTimeout(75);
   }
-  for(const [width,height] of [[390,844],[360,740],[844,390],[667,375],[320,568],[768,1024],[1280,720],[1366,768]]){
+  for(const [width,height] of process.env.MEMORY_ONLY?[]:[[390,844],[360,740],[844,390],[667,375],[320,568],[768,1024],[1280,720],[1366,768]]){
     await page.setViewportSize({width,height});await page.waitForTimeout(80);
     await fit('call');
     await choose('more');await fit('menu');
@@ -61,11 +65,50 @@ try{
     await choose('journal-repeat');
     assert.ok((await game.locator('html').getAttribute('data-last-repeat')).includes(roster[0].name));
     await choose('journal-filter');await choose('journal-close');
-    await choose('settings-open');await fit('settings');await choose('back-more');
+    await choose('settings-open');await fit('settings');
+    assert.equal(await game.locator('#memory-mode').getAttribute('aria-pressed'),'false');
+    await choose('memory-mode');await fit('memory settings');
+    assert.equal(await game.locator('#memory-mode').getAttribute('aria-pressed'),'true');
+    await choose('back-more');await choose('back-call');await fit('memory call');
+    const clue=await game.locator('#hint-current').textContent();
+    assert.ok(clue&&!clue.includes('Recall the next note'));
+    await chooseSelector('.note[data-note="Rise"]');await fit('hidden clue');
+    assert.match(await game.locator('#hint-current').textContent(),/Recall the next note/);
+    await choose('more');await choose('repeat');
+    assert.match(await game.locator('html').getAttribute('data-last-repeat'),/Memory clue:/);
+    assert.ok((await game.locator('html').getAttribute('data-last-repeat')).includes(clue));
+    await choose('back-call');
+    assert.equal(await game.locator('#hint-current').textContent(),clue);
+    await chooseSelector('.note[data-note="Hold"]');
+    assert.match(await game.locator('#hint-current').textContent(),/Recall the next note/);
+    await choose('clear');assert.equal(await game.locator('#hint-current').textContent(),clue);
+    await choose('more');await choose('settings-open');await choose('memory-mode');
+    assert.equal(await game.locator('#memory-mode').getAttribute('aria-pressed'),'false');
+    await choose('back-more');
     await choose('credits-open');await fit('credits');
     await choose('credits-recordings');await fit('recordings');
     await choose('credits-back');await choose('credits-back');await choose('back-call');
     console.log('PASS',width,height);
   }
+  // Complete a real recall call, then reopen the fixture as the two profiles.
+  await choose('more');await choose('settings-open');await choose('memory-mode');
+  await choose('back-more');await choose('back-call');
+  const target=roster[6];
+  assert.equal(await game.locator('#hint-current').textContent(),target.hint);
+  for(const note of target.notes){
+    await chooseSelector('.note[data-note="'+note+'"]');
+    assert.match(await game.locator('#hint-current').textContent(),/Recall the next note/);
+  }
+  await choose('wind');
+  await game.waitForSelector('html[data-state="song"],html[data-state="landed"]',{timeout:20000});
+  assert.match(await game.locator('#log').textContent(),/7 \/ 18 seen/);
+  assert.ok((await game.locator('#species').textContent()).includes(target.name));
+  assert.doesNotMatch(await game.locator('#hint-current').textContent(),/Recall the next note/);
+  await page.reload();game=page.frames()[1];await game.waitForSelector('html[data-state="ready"]');
+  assert.equal(await game.locator('#memory-mode').getAttribute('aria-pressed'),'true');
+  await page.goto('http://localhost/switch/?player=2');game=page.frames()[1];await game.waitForSelector('html[data-state="ready"]');
+  assert.equal(await game.locator('#memory-mode').getAttribute('aria-pressed'),'false');
+  assert.match(await game.locator('#log').textContent(),/0 \/ 18 seen/);
+  console.log('PASS memory challenge correct call and profile isolation');
   assert.deepEqual(errors,[]);
 }finally{await browser.close();}

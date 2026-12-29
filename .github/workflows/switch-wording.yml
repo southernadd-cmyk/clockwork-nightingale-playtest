@@ -42,3 +42,21 @@ jobs:
             rmSync(dir, { recursive: true, force: true });
           }
           NODE
+  viewport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: nightingale-playwright-shell-1.51.1-${{ runner.os }}-${{ runner.arch }}
+      - name: Browser dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install chromium --only-shell
+          node -e 'require("playwright").chromium.launch().then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})' || npx playwright install-deps chromium
+      - run: node tests/viewport.mjs
