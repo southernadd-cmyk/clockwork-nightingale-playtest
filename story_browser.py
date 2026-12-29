@@ -1,0 +1,50 @@
+import os
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--no-sandbox','--disable-gpu'])
+ t=b.new_page()
+ t.on('pageerror',lambda e:print('ERR',e))
+ def route(r):
+  f=r.request.url.split('/')[-1].split('?')[0]
+  if f in ['story.js','story.css','index.html']:r.fulfill(path=f)
+  elif f=='':r.fulfill(content_type='text/html',body='<iframe width="1100" height="680" src="/index.html?hubProfile='+'a'*32+'"></iframe>')
+  else:r.abort()
+ t.route('**/*',route)
+ t.goto('https://local.test/index.html')
+ t.set_default_timeout(9000)
+ def click(s):t.locator(s).click()
+ click('#more');click('#story-open')
+ def btn(s):t.locator('#story').get_by_role('button',name=s,exact=True).click()
+ btn('Watch the robin')
+ paths=['TH','RH Great_tit','THR RHT','HH Trill','Dunnock Blackbird Great_tit','Left Right','RHT Middle','TH']
+ for i,path in enumerate(paths):
+  for x in path.split():
+   if x[0] in 'RHT' and x.isupper():
+    for n in x:btn(dict(R='Rise',H='Hold',T='Trill')[n])
+    btn('Play call')
+   else:btn(x.replace('_',' '))
+  assert 'Discovery recorded' in t.locator('#story strong').inner_text()
+  if i<7:btn('Next mystery')
+ btn('The last page');btn('Open Window')
+ t.reload();click('#more');click('#story-open');btn('Continue')
+ assert '8 / 8' in t.locator('#story header').inner_text()
+ t.evaluate("""localStorage.setItem("narbe-scan-settings",JSON.stringify({autoScan:false}))""")
+ t.goto('https://local.test/switch/')
+ f=t.frames[-1]
+ f.locator('#more').click();f.locator('#story-open').click()
+ f.locator('#story').press('Enter')
+ print(f.locator('#story h2').inner_text(),f.locator('#story .scanned').all_inner_texts())
+ def press(k):
+  t.wait_for_timeout(100)
+  t.keyboard.press(k)
+ for k in ['Space','Space','Enter','Space','Enter','Enter']:press(k)
+ print(f.locator('#story').inner_text())
+ assert 'Discovery recorded' in f.locator('#story').inner_text()
+ t.evaluate("""localStorage.setItem("narbe-scan-settings",JSON.stringify({autoScan:true,scanInterval:1000}))""")
+ t.reload()
+ f=t.frames[-1]
+ f.locator('#more').click();f.locator('#story-open').click()
+ f.locator('#story .scanned').filter(has_text='Mysteries').wait_for()
+ press('Enter')
+ assert f.locator('#story h2').inner_text()=='Garden mysteries'
+ print('One-switch selection passed')
