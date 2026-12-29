@@ -5554,6 +5554,35 @@ async function loadPackBytes(id){
   })().catch(e=>{packBytes.delete(id);throw e;}));
   return packBytes.get(id);
 }
+// Every bird plays at the same loudness, as an ear hears it: high notes count for
+// more (the ITU BS.1770 curve) and low wind noise is ignored.
+const LOUD=.126, PEAK=1.1, heard=new WeakMap();
+function loudness(audio){
+  if(heard.has(audio))return heard.get(audio);
+  const rate=audio.sampleRate, hop=Math.round(rate*.02), d=audio.getChannelData(0), power=[];
+  const filter=(f,make)=>{
+    const w=2*Math.PI*f/rate,c=Math.cos(w),a=Math.sin(w)/Math.SQRT2;
+    const [b0,b1,b2,a0,a1,a2]=make(c,a).map(Number);let x1=0,x2=0,y1=0,y2=0;
+    return x=>{const y=(b0*x+b1*x1+b2*x2-a1*y1-a2*y2)/a0;x2=x1;x1=x;y2=y1;y1=y;return y;};
+  };
+  const A=10**(4/40), shelf=filter(1681,(c,a)=>{const q=2*Math.sqrt(A)*a;return [
+    A*(A+1+(A-1)*c+q),-2*A*(A-1+(A+1)*c),A*(A+1+(A-1)*c-q),A+1-(A-1)*c+q,2*(A-1-(A+1)*c),A+1-(A-1)*c-q];});
+  const pass=filter(250,(c,a)=>[(1+c)/2,-(1+c),(1+c)/2,1+a,-2*c,1-a]);
+  for(let i=0;i+hop<=d.length;i+=hop){let v=0;for(let j=i;j<i+hop;j++)v+=pass(shelf(d[j]))**2;power.push(v/hop);}
+  const out={power,hop};heard.set(audio,out);return out;
+}
+const mean=list=>list.reduce((a,b)=>a+b,0)/Math.max(1,list.length);
+// The gain that brings this much power to the shared level without distorting.
+function gainFor(audio,power,from=0,to=audio.length){
+  let top=0;for(let c=0;c<audio.numberOfChannels;c++){const d=audio.getChannelData(c);for(let i=from;i<Math.min(to,d.length);i++)top=Math.max(top,Math.abs(d[i]));}
+  return Math.min(LOUD/Math.sqrt(power+1e-12),PEAK/(top+1e-6));
+}
+function evenOut(audio){
+  const {power,hop}=loudness(audio), all=mean(power), singing=power.filter(v=>v>all/10); // pauses do not count
+  const gain=gainFor(audio,mean(singing));
+  for(let c=0;c<audio.numberOfChannels;c++){const d=audio.getChannelData(c);for(let i=0;i<d.length;i++)d[i]*=gain;}
+  heard.set(audio,{power:power.map(v=>v*gain*gain),hop});return audio;
+}
 async function loadRecording(b,ctx){
   if(!ctx)return null;
   if(!recordings.has(b.id))recordings.set(b.id,(async()=>{
@@ -5563,7 +5592,7 @@ async function loadRecording(b,ctx){
     }
     if(['robin','blackbird'].includes(b.id))return ctx.decodeAudioData(await bytesFor(`packs/${b.id}.field.v1.mp3`));
     return ctx.decodeAudioData((await loadPackBytes(b.id)).record.slice(0));
-  })().catch(err=>{recordings.delete(b.id);throw err;}));
+  })().then(evenOut).catch(err=>{recordings.delete(b.id);throw err;}));
   return recordings.get(b.id);
 }
 async function loadBird(b,mode="quick"){
@@ -5939,11 +5968,10 @@ if(typeof mountStory==='function'){
       if(page!==request||Ei)return;
       const key=id+seconds;
       if(!slices.has(key)){
-        const d=audio.getChannelData(0),hop=Math.round(audio.sampleRate*.02),e=[];
-        for(let i=0;i+hop<=d.length;i+=hop){let v=0;for(let j=0;j<hop;j+=4)v+=d[i+j]**2;e.push(v);}
+        const {power:e,hop}=loudness(audio);
         const n=Math.min(e.length,Math.round(seconds/.02));let sum=e.slice(0,n).reduce((a,b)=>a+b,0),best=sum,from=0;
         for(let i=n;i<e.length;i++){sum+=e[i]-e[i-n];if(sum>best){best=sum;from=i-n+1;}}
-        slices.set(key,[from*.02,Math.min(6,.16/Math.sqrt(best/n/(hop/4)+1e-9))]);
+        slices.set(key,[from*hop/audio.sampleRate,gainFor(audio,best/n,from*hop,(from+n)*hop)]);
       }
       const [from,level]=slices.get(key),src=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime;
       src.buffer=audio;src.connect(g);g.connect(es);
