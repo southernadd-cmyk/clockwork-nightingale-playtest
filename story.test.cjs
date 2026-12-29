@@ -43,4 +43,7 @@ for(const [i,p] of puzzles.entries()){
 }
 assert.equal(met.size,Object.keys(birds).length,'A bird is never used');
 for(const b of Object.keys(birds))assert(fs.existsSync(__dirname+'/art/perch/'+b+'.webp'),b+' has no picture');
+// The Hub leaves out a game whose title or description is too long.
+const hub=require('./hub.config.json');
+assert(hub.title.length<=80&&hub.description.length<=200,'Hub description has '+hub.description.length+' characters');
 console.log('All 24 choruses can be solved');
