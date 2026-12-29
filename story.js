@@ -186,12 +186,15 @@ if(typeof module!=='undefined')Object.assign(module.exports,{gardenBeds,tryMecha
 
 function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus,leave,hear,stop}) {
   const {cases,replay}=ClockworkStory;
-  const dialog=document.createElement('dialog');
-  dialog.id='story';
-  dialog.setAttribute('aria-labelledby','story-title');
-  dialog.innerHTML='<article><header></header><h2 id="story-title"></h2><section aria-live="polite"><p></p><strong></strong></section><footer></footer></article>';
-  document.body.append(dialog);
-  const get=selector=>dialog.querySelector(selector);
+  const collection=document.querySelector('main.wrap');
+  const stage=document.createElement('main');
+  stage.hidden=true;
+  stage.id='story';
+  stage.tabIndex=-1;
+  stage.setAttribute('aria-labelledby','story-title');
+  stage.innerHTML='<article><header></header><h2 id="story-title"></h2><section aria-live="polite"><p></p><strong></strong></section><footer></footer></article>';
+  document.body.append(stage);
+  const get=selector=>stage.querySelector(selector);
   let paths=cases.map(()=>[]), index=0, last=0;
   let saved=false,medals=gardenBeds.map(()=>false);
   try{
@@ -209,34 +212,54 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
   }
   const puzzle=i=>replay(i,paths[i]);
   const total=()=>cases.filter((_,i)=>puzzle(i).done).length;
-  const exit=()=>{stop();dialog.close();leave();};
-  dialog.oncancel=e=>{e.preventDefault();menu();};
+  const exit=()=>{stop();stage.hidden=true;collection.inert=false;leave();};
+  document.addEventListener('keydown',event=>{
+    if(!stage.hidden&&event.key==='Escape'){
+      event.preventDefault();
+      menu();
+    }
+  });
   function page(title,body,feedback,buttons,bird=null,sing=false){
     stop();
-    dialog.classList.toggle('live',!!bird);
-    dialog.classList.toggle('title-screen',title==='The Clockwork Nightingale');
+    stage.classList.toggle('live',!!bird);
+    stage.classList.toggle('title-screen',title==='The Clockwork Nightingale');
     showBird(get('article'),bird,sing);
-    dialog.classList.remove("tour");
+    stage.classList.remove("tour");
     const art=cases[index][1];
-    dialog.style.setProperty('--bird',[1,6,7].includes(index)&&!puzzle(index).done?'none':'url("./art/birds/'+art+'.webp")');
-    get('header').textContent='The clockmaker’s journal  ·  '+total()+' / 8'+(saved?'':' · Session only');
+    stage.style.setProperty('--bird',[1,6,7].includes(index)&&!puzzle(index).done?'none':'url("./art/birds/'+art+'.webp")');
+    get('header').textContent=(stage.classList.contains('title-screen')?'':'The clockmaker’s journal   ·   '+total()+' / 8')+(saved?'':' · Session only');
     get('h2').textContent=title;
     clearGarden();get('.garden')?.remove();
     get('p').textContent=body;
+    const melody=body.split('\nYour call · ');
+    if(melody.length===2){
+      get('p').textContent=melody[0];
+      const phrase=document.createElement('span');
+      phrase.className='phrase';
+      phrase.textContent=melody[1];
+      get('p').append(phrase);
+    }
     get('strong').textContent=feedback;
     const spoken=[title,body,feedback].join('. ').replaceAll('→','answers with').replace('TR   ?   TT','TR, blank, TT').replace(/\b[RHT]{2}\b/g,p=>[...p].map(n=>({R:'Rise',H:'Hold',T:'Trill'})[n]).join(' '));
     const footer=get('footer');
     footer.replaceChildren();
-    if(!dialog.classList.contains('title-screen')){
+    if(stage.classList.contains('title-screen')){
+      get('h2').innerHTML='<small>The</small> Clockwork<br><em>Nightingale</em>';
+    }else{
       for(const b of buttons)if(b[1]===exit){b[0]='Main menu';b[1]=menu;}
     }
     buttons.push(['Read again',()=>say(spoken)]);
+    const tools=['Read again','Main menu','Evidence','Hint','Mysteries','Undo','Exit to Hub','Back to garden'];
+    if(!buttons.some(([label])=>label==='Hear the bird'))tools.push('Visit garden');
     for(const [label,run] of buttons){
       const b=document.createElement('button');
       b.type='button';b.textContent=label;
+      if(tools.includes(label))b.className='utility';
+      if(['Rise','Trill','Hold'].includes(label))b.dataset.tone=label;
       if(run===exit)b.id='free-play';b.onclick=run;footer.append(b);
     }
     focus(footer.firstChild);
+    if(footer.firstChild.classList.contains("scanned"))stage.focus({preventScroll:true});
     say(spoken+'. '+buttons[0][0]);
   }
   const open=i=>{index=last=i;save();render();};
@@ -258,8 +281,13 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
     const changes=[0,1].filter(j=>active[first+j]).map(j=>bed[1+j]).join(' ');
     page(bed[0],changes||['A robin calls from the apple tree. A blackbird answers.','A dry well stands among the stones. The lilies are shut.','Three empty perches face a locked gate.','Four dark lanterns surround a silent brass globe.'][area],
       available?(medals[area]?'Keepsake found.':'A hidden mechanism clicks open.'):'Choose a mystery. Solve both to uncover a mechanism.',actions);
-    get('section').insertAdjacentHTML('afterbegin','<div class="garden clearing">'+gardenScene(active,area,medals)+'</div>');
-    dialog.classList.add('tour');
+    get('article').insertAdjacentHTML('afterbegin','<div class="garden clearing">'+gardenScene(active,area,medals)+'</div>');
+    stage.classList.add('tour');
+    const controls=get('footer').children;
+    if(available)controls[0].className='mechanism';
+    controls[Number(available)].className='landmark west';
+    controls[1+Number(available)].className='landmark east';
+    controls[2+Number(available)].className='travel';
     showGarden(get('.clearing'),area,active,medals);
   }
   function mechanism(area,message=''){
@@ -336,7 +364,7 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
       actions,'robin');
   }
   return ()=>{
-    if(!dialog.open)dialog.showModal();
+    collection.inert=true;stage.hidden=false;
     menu();
   };
 }
