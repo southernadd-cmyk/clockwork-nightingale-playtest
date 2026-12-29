@@ -60,3 +60,21 @@ jobs:
           npx playwright install chromium --only-shell
           node -e 'require("playwright").chromium.launch().then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})' || npx playwright install-deps chromium
       - run: node tests/viewport.mjs
+  story:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [layout 320x568, layout 390x844, layout 844x390, layout 768x1024, layout 1280x720, switches, birds]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node story.test.cjs
+      - run: pip install playwright==1.51.0 && playwright install --with-deps chromium --only-shell
+      - run: python tests/story.py ${{ matrix.check }}
