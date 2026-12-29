@@ -5137,11 +5137,6 @@ function flockPigment(s,part,x,y,z,c){
   pick('#4f7a73',smoothBird(.16,.72,side)*smoothBird(.06,-.57,y)*.82);
   pick('#e8e7df', (1-smoothBird(.64,1.20,d(.14,-.60,.46,.30)))*smoothBird(.40,.65,side));
  }
- if(mark==='woodpecker'){
-  pick('#eae2d3',(1-smoothBird(.58,1.10,d(-.03,-.13,.72,.43)))*smoothBird(.32,.66,side));
-  pick('#242a2e',(1-smoothBird(.67,1.15,d(.03,-.34,.76,.15)))*smoothBird(.32,.56,side));
-  pick('#af3439',(1-smoothBird(.65,1.10,d(.58,.35,.34,.29)))*smoothBird(.17,.43,side));
- }
  if(mark==='jay'){
   pick('#e9dbcf',smoothBird(.57,.82,y*.77+front*.51));pick('#493d39',smoothBird(.56,.80,y)*dot([5.2,6.7],.082)*.86);
   pick('#111114',(1-smoothBird(.30,.85,d(-.48,-.48,.42,.30)))*smoothBird(.15,.45,side));pick('#2a2320',smoothBird(.45,.80,y)*dot([11.5,5.5],.10)*.8);pick('#f4eee2',smoothBird(.45,.85,front)*smoothBird(.05,-.70,y)*(1-smoothBird(.30,.60,side))*.8);
@@ -5221,25 +5216,26 @@ function closedWing(parent,s,l,h,w,sign,wing,tailc){
   const positions=[],colors=[],indices=[];
   const palette=[new Ee(wing),new Ee(tailc),new Ee('#e5dbbf'),new Ee('#384044'),new Ee('#dbbc39')];
   for(let row=0;row<3;row++){
-    const n=row===0?10:row===1?9:7;
+    const n=row===0?9:row===1?8:7;
     for(let i=0;i<n;i++){
       const q=i/(n-1), off=(i%2)*.008;
-      const start=[[-.02,-.13,-.24][row]+q*.43,[.18,.24,.26][row]-q*[.72,.63,.48][row]+off];
-      const end=[[1.72,1.09,.69][row]-q*[.57,.29,.25][row],
-        [-.32,-.05,.06][row]-q*[.32,.54,.47][row]];
-      const half=[.088,.10,.105][row],uSteps=8,vSteps=18;
+      const start=[[-.02,-.19,-.31][row]+q*.21,[.21,.25,.26][row]-q*[.69,.68,.55][row]+off];
+      const end=[[1.69,1.10,.71][row]-q*[.66,.34,.40][row]+.04*Math.sin(i*5+row),
+        [-.39,-.06,.12][row]-q*[.22,.53,.55][row]];
+      const half=[.09,.096,.098][row],uSteps=8,vSteps=18;
       const offset=positions.length/3;
       for(let j=0;j<=vSteps;j++) for(let k=0;k<=uSteps;k++){
         const v=j/vSteps,u=k/uSteps,a=u*2-1;
-        const silhouette=Math.sin(Math.PI*(.15+.85*v))**.49;
+        const silhouette=Math.sin(Math.PI*v)**.36;
         const x=lerpBird(start[0],end[0],v)+a*half*.10*silhouette;
-        const y=lerpBird(start[1],end[1],v)+a*half*silhouette;
+        const y=lerpBird(start[1],end[1],v)+a*half*silhouette+.055*Math.sin(v*Math.PI);
         const ridge=(1-a*a)*silhouette;
-        const z=fill(x,y)+w*(.008+row*.027+ridge*.022+(n-i)*.002);
+        const rootFade=smoothBird(0,.42,v);
+        const z=fill(x,y)+w*(-.035+rootFade*(.048+row*.026+ridge*.025+(n-i)*.002));
         positions.push(x*l,y*h,z*sign);
         const shaft=1-smoothBird(.01,.21,Math.abs(a));
-        const shade=.73+.19*ridge+.18*shaft+.10*Math.cos((Math.abs(a)*1.8-v*7)*Math.PI)**2
-          -.46*smoothBird(.42,1,Math.abs(a))-.15*smoothBird(.82,1,v);
+        const shade=.71+.12*ridge+.13*shaft+.19*Math.cos((Math.abs(a)*1.8-v*7)*Math.PI)**2
+          -.33*smoothBird(.42,1,Math.abs(a))-.15*smoothBird(.82,1,v);
         const c=palette[row===0?1:0].clone();
         const edge=smoothBird(.63,.96,Math.abs(a))*(1-smoothBird(.85,1,v));
         if(['sparrow','dunnock','wren','thrush','chaffinch'].includes(s.mark))c.lerp(palette[2],edge*(s.mark==='sparrow'?.43:.25));
@@ -5264,7 +5260,14 @@ function closedWing(parent,s,l,h,w,sign,wing,tailc){
         if(s.mark==='magpie')c.lerp(new Ee('#1b6a72'),smoothBird(.25,.85,v)*(.35+.35*Math.sin(x*9+q*2)**2));
         if(s.mark==='dunnock')c.lerp(new Ee('#4a3826'),smoothBird(.20,.80,Math.sin(v*30+i*1.7))*.35);
         if(s.mark==='blue'||s.mark==='great')c.lerp(new Ee('#1f3a52'),(row===0?.45:.18)*smoothBird(.55,.95,v));
-        c.multiplyScalar(shade);colors.push(c.r,c.g,c.b);
+        // Pale edges catch the light above the darker overlapping vane.
+        const fringe=smoothBird(.48,.94,a)*smoothBird(.35,.77,v);
+        c.lerp(palette[2],fringe*(s.mark==='magpie'?.035:.115));
+        if(s.mark==='starling')c.lerp(new Ee('#996e46'),edge*.38);
+        if(s.mark==='woodpecker'&&row===2)c.lerp(palette[2],smoothBird(.21,.44,v)*.96);
+        if(s.mark==='magpie'&&row===2)c.lerp(new Ee('#faf8ed'),smoothBird(.06,.48,v));
+        c.lerp(palette[0],1-rootFade);
+        c.multiplyScalar(lerpBird(.87,shade*(.93+.09*Math.sin(i*4.6)),rootFade));colors.push(c.r,c.g,c.b);
         if(j<vSteps&&k<uSteps){const m=offset+j*(uSteps+1)+k;indices.push(m,m+1,m+uSteps+1,m+1,m+uSteps+2,m+uSteps+1);}
       }
     }
@@ -5292,14 +5295,14 @@ function plumageLeg(parent,points,radius,base,tip){
 function featherCoat(parent,pivot,s,bodyDye,headDye){
   const [l,h,w]=s.body,[hx,hy]=s.headPos,[hh,hv,hw]=s.head;
   const ca=Math.cos(s.tilt),sa=Math.sin(s.tilt),cb=Math.cos(-.06),sb=Math.sin(-.06);
-  const neck=.21*Math.min(h,hv)*1.55;
+  const neck=.48*Math.min(h,hv);
   const dims=Math.min(h,w),headMin=Math.min(hv,hw);
   const qBody=(x,y,z)=>[(x*ca+y*sa)/l,(-x*sa+y*ca)/h,z/w];
   const qHead=(x,y,z)=>{x-=hx;y-=hy;return [(x*cb+y*sb)/hh,(-x*sb+y*cb)/hv,z/hw];};
   const sd=(x,y,z)=>{
     let bx=(x*ca+y*sa)/l,by=(-x*sa+y*ca)/h;
     const chest=smoothBird(.04,.72,-bx),rump=smoothBird(.17,.92,bx);
-    by=(by-.14*chest)/(1+.13*chest-.18*rump);
+    by=(by-.08*chest)/(1+.18*chest-.23*rump);
     let bz=z/(w*(1+.04*chest-.20*rump));
     let dx=x-hx,dy=y-hy,fx=(dx*cb+dy*sb)/hh,fy=(-dx*sb+dy*cb)/hv;
     let fz=z/hw;
@@ -5308,33 +5311,43 @@ function featherCoat(parent,pivot,s,bodyDye,headDye){
     return Math.min(a,b)-t*t*neck*.25;
   };
   const angles=126, rings=116, weight=[],normal=[],tint= new Ee('#eef0e4');
+  // Slice obliquely across the neck. Vertical slices can intersect the
+  // breast and the bill end of the head in two separate intervals.
+  const slope=.56, headAxis=hx-slope*hy;
+  function section(rx,ry,c,s){
+    const dx=rx*(c-slope*s),dy=ry*(-s-slope*c);
+    const radius=Math.hypot(dx,dy);
+    return {radius,gradient:(rx*s*dx+ry*c*dy)/(radius*radius)};
+  }
+  const skull=section(hh,hv,cb,sb), trunk=section(l,h,ca,sa);
   const mesh=birdSurface(parent,(u,v)=>{
     const a=u*BIRD_TAU, t=.5-.5*Math.cos(v*Math.PI);
-    // End rings must stay within the head and rump. Outside the surface
-    // the radial search collapses onto the centre line.
-    const x=lerpBird(hx-hh*.999,Math.hypot(l*ca,h*sa)*.993,t);
-    const fullness=x/l, b=Math.sqrt(Math.max(0,1-fullness*fullness))*h;
-    const fh=(x-hx)/hh,f=Math.sqrt(Math.max(0,1-fh*fh))*hv;
-    const blend=f*f/(f*f+b*b+1e-10);
-    const yc=lerpBird(x*sa+.08*h*smoothBird(0,-l,x),hy,Math.max(blend,1-smoothBird(-.94,-.45,fh)));
-
+    const axis=lerpBird(headAxis-skull.radius,trunk.radius,t);
+    const blend=smoothBird(headAxis+skull.radius*.04,headAxis+skull.radius*.94,axis);
+    const yc=lerpBird(hy+(axis-headAxis)*skull.gradient,axis*trunk.gradient,blend);
+    const dy=Math.cos(a),dz=Math.sin(a);
     let lo=0,hi=Math.max(h+hy,hv,w)*1.8;
     for(let k=0;k<14;k++){
-      const mid=(lo+hi)*.5;
-      if(sd(x,yc+Math.cos(a)*mid,Math.sin(a)*mid)>0)hi=mid;else lo=mid;
+      const mid=(lo+hi)*.5,y=yc+dy*mid;
+      if(sd(axis+slope*y,y,dz*mid)>0)hi=mid;else lo=mid;
     }
-    return [x,yc+Math.cos(a)*(lo+hi)*.5,Math.sin(a)*(lo+hi)*.5];
+    const y=yc+dy*lo;
+    return [axis+slope*y,y,dz*lo];
   },(u,v,[x,y,z])=>{
     const qb=qBody(x,y,z),qh=qHead(x,y,z),db=(Math.hypot(...qb)-1)*dims,dh=(Math.hypot(...qh)-1)*headMin;
     const mask=1-smoothBird(-neck*.87,neck*.96,dh-db);
     const norm=q=>{const mag=Math.max(1e-7,Math.hypot(...q));return q.map(e=>e/mag)};
     function pigment(q,dye){const [i,j,k]=norm(q);return dye(birdFract(Math.atan2(k,i)/BIRD_TAU),Math.acos(Math.max(-1,Math.min(1,j)))/Math.PI,[i,j,k]);}
     const bias=mask;
+    // Soft occlusion under the chin and along the near edge of the folded wing.
+    const throatShade=Math.exp(-(((x-hx)/hh)**2+((y-hy+hv)/(.52*hv))**2));
+    const flank=smoothBird(.59,.92,Math.abs(z)/w)*smoothBird(-.72,-.18,x/l);
     const c=pigment(qb,bodyDye); if(bias>.001)c.lerp(pigment(qh,headDye),bias);
     if(s.mark==='woodpigeon'){
       const dx=(x-hx-hh*.59)/(hh*.68),dy=(y-hy+hv*.49)/(hv*.45);
       c.lerp(tint,(1-smoothBird(.62,1.2,dx*dx+dy*dy))*smoothBird(.29,.63,Math.abs(z)/hw));
     }
+    c.multiplyScalar(1-.22*throatShade-.26*flank);
     weight.push(mask);
     const e=.000035;
     const n=birdVec(sd(x+e,y,z)-sd(x-e,y,z),sd(x,y+e,z)-sd(x,y-e,z),sd(x,y,z+e)-sd(x,y,z-e)).normalize();
@@ -5373,16 +5386,42 @@ function featherCoat(parent,pivot,s,bodyDye,headDye){
     `+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec3 mm=featherPoint*1000.;
-      vec2 flow=vec2(mm.x-.4*mm.y,mm.y+.37*mm.x+.54*abs(mm.z));
+      vec2 flow=vec2(mm.x-.62*mm.y,mm.y+.52*mm.x+.63*abs(mm.z));
+      flow.y+=1.35*downNoise(flow*.22);
+      vec2 tract=flow*vec2(.23,.33);
+      tract.y+=.5*mod(floor(tract.x),2.);
+      vec2 tuft=fract(tract)-.5;
+      float lip=tuft.x+.98*tuft.y*tuft.y;
+      float tips=1.-smoothstep(.025,.19,abs(lip-.32));
+      float fringe=downNoise(flow*vec2(.78,4.3));
       float fleck=downNoise(flow*vec2(.42,2.5));
       float detail=1.-smoothstep(.25,1.2,length(fwidth(flow)));
-      diffuseColor.rgb*=.92+detail*.52*(fleck-.5);
+      float visible=1.-smoothstep(.6,2.4,length(fwidth(flow)));
+      diffuseColor.rgb*=.87+visible*(.23*(featherNoise(floor(tract))-.5)-.17*tips)
+                        +detail*(.65*(fleck-.5)+.42*(fringe-.5));
     `);
   };
   return (y,z)=>{turn.value=y;nod.value=z;};
 }
 
-function makeGardenBird(s){
+// Height of breast, head reach and lift, folded wing length, bill length.
+// These ratios affect only the sculpture. Seat spacing and timing stay fixed.
+const fieldShapes={
+  great:[1.06,.96,1.12,1.06,1.13],blue:[1.08,.97,1.09,1.02,1.12],
+  wren:[1.09,.98,1.06,.87,.91],dunnock:[1,1.07,1.07,1.04,1.12],
+  sparrow:[1.07,.96,1.12,.99,1.06],chaffinch:[1.02,1,1.1,1.1,1.09],
+  goldfinch:[1.03,.98,1.14,1.08,1.1],greenfinch:[1.09,.98,1.16,1.03,1.05],
+  thrush:[1.07,.99,1.19,1.07,1.1],starling:[.98,1.05,1.1,1.10,1.13],
+  magpie:[1.05,.98,1.17,1.14,1.17],jay:[1.1,.96,1.19,1.1,1.08],
+  jackdaw:[1.09,.97,1.19,1.09,1.19],woodpecker:[1.04,.99,1.06,1.08,1.19],
+  woodpigeon:[1.09,.96,1.02,1.09,1.14]
+};
+function makeGardenBird(recipe){
+  const [depth,reach,lift,chord,length]=fieldShapes[recipe.mark]||[1,1,1,1,1];
+  const s={...recipe,body:[recipe.body[0],recipe.body[1]*depth,recipe.body[2]],
+    headPos:[recipe.headPos[0]*reach,recipe.headPos[1]*lift],
+    beak:[recipe.beak[0]*length,recipe.beak[1]]};
+
   const root=new $t(), torso=new $t(), headPivot=new $t(), tail=new $t(), wings=[], legs=[];root.add(torso);torso.add(headPivot,tail);
   const [l,h,w]=s.body, [hx,hy]=s.headPos,[hh,hv,hw]=s.head;headPivot.position.set(hx,hy,0);
   const [back,belly,head,wing,tailc,mask,bill,foot]=s.color;
@@ -5411,6 +5450,17 @@ function makeGardenBird(s){
       c.lerp(new Ee('#090d12'),1-smoothBird(-.75,-.57,y));
       c.lerp(new Ee('#10151a'),smoothBird(.84,1.10,patch)*smoothBird(.28,.56,cheek));
     }
+    const eyeLine=1-smoothBird(.05,.17,Math.abs(y-.11+.11*x));
+    if(s.mark==='woodpecker'){
+      c.lerp(new Ee('#11171b'),smoothBird(.35,.53,y+.22*x));
+      c.lerp(new Ee('#141518'),smoothBird(.14,.29,x)*smoothBird(.36,.1,y));
+      c.lerp(new Ee('#191719'),1-smoothBird(.07,.16,Math.abs(y+.32+.41*x)));
+      c.lerp(new Ee('#bb1727'),smoothBird(.53,.68,x)*smoothBird(.05,.26,y)*(1-smoothBird(.57,.71,y)));
+    }
+    if(s.mark==='wren'||s.mark==='dunnock'||s.mark==='sparrow')
+      c.lerp(new Ee('#2b201a'),eyeLine*cheek*(s.mark==='dunnock'?.52:.8));
+    if(s.mark==='jay')c.lerp(new Ee('#191414'),smoothBird(.24,.49,front)*smoothBird(-.07,-.22,y));
+    if(s.mark==='blue')c.lerp(new Ee('#172a44'),smoothBird(.55,.88,x)*smoothBird(.33,.12,y));
     const throat=smoothBird(-.12,-.80,y)*smoothBird(-.32,.72,x);
     return flockPigment(s,'head',x,y,z,c).lerp(new Ee(belly),throat*(['great','sparrow','jay','magpie'].includes(s.mark)?.12:.74)).multiplyScalar(featherShade(s,u,v,x,y,z,true));
   };
@@ -5419,7 +5469,7 @@ function makeGardenBird(s){
   const irisColor={jackdaw:'#b4c5cf',woodpigeon:'#d9913d',jay:'#90a5ad',starling:'#6d4330',woodpecker:'#78503c',magpie:'#382e26'}[s.mark]||'#4a3625';
   for(const sign of [-1,1]){
     const socket=new $t();socket.position.set(eye[0],eye[1],eye[2]*sign);socket.rotation.y=sign*-.33;headPivot.add(socket);
-    const e=s.eye*.94;
+    const e=s.eye*1.04;
     egg(socket,[0,0,sign*e*.19],[1.15*e,.99*e,e*.53],plumage(s.mark==='woodpigeon'?'#9e8274':s.mark==='goldfinch'?'#4b2223':'#342c24'),-.17,[24,18],.77);
     egg(socket,[-e*.04,0,sign*e*.375],[e*.93,e*.86,e*.51],(u,v,[x,y,z])=>{
       const radius=Math.hypot(x+.07,y-.02),a=Math.atan2(y-.02,x+.07);
@@ -5429,7 +5479,7 @@ function makeGardenBird(s){
     egg(socket,[-e*.26,e*.31,sign*e*.84],[e*.21,e*.16,e*.07],()=> '#fff8e6',-.35,[12,10],.14);
   }
   const jaw=new $t();headPivot.add(jaw);
-  if(s.mark==='jay')for(let i=-2;i<=2;i++){const cr=egg(headPivot,[hh*.18+i*hh*.10,hv*.82,0],[hh*.34,hv*.42,hw*.10],(u,v,[x,y])=>blendBird('#c8a37e','#3a2e26',smoothBird(.35,.85,y)*(.45+.55*Math.abs(Math.sin(x*9+i)))),-.55,[16,12],.9);cr.rotation.y=i*.16;}
+  if(s.mark==='jay')for(let i=-2;i<=2;i++){const cr=egg(headPivot,[hh*.23+i*hh*.10,hv*.71,i*hw*.094],[hh*.36,hv*.38,hw*.16],(u,v,[x,y])=>blendBird('#c8a37e','#3a2e26',smoothBird(.35,.85,y)*(.45+.55*Math.abs(Math.sin(x*9+i)))),-.55,[16,12],.9);cr.rotation.y=i*.16;}
   const [bl,br]=s.beak, base=[-hh*.87,-hv*.12,0];jaw.position.set(...base);
   const stub=['sparrow','chaffinch','greenfinch','goldfinch','great','blue'].includes(s.mark),hook=['jay','jackdaw','magpie','woodpigeon'].includes(s.mark);
   for(const sign of [1,-1]){
@@ -5451,7 +5501,7 @@ function makeGardenBird(s){
   for(const sign of [-1,1]){
     const wng=new $t(); wng.position.set(-l*.31,h*.09,w*.76*sign);torso.add(wng);wings.push(wng);
     const fold=new $t(),spread=new $t();wng.add(fold,spread);wng.userData={fold,spread,sign};
-    closedWing(fold,s,l,h,w,sign,wing,tailc);
+    closedWing(fold,s,l*chord,h,w,sign,wing,tailc);
     const span=s.span*.5;
     egg(spread,[l*.31,0,span*.42*sign],[l*.64,.0026,span*.50],plumage(wing),0,[32,18]);
     for(let i=0;i<13;i++){
@@ -5478,11 +5528,34 @@ function makeGardenBird(s){
     torso.position.y=.0013064+h*.76+s.leg+(f?.0031*Math.sin(t*25):0)+(song?.0008*Math.sin(t*7):0);
     torso.rotation.z=posture;
     torso.rotation.y=f?.10+(d?d[7]*Math.sin(t*5)*.78:0):land?lerpBird(.10,.39,smoothBird(.64,.93,progress)):.39+.04*Math.sin(Math.min(t,3.9)*2.1);
-    const calm=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;headPivot.rotation.y=f?.02: .11*Math.sin(t*3.7)*calm+.05*Math.sin(t*1.3)*calm;if(!f&&!land)torso.position.y+=.00045*Math.sin(t*2.6)*calm;
-    headPivot.rotation.z=(song?-.054+.029*Math.sin(t*9):0);coatPose(headPivot.rotation.y,headPivot.rotation.z);
+    // Hold a gaze between short, irregular glances. Offset each species so
+    // neighbouring birds don't scan the branch in unison.
+    const calm=!hubReducedMotion&&!reducedMotionMedia.matches;
+    const clock=(t+s.flap*.37+l*83)%(5.2+6*l);
+    const glance=(a,b)=>smoothBird(a,a+.16,clock)-smoothBird(b,b+.13,clock);
+    const look=calm&&!f&&!land&&!song?glance(.43,1.62)-.72*glance(2.82,3.36):0;
+    const breath=calm&&!f&&!land?Math.sin(t*(3.6-11*l)+s.flap):0;
+    headPivot.rotation.y=f?.02:look*.23+breath*.018;
+    headPivot.rotation.z=song?-.12+.045*Math.sin(t*9):-.08*look+.012*breath;
+    coatPose(headPivot.rotation.y,headPivot.rotation.z);
     jaw.rotation.z=song?Math.max(0,Math.sin(t*13+1))*s.jaw:0;
-    tail.rotation.z=s.tail[2]-(s.mark==="wren"?0:.15)+(f?-.11*.5*Math.sin(25*t):land?-.38*(1-smoothBird(.34,.91,progress)):song?.09*Math.sin(t*4):0);
-    for(const g of wings){const {fold,spread,sign}=g.userData;fold.visible=span<.22;spread.visible=!fold.visible;g.rotation.x=fold.visible?0:sign*(f?1.03*Math.sin(wtime*s.flap):lerpBird(1.03*Math.sin(wtime*s.flap),-.63,smoothBird(.18,.56,progress)));g.rotation.y=fold.visible?0:sign*lerpBird(.12,.69,land?smoothBird(.51,.95,progress):0);}
+    tail.rotation.z=s.tail[2]-(s.mark==='wren'?0:.15)
+      +(f?-.09*Math.sin(wtime*s.flap):land?-.38*(1-smoothBird(.34,.91,progress)):song?.09*Math.sin(t*4):.075*look);
+    tail.scale.z=1+.42*span;
+    for(const g of wings){
+      const {fold,spread,sign}=g.userData;
+      const beat=wtime*s.flap, brake=land?smoothBird(.18,.56,progress):0;
+      // Sweep the primaries back and shorten the upstroke before folding.
+      const tuck=span*(1-span)*4;
+      const upstroke=(1-Math.cos(beat))*.5*(1-brake);
+      fold.visible=span<.29;
+      spread.visible=span>.12;
+      spread.scale.z=(1-.19*upstroke)*(.24+.76*span);
+      spread.rotation.x=sign*lerpBird(1.03*Math.sin(beat),-.63,brake);
+      spread.rotation.y=sign*(.12+.27*upstroke+.96*(1-span));
+      spread.rotation.z=-.12*tuck;
+      fold.scale.z=.75+.25*smoothBird(.29,0,span);
+    }
     for(const g of legs)g.rotation.z=f?1.28:land?lerpBird(1.28,0,smoothBird(.16,.70,progress)):0;
   }
   pose('landed',0);return {root,pose};
@@ -5637,6 +5710,63 @@ async function loadRecording(b,ctx){
   })().then(evenOut).catch(err=>{recordings.delete(b.id);throw err;}));
   return recordings.get(b.id);
 }
+// The three imported rigs share a skeleton but each mesh has its own
+// quantisation scale. Sculpt in millimetres in the common bind pose, then
+// return to mesh space so the original skin weights and clips still work.
+function shapeFieldBird(assembly,id){
+  const robin=id==='robin', black=id==='blackbird';
+  assembly.updateMatrixWorld(true);
+  assembly.traverse(mesh=>{
+    if(!mesh.isSkinnedMesh)return;
+    const mat=mesh.material, name=mat.name;
+    const body=/plumage/i.test(name), wing=/wings/i.test(name), tail=/tail/i.test(name);
+    const bill=/bill/i.test(name);
+    if(!body&&!wing&&!tail&&!bill)return;
+    const geo=mesh.geometry, attr=geo.attributes.position;
+    const skeleton=mesh.skeleton;
+    const bind=skeleton.bones[0].matrixWorld.clone().multiply(skeleton.boneInverses[0]);
+    const inverse=bind.clone().invert(), p=new D(), vertices=new Float32Array(attr.count*3);
+    for(let i=0;i<attr.count;i++){
+      p.fromBufferAttribute(attr,i).applyMatrix4(bind).multiplyScalar(1000);
+      const {x,y,z}=p;
+      if(body||wing){
+        const chest=Math.exp(-(((y-65)/42)**2))*smoothBird(-18,-48,x)*(1-smoothBird(77,102,y));
+        const crown=smoothBird(103,125,y);
+        const belly=smoothBird(60,29,y);
+        // Round the throat and the keel, leaving the eye and bill sockets fixed.
+        p.x-=(robin?6:black?2:3)*chest;
+        p.x+=belly*smoothBird(-16,-41,x)*1.5;
+        p.y+=crown*(robin?5:3)*Math.exp(-(((x+40)/16)**2));
+        p.y+=belly*(smoothBird(-21,-45,x)*8-2);
+        p.z*=1+(robin?.18:black?.04:.08)*smoothBird(105,68,y);
+        if(wing){
+          p.z*=1+.18*smoothBird(109,82,y);
+          p.x+=smoothBird(2,50,x)*(black?11:5);
+        }
+      }else if(tail){
+        const fan=clamp01((x-27)/46);
+        p.x+=fan*(black?24:robin?-4:6);
+        p.y+=fan*(black?11:robin?7:5);
+        p.z*=1+.25*fan;
+      }else if(bill){
+        p.x+=smoothBird(-60,-74,x)*(robin?2:black?-4:0);
+        p.y+=(y-107.5)*(black?.52:.26);
+      }
+      p.multiplyScalar(.001).applyMatrix4(inverse).toArray(vertices,i*3);
+    }
+    geo.setAttribute('position',new Ot(vertices,3));
+    geo.boundingBox=geo.boundingSphere=null;
+    if(body||wing||tail){
+      mat.metalness=0;
+      mat.roughness=black?.69:.9;
+      if(mat.normalScale)mat.normalScale.multiplyScalar(.72);
+      if(black)mat.color.multiply(new Ee('#b4c3d6'));
+      if(robin&&body)mat.color.multiply(new Ee('#ffdccb'));
+      if(!black&&!robin&&tail)mat.color.multiply(new Ee('#f3b294'));
+    }
+  });
+}
+
 async function loadBird(b,mode="quick"){
   const key=b.id==="nightingale"?`${b.id}-${mode}`:b.id;
   if(!packs.has(key)) packs.set(key,(async()=>{
@@ -5647,6 +5777,7 @@ async function loadBird(b,mode="quick"){
         const mats=Array.isArray(i.material)?i.material:(i.material?[i.material]:[]);
         for(const m of mats){if('roughness' in m)m.roughness=Math.min(m.roughness,.82);if('metalness' in m)m.metalness=Math.max(m.metalness,.03);if(m.normalScale)m.normalScale.multiplyScalar(b.id==='blackbird'?1.45:1.2);if(m.name==='Eyes')m.roughness=.12;if(m.name&&m.name.includes('bill'))m.roughness=Math.min(m.roughness,.38);if(b.id==='blackbird'&&m.name&&m.name.includes('plumage')){m.roughness=Math.min(m.roughness,.60);m.metalness=Math.max(m.metalness,.07);}if(b.id==='blackbird'&&m.name&&m.name.includes('bill')){m.color=new Ee('#e8a51c');m.roughness=.34;}if(b.id==='blackbird'&&m.name==='Orbital feather rims'){m.color=new Ee('#e0a11e');m.roughness=.45;}if(b.id==='blackbird'&&m.name&&m.name.includes('Tarsi'))m.color=new Ee('#4a3a2c');if('envMapIntensity' in m)m.envMapIntensity=1.25;
           for(const k of ['map','normalMap','roughnessMap'])if(m[k]){m[k].anisotropy=Math.min(8,wi.capabilities.getMaxAnisotropy());m[k].needsUpdate=true;}}});
+      shapeFieldBird(assembly,b.id);
       if(!joints.Torso||!joints.FootL||!joints.FootR)throw Error('Nightingale rig is incomplete');
       const mixer=new Us(assembly), actions={};for(const [id,name] of Object.entries(xx))actions[id]=mixer.clipAction(rig.animations.find(a=>a.name===name));
       return {assembly,joints,mixer,actions,mode,birdKey:b.id};
@@ -5852,7 +5983,7 @@ function drawScene(t){
     const y=flight?.103+.033*(1-clamp01(t/1.32)):land?.103*(1-smoothBird(.05,.87,f)):0;
     const coords=profile&&(flight||land)?flockPath(profile,t,flight):[x,y,-(flight?.20:land?.20*(1-smoothBird(0,.81,f)):0)];
     root.position.set(...coords);
-    pose(gt,gt==='landed'?3.9:t);
+    pose(gt,gt==='landed'?3.9+t:t);
     if(gt==='song'&&visit.audio&&t>visit.audio.duration)pose('landed',3.9);
     const centerY=(visit.recipe.body[1]*1.14+visit.recipe.leg+visit.recipe.head[1]*.64)-.064;
     il(coords[0]+(flight?.025:land?.024*(1-f):0),coords[1]+centerY*.79, zoom+(flight?.16:land?.16*(1-smoothBird(0,.91,f)):0),profile?coords[2]*.72:0);
