@@ -15,7 +15,9 @@ with sync_playwright() as p:
  def click(s):t.locator(s).click()
  click('#more');click('#story-open')
  def btn(s):t.locator('#story').get_by_role('button',name=s,exact=True).click()
- btn('Watch the robin')
+ btn('Visit garden')
+ assert t.locator('[data-repair]').count()==0
+ btn('The Argument')
  paths=['TH','RH Great_tit','THR RHT','HH Trill','Dunnock Blackbird Great_tit','Left Right','RHT Middle','TH']
  for i,path in enumerate(paths):
   for x in path.split():
@@ -25,9 +27,19 @@ with sync_playwright() as p:
    else:btn(x.replace('_',' '))
   assert 'Discovery recorded' in t.locator('#story strong').inner_text()
   if i<7:btn('Next mystery')
- btn('The last page');btn('Open Window')
+ btn('The last page');btn('Visit garden')
+ assert t.locator('[data-repair]').count()==8
+ for answer in ['Hold Trill','Hold Trill','Hold Rise Trill','Trill Hold Rise']:
+  btn('Hidden mechanism')
+  btn('Hint')
+  btn(answer)
+  btn('Back to garden')
+  btn('Next location')
+ btn('Open Window')
  t.reload();click('#more');click('#story-open');btn('Continue')
  assert '8 / 8' in t.locator('#story header').inner_text()
+ btn('Visit garden');btn('View keepsake')
+ assert '4 / 4' in t.locator('#story strong').inner_text()
  t.evaluate("""localStorage.setItem("narbe-scan-settings",JSON.stringify({autoScan:false}))""")
  t.goto('https://local.test/switch/')
  f=t.frames[-1]
@@ -40,6 +52,9 @@ with sync_playwright() as p:
  for k in ['Space','Space','Enter','Space','Enter','Enter']:press(k)
  print(f.locator('#story').inner_text())
  assert 'Discovery recorded' in f.locator('#story').inner_text()
+ press('Space');press('Enter')
+ assert f.locator('#story .garden').is_visible()
+ assert f.locator('[data-repair]').count()==1
  t.evaluate("""localStorage.setItem("narbe-scan-settings",JSON.stringify({autoScan:true,scanInterval:1000}))""")
  t.reload()
  f=t.frames[-1]
