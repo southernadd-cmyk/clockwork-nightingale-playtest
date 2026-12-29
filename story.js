@@ -415,7 +415,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       ['Free play',exit,false,'free-play'],
       ['Settings',setup],
       ...(quit?[['Exit to Hub',quit]]:[])],'robin');
-    get('h2').innerHTML='Dawn<br><em>Chorus</em>';
+    get('h2').innerHTML='Dawn <br><em>Chorus</em>';
   }
   document.addEventListener('keydown',event=>{
     if(stage.hidden||event.key!=='Escape')return;
