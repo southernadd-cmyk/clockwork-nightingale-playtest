@@ -190,6 +190,13 @@ try{
   await stableManual(frame,note('Rise'));await shot(page,'nightingale-manual-clear');
   await select(page,frame,note('Rise'));await select(page,frame,note('Rise'));await select(page,frame,note('Rise'));await select(page,frame,'#wind');
   await waitState(frame,'miss');await stableManual(frame,note('Rise'));
+  await select(page,frame,'#more');await select(page,frame,'#settings-open');await select(page,frame,'#memory-mode');await select(page,frame,'#back-more');await select(page,frame,'#back-call');
+  const clue=await frame.locator('#hint-current').textContent();
+  await select(page,frame,note('Trill'));assert.match(await frame.locator('#hint-current').textContent(),/Recall the next note/);
+  await select(page,frame,'#more');await select(page,frame,'#repeat');
+  assert.ok((await frame.locator('html').getAttribute('data-last-repeat')).includes(clue));
+  await select(page,frame,'#back-call');assert.equal(await frame.locator('#hint-current').textContent(),clue);
+  await select(page,frame,'#clear');assert.equal(await frame.locator('#hint-current').textContent(),clue);
   await call(page,frame,night,{still:'nightingale',recordings:1,arrivalShot:'nightingale-next-call-ready'});
   await stableManual(frame,note('Rise'));
   // A new call should work while the previous bird is still perched.
@@ -206,10 +213,12 @@ try{
   await select(page,frame,'#journal-toggle');await select(page,frame,'#journal-close');
   await exit(page,frame);await page.reload({waitUntil:'domcontentloaded'});
   frame=await openGame(page);assert.match(await frame.locator('#log').textContent(),/2 \/ 18 seen/);
+  assert.equal(await frame.locator('#memory-mode').getAttribute('aria-pressed'),'true');
   await exit(page,frame);await page.getByRole('button',{name:'Select profile',exact:true}).click();
   await page.getByRole('button',{name:/^Player 2\b/}).click();
   await page.getByRole('button',{name:'Back to games',exact:true}).click();
   frame=await openGame(page);assert.match(await frame.locator('#log').textContent(),/0 \/ 18 seen/);
+  assert.equal(await frame.locator('#memory-mode').getAttribute('aria-pressed'),'false');
   assert.ok(!a.loaded.some(path=>path.endsWith('.glb')),'reduced motion loaded a 3D asset');valid(a);await a.context.close();
   console.log('PASS Hub reduced motion: manual clear/miss/landed, journal, real recordings, new calls, unlock, saves and isolation');
 

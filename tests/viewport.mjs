@@ -35,11 +35,12 @@ try{
     });
     assert.deepEqual(result,[0,0,0],label+': '+result);
   }
-  async function choose(id){
-    for(let i=0;i<7&&!await game.locator('#'+id+'.scanned').count();i++){
+  async function choose(id){return chooseSelector('#'+id);}
+  async function chooseSelector(selector){
+    for(let i=0;i<8&&!await game.locator(selector+'.scanned').count();i++){
       await page.keyboard.press('Space');await page.waitForTimeout(70);
     }
-    assert.equal(await game.locator('#'+id+'.scanned').count(),1,id);
+    assert.equal(await game.locator(selector+'.scanned').count(),1,selector);
     await page.keyboard.press('Enter');await page.waitForTimeout(75);
   }
   for(const [width,height] of [[390,844],[360,740],[844,390],[667,375],[320,568],[768,1024],[1280,720],[1366,768]]){
@@ -61,7 +62,26 @@ try{
     await choose('journal-repeat');
     assert.ok((await game.locator('html').getAttribute('data-last-repeat')).includes(roster[0].name));
     await choose('journal-filter');await choose('journal-close');
-    await choose('settings-open');await fit('settings');await choose('back-more');
+    await choose('settings-open');await fit('settings');
+    assert.equal(await game.locator('#memory-mode').getAttribute('aria-pressed'),'false');
+    await choose('memory-mode');await fit('memory settings');
+    assert.equal(await game.locator('#memory-mode').getAttribute('aria-pressed'),'true');
+    await choose('back-more');await choose('back-call');await fit('memory call');
+    const clue=await game.locator('#hint-current').textContent();
+    assert.ok(clue&&!clue.includes('Recall the next note'));
+    await chooseSelector('.note[data-note="Rise"]');await fit('hidden clue');
+    assert.match(await game.locator('#hint-current').textContent(),/Recall the next note/);
+    await choose('more');await choose('repeat');
+    assert.match(await game.locator('html').getAttribute('data-last-repeat'),/Memory clue:/);
+    assert.ok((await game.locator('html').getAttribute('data-last-repeat')).includes(clue));
+    await choose('back-call');
+    assert.equal(await game.locator('#hint-current').textContent(),clue);
+    await chooseSelector('.note[data-note="Hold"]');
+    assert.match(await game.locator('#hint-current').textContent(),/Recall the next note/);
+    await choose('clear');assert.equal(await game.locator('#hint-current').textContent(),clue);
+    await choose('more');await choose('settings-open');await choose('memory-mode');
+    assert.equal(await game.locator('#memory-mode').getAttribute('aria-pressed'),'false');
+    await choose('back-more');
     await choose('credits-open');await fit('credits');
     await choose('credits-recordings');await fit('recordings');
     await choose('credits-back');await choose('credits-back');await choose('back-call');
