@@ -9,7 +9,7 @@
 #story article{display:flex;flex-direction:column;height:100%;padding:5vh var(--edge) 3vh;
   background:radial-gradient(ellipse at 75% 37%,#304b40,transparent 65%),#071311}
 #story article:before,#story article:after{content:'';position:absolute;inset:0;pointer-events:none}
-#story article:before{background:var(--bird) right center/auto 100% no-repeat;opacity:.65}
+#story article:before{background:none;opacity:.65}
 #story article:after{background:linear-gradient(90deg,#061211fa 0%,#081713ed 24%,#0716149c 47%,transparent 70%),linear-gradient(0deg,#060f0efa 0%,#060f0eaf 20%,transparent 48%)}
 #story :is(header,h2,section,footer){position:relative;z-index:2}
 #story header{font:bold clamp(14px,1.15vw,20px) system-ui;color:var(--gold);text-transform:uppercase;letter-spacing:.15em}
@@ -152,4 +152,51 @@
  #story.title-screen section{display:block;position:absolute;bottom:4dvh;right:4vw;width:42vw;text-align:left;font-size:clamp(15px,3.9vw,19px);line-height:1.22}
  #story.title-screen footer{max-width:47vw}
  #story.title-screen button{padding-inline:.22em}
+}
+
+/* The four paintings share a 2 by 2 sheet. Overscan keeps the seams outside
+   the viewport even at fractional zoom levels. */
+#story{--across:0%;--down:0%}
+#story[data-place="1"],#story[data-place="3"]{--across:100%}
+#story[data-place="2"],#story[data-place="3"]{--down:100%}
+#story article::before,#story.live article::before{
+ inset:50% auto auto 50%;transform:translate(-50%,-50%);
+ width:max(101vw,179.6dvh);height:max(56.82vw,101dvh);
+ background:url('garden.webp') var(--across) var(--down)/200% 200% no-repeat;
+ opacity:1
+}
+#story.live #view{background:transparent!important}
+#story.live #view :is(.landscape,.vignette){display:none}
+#story.live #view canvas{mask-image:linear-gradient(90deg,transparent 8%,black 38%)}
+#story .clearing.painted{background:transparent}
+#story .painted svg{display:none}
+#story article:after{background:linear-gradient(90deg,#06100ffe,#071511cf 35%,transparent 75%),linear-gradient(0deg,#040906ff,#061310b8 20%,transparent 50%)}
+#story.title-screen article:after{background:linear-gradient(90deg,#030b09fa,#05100dcc 30%,transparent 65%),linear-gradient(0deg,#030807fa,transparent 38%)}
+#story.title-screen section{font-style:normal;font-size:clamp(18px,1.8vw,27px)}
+#story.title-screen footer{gap:1.4vh}
+#story.title-screen button{padding-block:.41em}
+#story .exchange{margin-top:1em;width:min(34vw,18em)}
+#story .exchange>div{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:.5em;padding-block:.34em}
+#story .exchange span:not(:first-child){text-align:center;color:var(--gold);border-block:1px solid #dda7618a;padding:.2em 0;font:normal 1.25em Georgia}
+#story .exchange span.empty{border-style:dashed;border-inline:none;color:#ebd8b2}
+#story .exchange span:first-child{font-weight:600}
+#story.playing button[data-tone]{background:linear-gradient(#72482266,#22140490);border-block:1px solid #c49d60}
+#story.playing button[data-tone].scanned,#story.playing:not(:has(.scanned)) button[data-tone]:focus-visible{background:#ffe1a4}
+#story.tour button.landmark{max-width:40%}
+@media(max-height:550px){
+ #story .exchange{margin-top:.2em;width:47vw}
+ #story .exchange>div{padding-block:.12em}
+ #story .exchange span:not(:first-child){font-size:1em;padding:.1em}
+ #story.title-screen footer{gap:2px}
+ #story.title-screen button{padding-block:.2em}
+ #story.title-screen section{font-size:16px}
+}
+@media(max-width:620px) and (orientation:portrait){
+ #story.live article:after{background:linear-gradient(#030907d9,transparent 18%,transparent 27%,#05120ee6 48%,#04110fff 90%)}
+ #story.title-screen article:after{background:linear-gradient(#041009e3,transparent 32%,#04100b70 45%,#04110ef5 70%)}
+ #story .exchange{width:100%;margin-top:.4em}
+ #story .exchange>div{padding-block:.15em}
+ #story .exchange span:not(:first-child){font-size:1.1em}
+ #story.title-screen section{font-size:16px}
+ #story.tour button.landmark{max-width:65%}
 }

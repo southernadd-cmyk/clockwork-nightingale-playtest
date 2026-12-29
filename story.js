@@ -11,7 +11,7 @@ const ClockworkStory = (() => {
   };
   const perches = {...birds, Dunnock:s=>s.slice(1)};
   const cases = [
-    ['The Argument','robin','The birds trade places on the sill. The blackbird sings the robin’s notes backwards.',
+    ['Answer the robin','robin','The birds trade places on the sill. The blackbird sings the robin’s notes backwards.',
       'Watch the last note of each reply.','Reverse the robin’s call.','Play Trill, then Hold.'],
     ['Behind the Hedge','greattit','Two steady notes. A great tit hops out of the hedge. A good question can tell three birds apart.',
       'Try two different notes.','Compare the reply with your last note.','Play Rise then Hold. Choose Great tit.'],
@@ -49,7 +49,9 @@ const ClockworkStory = (() => {
     }
     if(s.done)return {prompt:cases[i][2],choices:[]};
     switch(i){
-      case 0:return match('Robin → Blackbird\nRise Hold → Hold Rise\nRise Trill → Trill Rise\nHold Trill → How would you reply?', 'TH');
+      case 0:return play('The robin sings Hold, then Trill. Reply like the blackbird.',2,a=>a==='TH'?done():{
+        feedback:a==='HT'?'You copied the robin. The blackbird swaps the order.':'Use the robin’s two notes. Start with the one you heard last.'
+      });
       case 1:
         if(!step)return play('Who is behind the hedge? Blackbird reverses. Thrush copies. Great tit repeats the last note twice. Test a call.',2,a=>{
           const reply=birds['Great tit'](a);
@@ -186,6 +188,8 @@ if(typeof module!=='undefined')Object.assign(module.exports,{gardenBeds,tryMecha
 
 function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus,leave,hear,stop}) {
   const {cases,replay}=ClockworkStory;
+  let modelView=false;
+  try{modelView=!!key&&localStorage.getItem(key+':model')==='on';}catch{}
   const collection=document.querySelector('main.wrap');
   const stage=document.createElement('main');
   stage.hidden=true;
@@ -221,16 +225,18 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
   });
   function page(title,body,feedback,buttons,bird=null,sing=false){
     stop();
+    stage.classList.remove('lesson','demo','playing');
+    stage.dataset.place=Math.floor(index/2);
     stage.classList.toggle('live',!!bird);
     stage.classList.toggle('title-screen',title==='The Clockwork Nightingale');
     showBird(get('article'),bird,sing);
     stage.classList.remove("tour");
-    const art=cases[index][1];
-    stage.style.setProperty('--bird',[1,6,7].includes(index)&&!puzzle(index).done?'none':'url("./art/birds/'+art+'.webp")');
-    get('header').textContent=(stage.classList.contains('title-screen')?'':'The clockmaker’s journal   ·   '+total()+' / 8')+(saved?'':' · Session only');
+    if(stage.classList.contains('title-screen'))stage.dataset.place=0;
+    get('header').textContent=(stage.classList.contains('title-screen')?'':'Mysteries solved   ·   '+total()+' / 8')+(saved?'':' · Session only');
     get('h2').textContent=title;
     clearGarden();get('.garden')?.remove();
     get('p').textContent=body;
+    get('.exchange')?.remove();
     const melody=body.split('\nYour call · ');
     if(melody.length===2){
       get('p').textContent=melody[0];
@@ -240,7 +246,9 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
       get('p').append(phrase);
     }
     get('strong').textContent=feedback;
-    const spoken=[title,body,feedback].join('. ').replaceAll('→','answers with').replace('TR   ?   TT','TR, blank, TT').replace(/\b[RHT]{2}\b/g,p=>[...p].map(n=>({R:'Rise',H:'Hold',T:'Trill'})[n]).join(' '));
+    const chosen=title===cases[0][0]&&!puzzle(0).done&&puzzle(0).input;
+    const response=chosen?'Your reply: '+[...chosen].map(n=>({R:'Rise',H:'Hold',T:'Trill'})[n]).join(', '):'';
+    const spoken=[title,body,response,feedback].filter(Boolean).join('. ').replaceAll('→','answers with').replace('TR   ?   TT','TR, blank, TT').replace(/\b[RHT]{2}\b/g,p=>[...p].map(n=>({R:'Rise',H:'Hold',T:'Trill'})[n]).join(' '));
     const footer=get('footer');
     footer.replaceChildren();
     if(stage.classList.contains('title-screen')){
@@ -249,7 +257,7 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
       for(const b of buttons)if(b[1]===exit){b[0]='Main menu';b[1]=menu;}
     }
     buttons.push(['Read again',()=>say(spoken)]);
-    const tools=['Read again','Main menu','Evidence','Hint','Mysteries','Undo','Exit to Hub','Back to garden'];
+    const tools=['Field notes','Read again','Main menu','Evidence','Hint','Mysteries','Undo','Exit to Hub','Back to garden'];
     if(!buttons.some(([label])=>label==='Hear the bird'))tools.push('Visit garden');
     for(const [label,run] of buttons){
       const b=document.createElement('button');
@@ -279,7 +287,7 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
     if(available)actions.unshift([medals[area]?'View keepsake':'Hidden mechanism',()=>mechanism(area)]);
     actions.push(['Next location',()=>garden((area+1)%4)],['Mysteries',()=>shelf(first<4?0:4)],['Open Window',exit]);
     const changes=[0,1].filter(j=>active[first+j]).map(j=>bed[1+j]).join(' ');
-    page(bed[0],changes||['A robin calls from the apple tree. A blackbird answers.','A dry well stands among the stones. The lilies are shut.','Three empty perches face a locked gate.','Four dark lanterns surround a silent brass globe.'][area],
+    page(bed[0],changes||['A robin calls from the apple tree. A blackbird answers.','A broken lock lies at the bottom of the well.','Three empty perches face a locked gate.','The stars move. The brass globe stands still.'][area],
       available?(medals[area]?'Keepsake found.':'A hidden mechanism clicks open.'):'Choose a mystery. Solve both to uncover a mechanism.',actions);
     get('article').insertAdjacentHTML('afterbegin','<div class="garden clearing">'+gardenScene(active,area,medals)+'</div>');
     stage.classList.add('tour');
@@ -288,13 +296,16 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
     controls[Number(available)].className='landmark west';
     controls[1+Number(available)].className='landmark east';
     controls[2+Number(available)].className='travel';
-    showGarden(get('.clearing'),area,active,medals);
+    stage.dataset.place=area;
+    get('header').textContent='Garden   ·   '+(area+1)+' of 4';
+    if(modelView)showGarden(get('.clearing'),area,active,medals);
+    get('.clearing').classList.toggle('painted',!get('.clearing').classList.contains('woodland'));
   }
   function mechanism(area,message=''){
     const [title,,,question,calls,,hint,reward]=gardenBeds[area];
     const back=['Back to garden',()=>garden(area)];
     if(medals[area]){
-      page(title,reward,'Keepsakes · '+medals.filter(Boolean).length+' / 4',[back]);
+      page(title,reward,'Keepsakes · '+medals.filter(Boolean).length+' / 4',[back]);stage.dataset.place=area;
       return;
     }
     const choices=calls.map(call=>[call,()=>{
@@ -302,7 +313,7 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
       if(success){medals[area]=true;save();}
       mechanism(area,'You sent '+call+'. Out came '+result+'.');
     }]);
-    page(title,question,message,[...choices,['Hint',()=>mechanism(area,hint)],back]);
+    page(title,question,message,[...choices,['Hint',()=>mechanism(area,hint)],back]);stage.dataset.place=area;
   }
   function hint(n=0){
     const choices=[['Return',render]];
@@ -320,6 +331,22 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
     }
     show(entries.length-1);
   }
+  function example(){
+    page('Listen to the robin','The brass nightingale has forgotten how to sing. Help it learn by answering the birds.','The robin sings Rise, then Hold.',
+      [['Hear the blackbird',reply],['Main menu',menu]],'robin',['Rise','Hold']);
+    stage.classList.add('demo');
+  }
+  function reply(){
+    page('The blackbird answers','Listen to the same two notes in the other order.','Robin: Rise, Hold. Blackbird: Hold, Rise.',
+      [['Try it yourself',()=>open(0)],['Watch again',example],['Main menu',menu]],'blackbird',['Hold','Rise']);
+    stage.classList.add('demo');
+  }
+  function journal(){
+    const options=[['Back to puzzle',()=>render()],['Evidence',evidence],['Visit garden',()=>garden()],
+      ['Mysteries',()=>shelf(index<4?0:4)],['Main menu',menu]];
+    if(index===0)options.splice(1,0,['Watch again',example]);
+    page('Field notes',cases[index][0],'',options);
+  }
   function render(celebrate=false){
     const p=puzzle(index),path=paths[index];
     const buttons=p.choices.map(x=>[x,()=>{path.push(x);save();render(!!puzzle(index).done);}]);
@@ -336,10 +363,31 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
       if(path.length)buttons.push(['Undo',()=>{path.pop();save();render();}]);
       buttons.push(['Hint',()=>hint()]);
     }
-    if(!p.done)buttons.push(['Visit garden',()=>garden()]);
-    buttons.push(['Evidence',evidence],['Mysteries',()=>shelf(index<4?0:4)],['Open Window',exit]);
+    buttons.push(['Field notes',journal]);
     const visitor=p.done?(index===0?'blackbird':cases[index][1]):['robin',null,'blackbird','magpie','dunnock','robin',null,null][index];
-    page(cases[index][0],p.prompt,p.done?'Discovery recorded · '+gardenBeds[Math.floor(index/2)][1+index%2]:p.feedback||'',buttons,visitor,celebrate);
+    const feedback=p.done?'Discovery recorded · '+gardenBeds[Math.floor(index/2)][1+index%2]:p.feedback||'';
+    const lesson=index===0&&!p.done;
+    const input=p.input||'';
+    const prompt=lesson?'Robin sings Hold, then Trill. '+(input.length===2?'Play your reply.':'Answer in reverse order. Choose '+(input?'the last':'the first')+' note.'):p.prompt;
+    const words=[...input].map(n=>({R:'Rise',H:'Hold',T:'Trill'})[n]);
+    page(cases[index][0],prompt,feedback,buttons,visitor,celebrate);
+    stage.classList.add('playing');
+    if(lesson){
+      stage.classList.add('lesson');
+      const exchange=document.createElement('div');
+      exchange.className='exchange';
+      for(const [who,left,right] of [['Robin','Hold','Trill'],['You',words[0],words[1]]]){
+        const line=document.createElement('div');
+        for(const name of [who,left,right]){
+          const item=document.createElement('span');
+          item.textContent=name||'?';
+          if(!name)item.className='empty';
+          line.append(item);
+        }
+        exchange.append(line);
+      }
+      get('p').after(exchange);
+    }
   }
   function ending(){
     page('The empty heart','The last spring clicks into place. The brass bird listens until the garden falls quiet. Only then does it answer.','“I spent thirty years teaching it to sing. I should have taught it to listen.”',
@@ -350,17 +398,24 @@ function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus
       el.click();
       options();
     }]);
-    page('Settings','Change sound, speech or switch scanning.','',[...buttons,['Main menu',menu]]);
+    buttons.push([modelView?'Garden art: 3D':'Garden art: illustrated',()=>{
+      modelView=!modelView;
+      try{if(key)localStorage.setItem(key+':model',modelView?'on':'off');}catch{}
+      options();
+    }]);
+    page('Settings','Choose your sound, controls and garden artwork.','',[...buttons,['Main menu',menu]]);
   }
   function menu(){
     index=last;
     const started=paths.some(p=>p.length);
-    const actions=[[started?'Continue Story':'Start Story',()=>started?open(last):garden(0)],
-      ['Open Window',exit],['Mysteries',()=>shelf()],['Visit garden',()=>garden()],['Settings',options]];
+    if(started&&puzzle(index).done&&total()<cases.length)
+      index=cases.findIndex((_,i)=>!puzzle(i).done);
+    const actions=[[started?'Continue Story':'Start Story',()=>started?open(index):example()],
+      ['Visit garden',()=>garden()],['Free play',exit],['Settings',options]];
     if(quit)actions.push(['Exit to Hub',quit]);
     page('The Clockwork Nightingale',
-      started?'Return to '+cases[last][0]+'.':'A robin taps the glass. Inside a silent brass bird, you find a note.',
-      started?total()+' of 8 mysteries solved.':'“Listen to how they answer each other. That’s how you’ll wake the garden.”',
+      started?cases[index][0]:'The clockmaker left you a bird that cannot sing.',
+      started?total()+' of 8 mysteries solved.':'Teach it by answering the birds outside.',
       actions,'robin');
   }
   return ()=>{

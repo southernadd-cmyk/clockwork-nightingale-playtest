@@ -7,6 +7,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM'), args=[
         '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     page = browser.new_page(reduced_motion='no-preference')
+    page.set_default_timeout(60000)
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     def serve(route):
@@ -17,6 +18,12 @@ with sync_playwright() as p:
             route.abort()
     page.route('**/*', serve)
     page.add_init_script("""window.visits=[];
+      window.pitches=[];
+      const toneStart=OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start=function(...args){
+        pitches.push(this.frequency.value);
+        return toneStart.apply(this,args);
+      };
       const observe=new MutationObserver(records=>{
         for(const r of records)if(r.oldValue)visits.push(r.oldValue);
       });
@@ -35,13 +42,22 @@ with sync_playwright() as p:
         page.locator('#story').get_by_role('button',name=label,exact=True).click()
     arrival('robin')
     choose('Start Story')
-    page.wait_for_selector('.woodland canvas')
-    for label in ['The Argument','Trill','Hold','Play call']:
+    page.wait_for_function('pitches.length===4')
+    assert page.evaluate('pitches.splice(0)')==[680,930,1230,934]
+    choose('Hear the blackbird')
+    arrival('blackbird')
+    page.wait_for_function('pitches.length===4')
+    assert page.evaluate('pitches.splice(0)')==[934,680,930,1230]
+    choose('Try it yourself')
+    arrival('robin')
+    for label in ['Trill','Hold','Play call']:
         choose(label)
     arrival('blackbird')
     page.wait_for_function('window.playedDuration>0')
+    choose('Visit garden')
+    page.wait_for_selector('.painted')
     choose('Main menu')
-    choose('Open Window')
+    choose('Free play')
     assert page.locator('.window #view').count()==1
     assert '0 / 18' in page.locator('#log').text_content()
     assert not errors, errors

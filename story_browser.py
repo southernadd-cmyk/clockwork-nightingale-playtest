@@ -19,7 +19,8 @@ with sync_playwright() as p:
  def btn(s):t.locator('#story').get_by_role('button',name=s,exact=True).click()
  btn('Start Story')
  assert t.locator('[data-repair]').count()==0
- btn('The Argument')
+ btn('Hear the blackbird');btn('Try it yourself')
+ assert t.locator('.exchange .empty').count()==2
  paths=['TH','RH Great_tit','THR RHT','HH Trill','Dunnock Blackbird Great_tit','Left Right','RHT Middle','TH']
  for i,path in enumerate(paths):
   for x in path.split():
@@ -37,7 +38,7 @@ with sync_playwright() as p:
   btn(answer)
   btn('Back to garden')
   btn('Next location')
- btn('Main menu');btn('Open Window')
+ btn('Main menu');btn('Free play')
  assert t.locator('.window #view').count()==1
  assert '0 / 18' in t.locator('#log').text_content()
  t.reload();assert t.locator('#story.title-screen').is_visible();btn('Continue Story')
@@ -53,7 +54,7 @@ with sync_playwright() as p:
  def press(k):
   t.wait_for_timeout(100)
   t.keyboard.press(k)
- press('Enter')
+ press('Enter');press('Enter')
  for k in ['Space','Space','Enter','Space','Enter','Enter']:press(k)
  print(f.locator('#story').inner_text())
  assert 'Discovery recorded' in f.locator('#story').inner_text()
@@ -64,7 +65,7 @@ with sync_playwright() as p:
  t.reload()
  f=t.frames[-1]
  f.locator('#story.title-screen').wait_for()
- f.locator('#story .scanned').filter(has_text='Mysteries').wait_for()
+ f.locator('#story .scanned').filter(has_text='Visit garden').wait_for()
  press('Enter')
- assert f.locator('#story h2').inner_text()=='Garden mysteries'
+ assert f.locator('#story h2').inner_text()=='The orchard'
  print('One-switch selection passed')
