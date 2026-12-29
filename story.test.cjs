@@ -1,43 +1,30 @@
-const {replay}=require('./story.js');
+const {songs,birds,notes,writes,slots,options,state,next}=require('./story.js');
 const assert=require('node:assert/strict');
-const note={R:'Rise',H:'Hold',T:'Trill'};
-const play=s=>[...[...s].map(x=>note[x]),'Play call'];
-const paths=[
-  play('TH'), [...play('RH'),'Great tit'], [...play('THR'),...play('RHT')],
-  [...play('HH'),'Trill'], ['Dunnock','Blackbird','Great tit'],['Left','Right'],
-  [...play('RHT'),'Middle'], play('TH')
-];
-for(const [i,path] of paths.entries()){
-  for(let k=0;k<path.length;k++){
-    const p=replay(i,path.slice(0,k));
-    assert(!p.done);
-    assert(p.choices.includes(path[k]));
-  }
-  assert(replay(i,path).done);
-  assert(replay(i,path).log.length);
+const fs=require('node:fs');
+const all=(s,picks=[])=>options(s,picks).length?options(s,picks).flatMap(o=>all(s,[...picks,o])):[picks];
+
+assert.equal(birds.greattit.sing(''),'');
+assert.equal(songs.length,24);
+const met=new Set();
+for(const [i,s] of songs.entries()){
+  const lines=all(s), wins=lines.filter(p=>state(s,p).solved);
+  assert(wins.length,'Song '+(i+1)+' has no answer');
+  // Bird puzzles have exactly one answer. Written songs may have several.
+  if(!writes(s))assert.equal(wins.length,1,'Song '+(i+1)+' has '+wins.length+' answers');
+  if(i&&lines.length>1)assert(wins.length<lines.length/3+.01||lines.length===2,'Song '+(i+1)+' is a giveaway');
+  // The hint always leads to an answer, and says so when a start cannot work.
+  const picks=[];
+  while(picks.length<slots(s))picks.push(next(s,picks));
+  assert(state(s,picks).solved);
+  for(const p of lines)if(!state(s,p).solved)assert.equal(next(s,p),null);
+  // At most one bird is new in any song.
+  const fresh=[...s.tray,...s.wire.filter(Boolean)].filter(b=>!met.has(b));
+  assert(new Set(fresh).size<=1,'Song '+(i+1)+' introduces '+fresh);
+  fresh.forEach(b=>met.add(b));
+  // The wire has room for eight notes.
+  for(const p of lines)for(const w of state(s,p).wire)assert((w.song||'').length<=8);
+  console.log(String(i+1).padStart(2),String(s.robin).padEnd(5),'->',s.goal.padEnd(6),wins.length+'/'+lines.length,wins[0].join(' '));
 }
-const keys=Object.keys(note);
-for(const a of keys)for(const b of keys){
-  assert.equal(replay(1,play(a+b)).step||0,Number(a!==b));
-  assert.equal(replay(3,play(a+b)).step||0,Number(a===b));
-  for(const c of keys){
-    assert.equal(replay(6,play(a+b+c)).step||0,Number(a!==c));
-    assert.equal(!!replay(2,play(a+b+c)).step,a+b+c==='THR');
-  }
-}
-const perms=xs=>xs.length?xs.flatMap(x=>perms(xs.filter(y=>y!==x)).map(ys=>[x,...ys])):[[]];
-assert.deepEqual(perms(paths[4]).filter(p=>replay(4,p).done),[paths[4]]);
-assert(replay(1,[...play('HH'),...play('TH'),'Thrush','Great tit']).done);
-assert(replay(6,[...play('RHR'),...paths[6]]).done);
-assert(replay(4,['Blackbird','Dunnock','Great tit',...paths[4]]).done);
-console.log('Eight solutions, ambiguous calls, perch permutations and retries passed');
-const {gardenBeds,tryMechanism,gardenScene}=require('./story.js');
-gardenBeds.forEach((bed,i)=>{
-  assert.deepEqual(bed[4].filter(c=>tryMechanism(i,c).success),[bed[4][bed[5]]]);
-});
-for(let bits=0;bits<256;bits++){
-  const active=paths.map((_,i)=>!!(bits&(1<<i)));
-  const svg=gardenScene(active,0,[]);
-  active.forEach((on,i)=>assert.equal(svg.includes('data-repair="'+i+'"'),on));
-}
-console.log('All garden states and hidden mechanisms passed');
+assert.equal(met.size,Object.keys(birds).length);
+for(const b of ['robin',...Object.keys(birds)])assert(fs.existsSync(__dirname+'/art/perch/'+b+'.webp'));
+console.log('All 24 songs can be solved');
