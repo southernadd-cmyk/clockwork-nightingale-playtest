@@ -30,3 +30,23 @@
  #story h2{font-size:23px;margin:.2em 0}
  #story button{font-size:15px;min-height:40px}
 }
+#story.tour article{background:#10271f;padding:clamp(12px,2vw,22px)}
+#story.tour section{width:100%;min-height:0}
+#story.tour h2{margin:.18em 0}
+#story .garden{display:block;width:100%;max-height:28dvh;margin:6px auto 10px;border-radius:10px;background:#182f2b}
+#story .lamplight{filter:drop-shadow(0 0 7px #ffb547)}
+@media(prefers-reduced-motion:no-preference){
+ #story .wheel{transform-origin:443px 115px;animation:cnWheel 14s linear infinite}
+ #story .cascade{stroke-dasharray:9 3;animation:cnFlow 1s linear infinite}
+}
+@keyframes cnWheel{to{transform:rotate(360deg)}}
+@keyframes cnFlow{to{stroke-dashoffset:-48}}
+@media(max-height:550px){
+ #story.tour section{grid-column:1}
+ #story.tour .garden{max-height:24dvh}
+}
+@media(max-width:620px) and (max-height:700px){
+ #story.tour .garden{max-height:16dvh}
+ #story.tour section{font-size:16px;line-height:1.15}
+}
+#story.tour button{padding-inline:5px}
