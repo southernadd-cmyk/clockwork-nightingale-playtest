@@ -91,7 +91,7 @@ try{
     const link=game.locator('.credit-link-btn:visible').first();
     assert.doesNotMatch(await link.textContent(),/new tab/);
     await link.click();await fit('credit address');
-    assert.match(await game.locator('#credit-address').textContent(),/^Web address: https?:/);
+    assert.match(await game.locator('#credit-address').textContent(),/^Web address: [a-z0-9.-]+\.[a-z]+\//);
     await choose('credits-back');await choose('credits-back');await choose('back-call');
     console.log('PASS',width,height);
   }
