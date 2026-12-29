@@ -5111,8 +5111,14 @@ function flockPigment(s,part,x,y,z,c){
   if(mark==='blue'){pick('#e8d35e',smoothBird(.30,.85,front)*smoothBird(.25,-.55,y)*.55);pick('#71803e',smoothBird(.35,.90,y)*.55);}
   if(mark==='chaffinch'){pick('#7d8a4a',smoothBird(.45,.95,x)*smoothBird(.10,.70,y)*.8);pick('#c48a6e',smoothBird(.30,.85,front)*smoothBird(.30,-.60,y)*.6);}
   if(mark==='dunnock')pick('#7d8a8e',smoothBird(.25,.80,front)*smoothBird(.35,-.65,y)*.85);
-  if(mark==='thrush'){pick('#f2e2c0',smoothBird(.25,.85,front)*smoothBird(.30,-.70,y)*.8);pick('#4a3421',dot([8.5,9.5],.09)*smoothBird(.15,.75,front)*smoothBird(.25,-.75,y));}
-  if(mark==='thrush')pick('#f2e2c0',smoothBird(.25,.85,front)*smoothBird(.30,-.70,y)*.8);
+  if(mark==='thrush'){
+    const breast=smoothBird(.08,.56,front-y*.62);
+    pick('#e8cf9e',breast);
+    // Stagger teardrop markings down the breast.
+    const row=5*(1-y),col=5.4*side+.49*Math.floor(row);
+    const dy=birdFract(row)-.5,dx=birdFract(col)-.5;
+    pick('#392719',breast*(1-smoothBird(.55,1.3,(dx/(.23+.26*dy))**2+(dy/.37)**2)));
+  }
   if(mark==='magpie'){pick('#161c22',smoothBird(-.45,.15,y));pick('#f2efe6',smoothBird(-.15,-.65,y)*smoothBird(.05,.65,front));}
   if(mark==='jay'){pick('#c8a37e',smoothBird(.05,.70,front)*.65);pick('#f2ece0',smoothBird(.35,.85,x)*smoothBird(.10,-.55,y)*.9);pick('#e8e2d4',smoothBird(.45,.85,front)*smoothBird(.15,-.60,y)*.55);}
   if(mark==='woodpecker')pick('#c22e35',smoothBird(.35,.90,x)*smoothBird(-.25,-.80,y));
@@ -5196,9 +5202,13 @@ function almond(parent,at,dim,dye,segments,rough,shape,tilt=0){
 // The folded wing has three rows of overlapping feathers; the tip row
 // carries the flight feathers. One draw call per wing panel.
 function closedWing(parent,s,l,h,w,sign,wing,tailc){
-  const outline=(x,y)=> Math.sqrt(Math.max(0,1-((x-.56)/.93)**2-((y+.18)/.57)**2));
-  const fill=(x,y)=> w*(.085+.40*outline(x,y));
-  almond(parent,[l*.54,-h*.18,w*.064*sign],[l*.96,h*.56,w*.39],(u,v,[x,y,z])=>{
+  // Wrap the primaries around the rump, converging towards the tail.
+  const sweep=x=>smoothBird(.35,1.66,x);
+  const fill=(x,y)=>{
+    const dx=(x-.39)/.81,dy=(y+.16+.16*dx)/(.53*(1-.30*dx));
+    return w*(.39*Math.sqrt(Math.max(0,1-dx*dx-dy*dy))-.68*sweep(x));
+  };
+  almond(parent,[l*.39,-h*.16,0],[l*.81,h*.53,w*.39],(u,v,[x,y,z])=>{
     const c=new Ee(wing);
     if(s.mark==='greenfinch')c.lerp(new Ee('#d6b72e'),(1-smoothBird(.10,.34,v))*.75);
     if(s.mark==='blue')c.lerp(new Ee('#24567f'),smoothBird(.55,.95,v)*.55);
@@ -5207,16 +5217,17 @@ function closedWing(parent,s,l,h,w,sign,wing,tailc){
     if(s.mark==='chaffinch')c.lerp(new Ee('#e8e2cc'),smoothBird(.58,.68,v)*(1-smoothBird(.78,.88,v))*.8);
     if(s.mark==='blue')c.lerp(new Ee('#e5dbbf'),smoothBird(.60,.70,v)*(1-smoothBird(.78,.88,v))*.65);
     if(s.mark==='great')c.lerp(new Ee('#f2ecd8'),smoothBird(.63,.71,v)*(1-smoothBird(.79,.88,v))*.9);
-    return c.multiplyScalar(featherShade(s,u,v,x,y,z)*(.86+.18*y));},[40,30],.91,(x,y,z)=>[x,y*(1-.24*x)-.16*x,z*(1-.35*x)],-.04);
+    return c.multiplyScalar(featherShade(s,u,v,x,y,z)*(.86+.18*y));},[40,30],.91,(x,y,z)=>[x,y*(1-.30*x)-.16*x,z-sign*.68*sweep(.39+.81*x)/.39],0);
   const positions=[],colors=[],indices=[];
   const palette=[new Ee(wing),new Ee(tailc),new Ee('#e5dbbf'),new Ee('#384044'),new Ee('#dbbc39')];
   for(let row=0;row<3;row++){
     const n=row===0?10:row===1?9:7;
     for(let i=0;i<n;i++){
       const q=i/(n-1), off=(i%2)*.008;
-      const start=[(row===0?.22:row===1?-.06:-.22)+q*.57, (row===0?.16:row===1?.28:.30)-q*(row===0?.55:row===1?.57:.40)+off];
-      const end=[(row===0?1.64:row===1?1.19:.79)-q*(row===0?.22:row===1?.07:.04),start[1]-(row===0?.24:row===1?.28:.27)];
-      const half=row===0?.137:row===1?.142:.135, uSteps=8,vSteps=18;
+      const start=[[-.02,-.13,-.24][row]+q*.43,[.18,.24,.26][row]-q*[.72,.63,.48][row]+off];
+      const end=[[1.72,1.09,.69][row]-q*[.57,.29,.25][row],
+        [-.32,-.05,.06][row]-q*[.32,.54,.47][row]];
+      const half=[.088,.10,.105][row],uSteps=8,vSteps=18;
       const offset=positions.length/3;
       for(let j=0;j<=vSteps;j++) for(let k=0;k<=uSteps;k++){
         const v=j/vSteps,u=k/uSteps,a=u*2-1;
@@ -5224,9 +5235,11 @@ function closedWing(parent,s,l,h,w,sign,wing,tailc){
         const x=lerpBird(start[0],end[0],v)+a*half*.10*silhouette;
         const y=lerpBird(start[1],end[1],v)+a*half*silhouette;
         const ridge=(1-a*a)*silhouette;
-        const z=fill(x,y)+w*(.023+row*.021+ridge*.035+(n-i)*.0013);
+        const z=fill(x,y)+w*(.008+row*.027+ridge*.022+(n-i)*.002);
         positions.push(x*l,y*h,z*sign);
-        const shade=.82+.24*ridge+.067*Math.cos((u*2.6+v*8.5)*BIRD_TAU)**2-.34*smoothBird(.60,1,Math.abs(a))-.16*smoothBird(.82,1,v);
+        const shaft=1-smoothBird(.01,.21,Math.abs(a));
+        const shade=.73+.19*ridge+.18*shaft+.10*Math.cos((Math.abs(a)*1.8-v*7)*Math.PI)**2
+          -.46*smoothBird(.42,1,Math.abs(a))-.15*smoothBird(.82,1,v);
         const c=palette[row===0?1:0].clone();
         const edge=smoothBird(.63,.96,Math.abs(a))*(1-smoothBird(.85,1,v));
         if(['sparrow','dunnock','wren','thrush','chaffinch'].includes(s.mark))c.lerp(palette[2],edge*(s.mark==='sparrow'?.43:.25));
@@ -5270,7 +5283,7 @@ function plumageLeg(parent,points,radius,base,tip){
     const pos=birdVec(...curve(v)),lo=birdVec(...curve(Math.max(0,v-.01))),hi=birdVec(...curve(Math.min(1,v+.01)));
     const dir=hi.sub(lo).normalize(), tangent=dir.clone().cross(birdVec(0,0,1)).normalize();
     const oth=dir.clone().cross(tangent),a=u*BIRD_TAU;
-    const r=radius*(1-.76*v)*(1-.88*smoothBird(.88,1,v));
+    const r=radius*(1-(base===tip?.38:.76)*v)*(base===tip?1:1-.88*smoothBird(.88,1,v));
     pos.addScaledVector(tangent,Math.cos(a)*r);pos.addScaledVector(oth,Math.sin(a)*r);return pos.toArray();
   },(u,v)=>main.clone().lerp(end,smoothBird(.72,1,v)).multiplyScalar(.84+.20*smoothBird(-.62,.56,Math.cos(v*61))),10,15,.83);
 }
@@ -5297,12 +5310,14 @@ function featherCoat(parent,pivot,s,bodyDye,headDye){
   const angles=126, rings=116, weight=[],normal=[],tint= new Ee('#eef0e4');
   const mesh=birdSurface(parent,(u,v)=>{
     const a=u*BIRD_TAU, t=.5-.5*Math.cos(v*Math.PI);
-    const x=lerpBird(Math.min(hx-hh,-l)-.0001,l+.0001,t);
-    const fullness=(x-centerBody())/l, b=Math.sqrt(Math.max(0,1-fullness*fullness))*h;
+    // End rings must stay within the head and rump. Outside the surface
+    // the radial search collapses onto the centre line.
+    const x=lerpBird(hx-hh*.999,Math.hypot(l*ca,h*sa)*.993,t);
+    const fullness=x/l, b=Math.sqrt(Math.max(0,1-fullness*fullness))*h;
     const fh=(x-hx)/hh,f=Math.sqrt(Math.max(0,1-fh*fh))*hv;
     const blend=f*f/(f*f+b*b+1e-10);
-    const yc=lerpBird(x*sa+.08*h*smoothBird(0,-l,x),hy,blend);
-    function centerBody(){return 0;}
+    const yc=lerpBird(x*sa+.08*h*smoothBird(0,-l,x),hy,Math.max(blend,1-smoothBird(-.94,-.45,fh)));
+
     let lo=0,hi=Math.max(h+hy,hv,w)*1.8;
     for(let k=0;k<14;k++){
       const mid=(lo+hi)*.5;
@@ -5314,7 +5329,7 @@ function featherCoat(parent,pivot,s,bodyDye,headDye){
     const mask=1-smoothBird(-neck*.87,neck*.96,dh-db);
     const norm=q=>{const mag=Math.max(1e-7,Math.hypot(...q));return q.map(e=>e/mag)};
     function pigment(q,dye){const [i,j,k]=norm(q);return dye(birdFract(Math.atan2(k,i)/BIRD_TAU),Math.acos(Math.max(-1,Math.min(1,j)))/Math.PI,[i,j,k]);}
-    const bias=mask*.97;
+    const bias=mask;
     const c=pigment(qb,bodyDye); if(bias>.001)c.lerp(pigment(qh,headDye),bias);
     if(s.mark==='woodpigeon'){
       const dx=(x-hx-hh*.59)/(hh*.68),dy=(y-hy+hv*.49)/(hv*.45);
@@ -5330,7 +5345,9 @@ function featherCoat(parent,pivot,s,bodyDye,headDye){
   const turn={value:0}, nod={value:0}, neckPivot={value:pivot.position.clone()};
   mesh.material.onBeforeCompile=shader=>{
     shader.uniforms.coatTurn=turn;shader.uniforms.coatNod=nod;shader.uniforms.coatPivot=neckPivot;
-    shader.vertexShader=`attribute float neckWeight;
+    // Sample fine plumage in rest space so the fibres follow the nodding head.
+    shader.vertexShader=`varying vec3 featherPoint;
+      attribute float neckWeight;
       uniform float coatTurn,coatNod;uniform vec3 coatPivot;
       vec3 coatRotate(vec3 p){
         float a=coatTurn*neckWeight,b=coatNod*neckWeight;
@@ -5339,7 +5356,28 @@ function featherCoat(parent,pivot,s,bodyDye,headDye){
         return p;
       }\n`+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=coatRotate(objectNormal);');
-    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=coatRotate(transformed-coatPivot)+coatPivot;');
+    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfeatherPoint=position; transformed=coatRotate(transformed-coatPivot)+coatPivot;');
+    shader.fragmentShader=`
+      varying vec3 featherPoint;
+      float featherNoise(vec2 p){
+        vec3 q=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
+        q+=dot(q,q.yzx+19.19);
+        return fract((q.x+q.y)*q.z);
+      }
+      float downNoise(vec2 p){
+        vec2 k=floor(p), f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(featherNoise(k),featherNoise(k+vec2(1,0)),f.x),
+                   mix(featherNoise(k+vec2(0,1)),featherNoise(k+vec2(1,1)),f.x),f.y);
+      }
+    `+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 mm=featherPoint*1000.;
+      vec2 flow=vec2(mm.x-.4*mm.y,mm.y+.37*mm.x+.54*abs(mm.z));
+      float fleck=downNoise(flow*vec2(.42,2.5));
+      float detail=1.-smoothstep(.25,1.2,length(fwidth(flow)));
+      diffuseColor.rgb*=.92+detail*.52*(fleck-.5);
+    `);
   };
   return (y,z)=>{turn.value=y;nod.value=z;};
 }
@@ -5352,7 +5390,6 @@ function makeGardenBird(s){
     let c=blendBird(back,belly,smoothBird(.42,.9,-x*.58-y*.64+Math.abs(z)*.23)),front=Math.max(0,-x);
     if(s.mark==='robin') c.lerp(new Ee(mask),smoothBird(-.12,.09,front*.99+y*.46-Math.abs(z)*.38-.57));
     if(s.mark==='great' || s.mark==='blue') c.lerp(new Ee(mask), smoothBird(.66,.91,front*.80-y*.42)* (1-smoothBird(s.mark==='blue'?.062:.105,s.mark==='blue'?.13:.19,Math.abs(z))));
-    if(s.mark==='thrush'&&x<.25&&y<.55){const q=Math.abs(z)*8.15+.23*Math.floor((y+1)*10), r=(y+1)*9.2;const dx=Math.abs(q-Math.floor(q)-.5),dy=r-Math.floor(r)-.5; if(Math.abs(dy)<.35&&dx<(.10+.44*(.32-dy))&&Math.sin(Math.floor(q)*37+Math.floor(r)*13)>.0-0.68)c.lerp(new Ee('#39291e'),.86);}
     if(s.mark==='sparrow')c.lerp(new Ee('#3a3027'),smoothBird(.15,.68,y)*smoothBird(.18,.75,Math.sin(x*9.5+y*4.3+Math.abs(z)*9.3))*.45);
     if(s.mark==='dunnock')c.lerp(new Ee('#453626'),smoothBird(.14,.64,y)*smoothBird(.24,.84,Math.sin(x*8.8-y*4.2+Math.abs(z)*11.1))*.5);
     return flockPigment(s,'body',x,y,z,c).multiplyScalar(featherShade(s,u,v,x,y,z));
@@ -5363,32 +5400,37 @@ function makeGardenBird(s){
     if(s.mark==='great'){c.lerp(new Ee('#fbf6e6'),smoothBird(.30,.55,cheek*.95-y*.25+front*.10)*smoothBird(-.75,-.45,y)*(1-smoothBird(.02,.22,y)));c.lerp(new Ee('#0a0e0c'),Math.max(smoothBird(.08,.32,y),smoothBird(.35,.72,front)*smoothBird(.05,-.85,y)*(1-smoothBird(.55,.85,cheek))));}
     if(s.mark==='blue'){
       c.lerp(new Ee('#f2f1e4'),(1-smoothBird(.30,.54,y+.08*front))*smoothBird(.13,.47,cheek+front*.36)*smoothBird(-.91,-.61,y));
-      c.lerp(new Ee(mask), (1-smoothBird(.10,.17,Math.abs(y-.04-.10*x)))*smoothBird(.21,.55,cheek+front*.26));
-      c.lerp(new Ee('#256b9e'),smoothBird(.28,.50,y+.08*front));c.lerp(new Ee('#1d2b3a'),smoothBird(.55,.85,front)*smoothBird(-.05,-.65,y)*.9);
+      c.lerp(new Ee(mask), (1-smoothBird(.10,.17,Math.abs(y-.15-.06*x)))*smoothBird(.21,.55,cheek+front*.26));
+      c.lerp(new Ee('#256b9e'),smoothBird(.52,.64,y+.08*front));c.lerp(new Ee('#1d2b3a'),smoothBird(.55,.85,front)*smoothBird(-.05,-.65,y)*.9);
     }
     if(s.mark==='wren') c.lerp(new Ee('#e5c99c'),(1-smoothBird(.066,.125,Math.abs(y-.30+.19*x)))*smoothBird(.36,.58,cheek+front*.14));
     if(s.mark==='thrush')c.lerp(new Ee('#dfc399'),smoothBird(.59,.84,cheek*.64-y*.45+front*.22));
     if(s.mark==='sparrow'){c.lerp(new Ee('#8a4a26'),smoothBird(.38,.72,cheek+.25*x)*smoothBird(-.15,.25,y)*(1-smoothBird(.30,.55,y))*.95);c.lerp(new Ee('#8b8880'),smoothBird(.22,.52,y)*.97);c.lerp(new Ee('#d8d2c4'),smoothBird(.35,.70,cheek)*smoothBird(.05,-.55,y)*.75);c.lerp(new Ee('#141414'),smoothBird(.38,.75,front)*smoothBird(.05,-.85,y)*(1-smoothBird(.58,.88,cheek)));}
+    if(s.mark==='great'){
+      const patch=((x+.04)/.74)**2+((y+.23)/.42)**2;
+      c.lerp(new Ee('#090d12'),1-smoothBird(-.75,-.57,y));
+      c.lerp(new Ee('#10151a'),smoothBird(.84,1.10,patch)*smoothBird(.28,.56,cheek));
+    }
     const throat=smoothBird(-.12,-.80,y)*smoothBird(-.32,.72,x);
     return flockPigment(s,'head',x,y,z,c).lerp(new Ee(belly),throat*(['great','sparrow','jay','magpie'].includes(s.mark)?.12:.74)).multiplyScalar(featherShade(s,u,v,x,y,z,true));
   };
   const coatPose=featherCoat(torso,headPivot,s,bodyDye,headDye);
-  const eye=[-.40*hh,.205*hv,.884*hw];
+  const eye=[-.36*hh,.135*hv,.884*hw];
   const irisColor={jackdaw:'#b4c5cf',woodpigeon:'#d9913d',jay:'#90a5ad',starling:'#6d4330',woodpecker:'#78503c',magpie:'#382e26'}[s.mark]||'#4a3625';
   for(const sign of [-1,1]){
     const socket=new $t();socket.position.set(eye[0],eye[1],eye[2]*sign);socket.rotation.y=sign*-.33;headPivot.add(socket);
-    const e=s.eye;
+    const e=s.eye*.94;
     egg(socket,[0,0,sign*e*.19],[1.15*e,.99*e,e*.53],plumage(s.mark==='woodpigeon'?'#9e8274':s.mark==='goldfinch'?'#4b2223':'#342c24'),-.17,[24,18],.77);
     egg(socket,[-e*.04,0,sign*e*.375],[e*.93,e*.86,e*.51],(u,v,[x,y,z])=>{
       const radius=Math.hypot(x+.07,y-.02),a=Math.atan2(y-.02,x+.07);
       const pupil=s.mark==='jackdaw'?.52:s.mark==='woodpigeon'?.57:.66;
-      return blendBird('#15181a',irisColor,smoothBird(pupil,pupil+.10,radius)*(1-smoothBird(.90,1.05,radius))).multiplyScalar(.85+.15*Math.cos(a*14+radius*8)**2);
+      return blendBird('#07090b',irisColor,smoothBird(pupil,pupil+.10,radius)*(1-smoothBird(.90,1.05,radius))).multiplyScalar(.85+.15*Math.cos(a*14+radius*8)**2);
     },0,[36,27],.235);
-    egg(socket,[-e*.26,e*.31,sign*e*.84],[e*.30,e*.22,e*.07],()=> '#fff8e6',-.35,[12,10],.14);
+    egg(socket,[-e*.26,e*.31,sign*e*.84],[e*.21,e*.16,e*.07],()=> '#fff8e6',-.35,[12,10],.14);
   }
   const jaw=new $t();headPivot.add(jaw);
   if(s.mark==='jay')for(let i=-2;i<=2;i++){const cr=egg(headPivot,[hh*.18+i*hh*.10,hv*.82,0],[hh*.34,hv*.42,hw*.10],(u,v,[x,y])=>blendBird('#c8a37e','#3a2e26',smoothBird(.35,.85,y)*(.45+.55*Math.abs(Math.sin(x*9+i)))),-.55,[16,12],.9);cr.rotation.y=i*.16;}
-  const [bl,br]=s.beak, base=[-hh*.79,-hv*.12,0];jaw.position.set(...base);
+  const [bl,br]=s.beak, base=[-hh*.87,-hv*.12,0];jaw.position.set(...base);
   const stub=['sparrow','chaffinch','greenfinch','goldfinch','great','blue'].includes(s.mark),hook=['jay','jackdaw','magpie','woodpigeon'].includes(s.mark);
   for(const sign of [1,-1]){
     const p=sign===1?headPivot:jaw;const [a,b]=sign===1?base:[0,0,0];
@@ -5404,10 +5446,10 @@ function makeGardenBird(s){
     const f=birdSurface(parent,(u,v)=>{let k=Math.sin(Math.PI*(.20+.80*v))**.57,a=u*BIRD_TAU;return [length*v,Math.sin(a)*Math.min(.0012,width*.052)*k+Math.sin(v*Math.PI)*width*.13,Math.cos(a)*.48*width*k]},(u,v)=>{const c=plumage(color)(u,v);if(bars)c.multiplyScalar(.67+.33*smoothBird(-.4,.3,Math.sin(v*25+.6*u)));if(paint>=0)paintedVane(s,c,paint,u,v,spread);if(paint===-3){c.lerp(new Ee('#1b7a86'),smoothBird(.15,.75,v)*.75);c.lerp(new Ee('#274b8f'),smoothBird(.55,.98,v)*.45);}if(paint===-4)c.lerp(new Ee('#eef0e6'),smoothBird(.55,.92,Math.abs(u-.5)*2)*smoothBird(.35,.85,v)*.8);if(paint===-2){if(s.mark==='greenfinch')c.lerp(new Ee('#d6b72e'),smoothBird(.15,.55,Math.abs(u-.5)*2)*.85);if(s.mark==='chaffinch')c.lerp(new Ee('#e8e2cc'),smoothBird(.25,.65,Math.abs(u-.5)*2)*.8);if(s.mark==='goldfinch')c.lerp(new Ee('#f0e8d8'),smoothBird(.78,.95,v)*.8);if(s.mark==='magpie')c.lerp(new Ee('#2a7a86'),smoothBird(.35,.95,v)*.55);if(s.mark==='woodpecker')c.lerp(new Ee('#ece4d0'),smoothBird(.30,.80,Math.sin(v*22))*.35);}return c.multiplyScalar(.86+.14*Math.sin(u*Math.PI));},10,12);
     f.position.set(...at);f.rotation.y=angle;return f;
   }
-  tail.position.set(l*.77,-h*.14,0);tail.rotation.z=s.tail[2];tail.rotation.x=.29;
-  for(let i=-3;i<=3;i++)feather(tail,[0,(3-Math.abs(i))*.00034,i*s.tail[1]*(s.mark==='magpie'?.135:.119)],s.tail[0]*(1-Math.abs(i)*(s.mark==='magpie'?.085:s.mark==='greenfinch'?.075:.032)),s.tail[1]*(s.mark==='magpie'?.56:s.mark==='jay'?.36:.30),tailc,i*(s.mark==='magpie'?.068:.050),s.mark==='wren'||s.mark==='dunnock',s.mark==='magpie'?-3:s.mark==='great'?-4:-2);
+  tail.position.set(l*.68,-h*.29,0);tail.rotation.z=s.tail[2];tail.rotation.x=-.22;
+  for(let i=-3;i<=3;i++)feather(tail,[0,(3-Math.abs(i))*.00021,i*s.tail[1]*(s.mark==='magpie'?.135:.119)],s.tail[0]*(s.mark==='magpie'?1:1.12)*(1-Math.abs(i)*(s.mark==='magpie'?.085:s.mark==='greenfinch'?.075:.032)),s.tail[1]*(s.mark==='magpie'?.56:s.mark==='jay'?.36:.30),tailc,-i*.016,s.mark==='wren'||s.mark==='dunnock',s.mark==='magpie'?-3:s.mark==='great'?-4:-2);
   for(const sign of [-1,1]){
-    const wng=new $t(); wng.position.set(-l*.31,h*.22,w*.74*sign);torso.add(wng);wings.push(wng);
+    const wng=new $t(); wng.position.set(-l*.31,h*.09,w*.76*sign);torso.add(wng);wings.push(wng);
     const fold=new $t(),spread=new $t();wng.add(fold,spread);wng.userData={fold,spread,sign};
     closedWing(fold,s,l,h,w,sign,wing,tailc);
     const span=s.span*.5;
@@ -5416,16 +5458,16 @@ function makeGardenBird(s){
       const q=i/12;feather(spread,[l*(.05+q*.72), -.0002*(i/9), span*(.84-q*.53)*sign],l*(1.34-q*.38),span*.145,i%2?wing:tailc,-sign*(.91-q*.90),s.mark==='wren',i,true);
     }
     const leg=new $t(); torso.add(leg);leg.position.set(-l*.13,-h*.76,sign*w*.41);legs.push(leg);
-    const knee=[l*.15,-s.leg*.36,0],ankle=[l*.08,-s.leg,0];
+    const knee=[l*.25,-s.leg*.33,0],ankle=[-l*.03,-s.leg,0];
     const toe=Math.max(.008,Math.min(.022,l*.27));
-    const legRadius=Math.min(.0029,.00107+l*.017);
-    plumageLeg(leg,[[0,0,0],knee,[ankle[0],ankle[1]+.001,0]],legRadius,foot,foot);
+    const legRadius=Math.min(.0024,.00082+l*.015);
+    plumageLeg(leg,[[0,0,0],knee,[ankle[0],ankle[1],0]],legRadius,foot,foot);
     egg(leg,ankle,[legRadius*.57,legRadius*.53,legRadius*.62],plumage(foot),0,[14,10]);
     for(let i=-1;i<=1;i++){
       const length=toe*(1-.18*Math.abs(i)),spread=i*toe*.49;
-      plumageLeg(leg,[ankle,[ankle[0]-length*.57,ankle[1]+.0017,spread*.41],[ankle[0]-length,ankle[1]-.0013,spread]],legRadius*.65,foot,'#3a332d');
+      plumageLeg(leg,[ankle,[ankle[0]-length*.57,ankle[1]+.0017,spread*.41],[ankle[0]-length,ankle[1]-.0035,spread]],legRadius*.65,foot,'#3a332d');
     }
-    plumageLeg(leg,[ankle,[ankle[0]+toe*.49,ankle[1]+.0009,-sign*.0019],[ankle[0]+toe*.88,ankle[1]-.0012,sign*toe*.24]],legRadius*.61,foot,'#39312c');
+    plumageLeg(leg,[ankle,[ankle[0]+toe*.49,ankle[1]+.0009,-sign*.0019],[ankle[0]+toe*.88,ankle[1]-.0032,sign*toe*.24]],legRadius*.61,foot,'#39312c');
   }
   function pose(phase,t){
     const f=phase==='flight',land=phase==='landing',song=phase==='song';
@@ -5435,11 +5477,11 @@ function makeGardenBird(s){
     const wtime=f?t:(d?d[0]:1.32)+t;
     torso.position.y=.0013064+h*.76+s.leg+(f?.0031*Math.sin(t*25):0)+(song?.0008*Math.sin(t*7):0);
     torso.rotation.z=posture;
-    torso.rotation.y=f?-.20+(d?d[7]*Math.sin(t*5)*.78:0):land?lerpBird(-.20,-.51,smoothBird(.64,.93,progress)):-.51+.08*Math.sin(Math.min(t,3.9)*2.1);
+    torso.rotation.y=f?.10+(d?d[7]*Math.sin(t*5)*.78:0):land?lerpBird(.10,.39,smoothBird(.64,.93,progress)):.39+.04*Math.sin(Math.min(t,3.9)*2.1);
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;headPivot.rotation.y=f?.02: .11*Math.sin(t*3.7)*calm+.05*Math.sin(t*1.3)*calm;if(!f&&!land)torso.position.y+=.00045*Math.sin(t*2.6)*calm;
     headPivot.rotation.z=(song?-.054+.029*Math.sin(t*9):0);coatPose(headPivot.rotation.y,headPivot.rotation.z);
     jaw.rotation.z=song?Math.max(0,Math.sin(t*13+1))*s.jaw:0;
-    tail.rotation.z=s.tail[2]+(f?-.11*.5*Math.sin(25*t):land?-.38*(1-smoothBird(.34,.91,progress)):song?.09*Math.sin(t*4):0);
+    tail.rotation.z=s.tail[2]-(s.mark==="wren"?0:.15)+(f?-.11*.5*Math.sin(25*t):land?-.38*(1-smoothBird(.34,.91,progress)):song?.09*Math.sin(t*4):0);
     for(const g of wings){const {fold,spread,sign}=g.userData;fold.visible=span<.22;spread.visible=!fold.visible;g.rotation.x=fold.visible?0:sign*(f?1.03*Math.sin(wtime*s.flap):lerpBird(1.03*Math.sin(wtime*s.flap),-.63,smoothBird(.18,.56,progress)));g.rotation.y=fold.visible?0:sign*lerpBird(.12,.69,land?smoothBird(.51,.95,progress):0);}
     for(const g of legs)g.rotation.z=f?1.28:land?lerpBird(1.28,0,smoothBird(.16,.70,progress)):0;
   }
