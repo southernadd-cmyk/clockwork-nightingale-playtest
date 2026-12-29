@@ -46,6 +46,8 @@ try{
     assert.equal(await game.locator(selector+'.scanned').count(),1,selector);
     await page.keyboard.press('Enter');await page.waitForTimeout(75);
   }
+  await game.waitForSelector('#story.title-screen');
+  await choose('free-play');
   for(const [width,height] of process.env.MEMORY_ONLY?[]:[[390,844],[360,740],[844,390],[667,375],[320,568],[768,1024],[1280,720],[1366,768]]){
     await page.setViewportSize({width,height});await page.waitForTimeout(80);
     await fit('call');
@@ -117,3 +119,4 @@ try{
   console.log('PASS memory challenge correct call and profile isolation');
   assert.deepEqual(errors,[]);
 }finally{await browser.close();}
+

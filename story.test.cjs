@@ -31,3 +31,13 @@ assert(replay(1,[...play('HH'),...play('TH'),'Thrush','Great tit']).done);
 assert(replay(6,[...play('RHR'),...paths[6]]).done);
 assert(replay(4,['Blackbird','Dunnock','Great tit',...paths[4]]).done);
 console.log('Eight solutions, ambiguous calls, perch permutations and retries passed');
+const {gardenBeds,tryMechanism,gardenScene}=require('./story.js');
+gardenBeds.forEach((bed,i)=>{
+  assert.deepEqual(bed[4].filter(c=>tryMechanism(i,c).success),[bed[4][bed[5]]]);
+});
+for(let bits=0;bits<256;bits++){
+  const active=paths.map((_,i)=>!!(bits&(1<<i)));
+  const svg=gardenScene(active,0,[]);
+  active.forEach((on,i)=>assert.equal(svg.includes('data-repair="'+i+'"'),on));
+}
+console.log('All garden states and hidden mechanisms passed');
