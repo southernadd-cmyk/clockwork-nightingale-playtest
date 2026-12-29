@@ -184,7 +184,7 @@ function tryMechanism(area,call){
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{gardenBeds,tryMechanism,gardenScene});
 
-function mountStory({key,say,focus,leave,hear,stop}) {
+function mountStory({showBird,settings,quit,key,say,focus,leave,hear,stop}) {
   const {cases,replay}=ClockworkStory;
   const dialog=document.createElement('dialog');
   dialog.id='story';
@@ -210,12 +210,15 @@ function mountStory({key,say,focus,leave,hear,stop}) {
   const puzzle=i=>replay(i,paths[i]);
   const total=()=>cases.filter((_,i)=>puzzle(i).done).length;
   const exit=()=>{stop();dialog.close();leave();};
-  dialog.oncancel=e=>{e.preventDefault();exit();};
-  function page(title,body,feedback,buttons){
+  dialog.oncancel=e=>{e.preventDefault();menu();};
+  function page(title,body,feedback,buttons,bird=null,sing=false){
     stop();
+    dialog.classList.toggle('live',!!bird);
+    dialog.classList.toggle('title-screen',title==='The Clockwork Nightingale');
+    showBird(get('article'),bird,sing);
     dialog.classList.remove("tour");
     const art=cases[index][1];
-    dialog.style.setProperty('--bird',index===1&&!puzzle(index).done?'none':'url("./art/birds/'+art+'.webp")');
+    dialog.style.setProperty('--bird',[1,6,7].includes(index)&&!puzzle(index).done?'none':'url("./art/birds/'+art+'.webp")');
     get('header').textContent='The clockmaker’s journal  ·  '+total()+' / 8'+(saved?'':' · Session only');
     get('h2').textContent=title;
     get('.garden')?.remove();
@@ -224,10 +227,14 @@ function mountStory({key,say,focus,leave,hear,stop}) {
     const spoken=[title,body,feedback].join('. ').replaceAll('→','answers with').replace('TR   ?   TT','TR, blank, TT').replace(/\b[RHT]{2}\b/g,p=>[...p].map(n=>({R:'Rise',H:'Hold',T:'Trill'})[n]).join(' '));
     const footer=get('footer');
     footer.replaceChildren();
+    if(!dialog.classList.contains('title-screen')){
+      for(const b of buttons)if(b[1]===exit){b[0]='Main menu';b[1]=menu;}
+    }
     buttons.push(['Read again',()=>say(spoken)]);
     for(const [label,run] of buttons){
       const b=document.createElement('button');
-      b.type='button';b.textContent=label;b.onclick=run;footer.append(b);
+      b.type='button';b.textContent=label;
+      if(run===exit)b.id='free-play';b.onclick=run;footer.append(b);
     }
     focus(footer.firstChild);
     say(spoken+'. '+buttons[0][0]);
@@ -284,15 +291,15 @@ function mountStory({key,say,focus,leave,hear,stop}) {
     }
     show(entries.length-1);
   }
-  function render(){
+  function render(celebrate=false){
     const p=puzzle(index),path=paths[index];
-    const buttons=p.choices.map(x=>[x,()=>{path.push(x);save();render();}]);
+    const buttons=p.choices.map(x=>[x,()=>{path.push(x);save();render(!!puzzle(index).done);}]);
     if(p.done){
       const next=cases.map((_,j)=>(index+j+1)%cases.length).find(i=>!puzzle(i).done);
       if(next!==undefined)buttons.push(['Next mystery',()=>open(next)]);
       else buttons.push(['The last page',ending]);
       buttons.push(['Visit garden',()=>garden()]);
-      buttons.push(['Hear the bird',()=>hear(cases[index][1],message=>{
+      buttons.push(['Hear the bird',()=>hear(index===0?'blackbird':cases[index][1],message=>{
         get('strong').textContent=message;
         say(message);
       })]);
@@ -301,16 +308,33 @@ function mountStory({key,say,focus,leave,hear,stop}) {
       buttons.push(['Hint',()=>hint()]);
     }
     buttons.push(['Evidence',evidence],['Mysteries',()=>shelf(index<4?0:4)],['Open Window',exit]);
-    page(cases[index][0],p.prompt,p.done?'Discovery recorded · '+gardenBeds[Math.floor(index/2)][1+index%2]:p.feedback||'',buttons);
+    const visitor=p.done?(index===0?'blackbird':cases[index][1]):['robin',null,'blackbird','magpie','dunnock','robin',null,null][index];
+    page(cases[index][0],p.prompt,p.done?'Discovery recorded · '+gardenBeds[Math.floor(index/2)][1+index%2]:p.feedback||'',buttons,visitor,celebrate);
   }
   function ending(){
     page('The empty heart','The last spring clicks into place. The brass bird listens until the garden falls quiet. Only then does it answer.','“I spent thirty years teaching it to sing. I should have taught it to listen.”',
-      [['Mysteries',()=>shelf()],['Visit garden',()=>garden()],['Open Window',exit]]);
+      [['Mysteries',()=>shelf()],['Visit garden',()=>garden()],['Open Window',exit]],'nightingale',true);
+  }
+  function options(){
+    const buttons=settings().map(el=>[el.textContent,()=>{
+      el.click();
+      options();
+    }]);
+    page('Settings','Change sound, speech or switch scanning.','',[...buttons,['Main menu',menu]]);
+  }
+  function menu(){
+    index=last;
+    const started=paths.some(p=>p.length);
+    const actions=[[started?'Continue Story':'Start Story',()=>open(last)],
+      ['Open Window',exit],['Mysteries',()=>shelf()],['Visit garden',()=>garden()],['Settings',options]];
+    if(quit)actions.push(['Exit to Hub',quit]);
+    page('The Clockwork Nightingale',
+      started?'Return to '+cases[last][0]+'.':'A robin taps the glass. Inside a silent brass bird, you find a note.',
+      started?total()+' of 8 mysteries solved.':'“Listen to how they answer each other. That’s how you’ll wake the garden.”',
+      actions,'robin');
   }
   return ()=>{
-    index=last;
-    dialog.showModal();
-    page('The Clockmaker’s Story','You inherit a silent brass nightingale. Inside its chest is a scrap of paper.','“Watch how the birds answer each other. Each discovery will wake another part of my machine.”',
-      [[paths.some(p=>p.length)?'Continue':'Watch the robin',()=>open(last)],['Mysteries',()=>shelf()],['Visit garden',()=>garden()],['Open Window',exit]]);
+    if(!dialog.open)dialog.showModal();
+    menu();
   };
 }
