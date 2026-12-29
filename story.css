@@ -149,3 +149,7 @@
 @media(orientation:portrait) and (max-width:900px){
   #story.playing article::after{background:linear-gradient(#06100ddb,#06100d66 17%,#0000 27%,#0000 42%,#06100d99 56%,#06100d 73%)}
 }
+/* At a window the painting is lined up so that its sill is under the birds. */
+#story.sill article::before{inset:0;background:var(--scene) var(--paint) no-repeat}
+#story.sill .sky>img{border-bottom:0}
+@media(orientation:portrait) and (max-width:620px){#story.playing button.bird{font-size:clamp(14px,4vw,22px)}} /* room for Woodpecker */

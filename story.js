@@ -41,7 +41,9 @@ const DawnChorus = (() => {
       [15,'1 3 10','greattit dunnock chaffinch bluetit woodpecker'], // 1%
       [13,'7','dunnock chaffinch magpie bluetit woodpecker'],   // 0.6%
       [16,'5','greattit chaffinch wren thrush magpie bluetit']]}, // 0.1%
-    {name:'The window', scenes:['window-1','window-2','window-3','window-4'], round:true, idea:'Here the song goes round. A bird can start near the end and finish at the beginning.',
+    {name:'The window', scenes:['window-1','window-2','window-3','window-4'],
+     // Where each painted sill is: how far down the picture, and its left and right ends.
+     sills:[[.9,.1,.9],[.89,.05,.95],[.925,.3,.87],[.937,.16,.95]], round:true, idea:'Here the song goes round. A bird can start near the end and finish at the beginning.',
      note:'“I spent thirty years teaching it to sing. I should have taught it to listen.”', songs:[
       [11,'0 9','chaffinch magpie woodpecker'],                 // 7%
       [14,'4','chaffinch thrush bluetit starling'],             // 2%
@@ -98,6 +100,7 @@ function makeRoost({Scene,Camera,Sky,Sun,Geometry,Attribute,Mesh,Material,render
   for(const [d,at,k] of [[16768164,[-1.3,1.55,1.6],3.6],[11198438,[.8,.9,-.85],4],[15649684,[-.8,.5,.9],1.3]]){
     const l=new Sun(d,k);l.position.set(...at);world.add(l);
   }
+  const branch=new Mesh(new Geometry(),new Material({vertexColors:true,side:2}));world.add(branch);
   { // a mossy branch, lit from above
     const p=[],c=[],ix=[],n=90,m=12;
     for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
@@ -109,9 +112,20 @@ function makeRoost({Scene,Camera,Sky,Sun,Geometry,Attribute,Mesh,Material,render
       if(i<n&&j<m){const q=i*(m+1)+j;ix.push(q,q+m+1,q+1,q+1,q+m+1,q+m+2);}
     }
     const g=new Geometry();g.setAttribute('position',new Attribute(p,3));g.setAttribute('color',new Attribute(c,3));g.setIndex(ix);
-    world.add(new Mesh(g,new Material({vertexColors:true,side:2})));
+    branch.geometry=g;
   }
-  let seats=1, frame=0;
+  // On a painted sill there is no branch, and each bird has a soft shadow at its feet.
+  const shade=new Geometry();
+  {
+    const p=[0,0,0],c=[0,0,0,.6],ix=[],m=24;
+    for(let j=0;j<m;j++){
+      const a=j/m*Math.PI*2;p.push(Math.cos(a)*.036,Math.sin(a)*.0055,0);c.push(0,0,0,0);ix.push(0,j+1,(j+1)%m+1);
+    }
+    shade.setAttribute('position',new Attribute(p,3));shade.setAttribute('color',new Attribute(c,4));shade.setIndex(ix);
+    shade.computeVertexNormals();
+  }
+  let sill=null;
+  let seats=1, frame=0, view=null;
   // The big birds are drawn a little smaller so that everybody fits on the branch.
   const gap=.128, size={woodpigeon:.64,magpie:.74,jay:.74,woodpecker:.84,starling:.88,thrush:.9};
   async function arrive(id,seat,still){
@@ -121,23 +135,36 @@ function makeRoost({Scene,Camera,Sky,Sun,Geometry,Attribute,Mesh,Material,render
     if(flock.get(id)!==bird)return;
     Object.assign(bird,{root:v.sculpt.root,pose:v.sculpt.pose,profile:v.recipe.profile||[1.32,2.2,.103,.03,1,.5,0,0,0],state:still?'perched':'flight',since:performance.now()});
     bird.root.scale.setScalar(size[id]||1);world.add(bird.root);
+    bird.shade=new Mesh(shade,new Material({vertexColors:true,transparent:true,depthWrite:false,side:2}));
+    bird.shade.scale.setScalar(size[id]||1);bird.shade.visible=false;world.add(bird.shade);
   }
-  function leaveNow(id){const b=flock.get(id);if(b?.root)world.remove(b.root);flock.delete(id);}
+  function leaveNow(id){const b=flock.get(id);if(b?.root)world.remove(b.root,b.shade);flock.delete(id);}
   function depart(id,still){
     const b=flock.get(id);if(!b)return;
     if(!b.root||still)return leaveNow(id);
     b.state='away';b.since=performance.now();b.singing=false;
   }
-  function draw(now){
-    frame=requestAnimationFrame(draw);
-    const canvas=renderer.domElement;if(!canvas.clientWidth)return;
+  function frameUp(){
+    const canvas=renderer.domElement;if(!canvas.clientWidth)return false;
     camera.aspect=canvas.clientWidth/canvas.clientHeight;
-    const width=Math.max(.42,seats*gap+.04);
+    const width=Math.max(.42,seats*gap+.04)/(sill?.share||1);
     const high=Math.max(.17,width/camera.aspect), d=high/2/Math.tan(Math.PI/12);
     camera.position.set(0,high*.40+.012,d);camera.lookAt(0,high*.40-.012,0);camera.updateProjectionMatrix();
+    view={wide:high*camera.aspect,high,d};return true;
+  }
+  // How far down the picture the birds' feet are, from 0 to 1.
+  function feet(){
+    if(!frameUp())return null;
+    const {high,d}=view,up=high*.40+.012,tilt=Math.atan(.024/d);
+    return .5-(-up*Math.cos(tilt)+d*Math.sin(tilt))/(up*Math.sin(tilt)+d*Math.cos(tilt))/Math.tan(Math.PI/12)/2;
+  }
+  function draw(now){
+    frame=requestAnimationFrame(draw);
+    if(!frameUp())return;
+    branch.visible=!sill;
     for(const [id,b] of flock){
       if(!b.root)continue;
-      const x=(b.seat-(seats-1)/2)*gap-.026;
+      const x=(b.seat-(seats-1)/2)*gap-.026+(sill?sill.shift*view.wide:0);
       let t=(now-b.since)/1000;const [A,L]=b.profile;
       if(b.state==='flight'&&t>=A){b.state='landing';b.since=now;t=0;}
       if(b.state==='landing'&&t>=L){b.state='perched';b.since=now;t=0;}
@@ -152,6 +179,8 @@ function makeRoost({Scene,Camera,Sky,Sun,Geometry,Attribute,Mesh,Material,render
         const [px,py,pz]=path(b.profile,t,b.state==='flight');
         b.root.position.set(x+px,py,pz);b.pose(b.state,t);
       }
+      b.shade.visible=!!sill&&(b.state==='perched'||b.state==='landing'&&b.root.position.y<.004);
+      b.shade.position.set(x+.012,-.001,-.02);
     }
     renderer.render(world,camera);
   }
@@ -159,6 +188,7 @@ function makeRoost({Scene,Camera,Sky,Sun,Geometry,Attribute,Mesh,Material,render
     sing(id,on){const b=flock.get(id);if(b&&b.singing!==on){b.singing=on;b.sang=performance.now();}},
     start(count){for(const id of [...flock.keys()])leaveNow(id);seats=count;if(!frame)frame=requestAnimationFrame(draw);},
     stop(){cancelAnimationFrame(frame);frame=0;for(const id of [...flock.keys()])leaveNow(id);},
+    feet,rest(on){sill=on;},
     settled:()=>[...flock.values()].every(b=>b.state==='perched'),flock};
 }
 
@@ -192,7 +222,26 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   function scene(place,n=0){
     stage.dataset.place=place;
     stage.style.setProperty('--scene','url("'+new URL(painting(place,n),document.baseURI)+'")');
+    sill=places[place].sills?.[n%places[place].scenes.length]||null;
+    lineUp();
   }
+  // At a window the birds stand on the painted sill, so the picture is moved to meet their feet.
+  let sill=null;
+  function lineUp(){
+    const box=get('.sky').getBoundingClientRect(), on=!!sill&&stage.classList.contains('playing')&&box.height>0;
+    stage.classList.toggle('sill',on);
+    if(!on)return roost?.rest(null);
+    const [line,left,right]=sill, W=stage.clientWidth;
+    let share=1,shift=0;
+    for(let i=0;i<3;i++){ // the birds' size and the picture's size settle together
+      roost?.rest({share,shift});
+      const y=box.top+box.height*(roost?.feet()??1), h=Math.max(W/1.5,y/line), w=h*1.5;
+      const x=Math.min(0,Math.max(W-w,W/2-w*(left+right)/2)), a=Math.max(0,x+w*left), b=Math.min(W,x+w*right);
+      share=Math.min(1,(b-a)/W);shift=(a+b)/2/W-.5;
+      stage.style.setProperty('--paint',x+'px '+(y-h*line)+'px/'+w+'px '+h+'px');
+    }
+  }
+  new ResizeObserver(lineUp).observe(get('.sky'));
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
   const portrait=id=>{const i=el('img');i.decoding='sync';i.src='art/perch/'+id+'.webp';i.alt='';i.draggable=false;return i;};
   const pictures=Object.keys(birds).map(portrait); // loaded early, so no bird blinks in
@@ -385,7 +434,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     page('page',places[place].name,'Tucked behind the perch',places[place].note,[['Go on',forward],['Main menu',menu,true]]);
   }
   function ending(){
-    scene(3);
+    scene(0,2); // looking out from the sill, over the flowers
     page('page live','The window','It listens',
       'A wild nightingale lands on the sill and sings. The brass bird waits until it finishes. Then it answers. '+places[3].note,
       [['Choose a chorus',()=>shelf(3)],['Main menu',menu,true]],'nightingale',true);
