@@ -4771,7 +4771,7 @@ let voicePrefs={rate:1,pitch:1,volume:1,voiceName:null,voiceIndex:0};
 function hubPost(msg){if(hubMode)try{window.parent.postMessage(msg,location.origin);}catch{}}
 function hubScanHelp(){
   Vt('#scanhelp').textContent=hubAutoScan
-    ?'The highlight moves every '+(scanSpeed/1000)+' seconds. Wait until your choice lights up, then press your switch to choose it. Scanning pauses while a call plays.'
+    ?'The highlight moves every '+(scanSpeed===1000?'second':scanSpeed/1000+' seconds')+'. Wait until your choice lights up, then press your switch to choose it. Scanning pauses while a call plays.'
     :'Use your next switch to move the highlight and your select switch to choose. The highlight does not advance on its own.';
 }
 function applyHubScan(st){
@@ -4905,7 +4905,7 @@ function startScanTimer(){
   clearInterval(jd);
   jd=setInterval(()=>{if(scanManual||hubParked)return;if(hubMode&&hubWaitForSpeech&&hubSpeaking)return;if(['lure','buffering','flight','landing','song'].includes(gt))return;hl(true);},scanSpeed);
 }
-function updateSpeedBtn(){speedBtn.textContent='Scan speed: '+(scanSpeed/1000)+' seconds';}
+function updateSpeedBtn(){speedBtn.textContent='Scan speed: '+(scanSpeed===1000?'1 second':scanSpeed/1000+' seconds');}
 function updateSpeechBtn(){
   const available='speechSynthesis' in window;
   speechBtn.disabled=!available;
@@ -4985,7 +4985,7 @@ Jr.onclick=()=>{
   tf.hidden=ll.hidden=!qn;
   tf.textContent='Next highlight';
   Vt('#scanhelp').textContent=qn
-    ?'The highlight moves every '+(scanSpeed/1000)+' seconds. Wait until your choice lights up, then press your switch to choose it. Scanning pauses while the bird moves.'
+    ?'The highlight moves every '+(scanSpeed===1000?'second':scanSpeed/1000+' seconds')+'. Wait until your choice lights up, then press your switch to choose it. Scanning pauses while the bird moves.'
     :'Keyboard: Tab moves focus, Shift+Tab moves back, Enter or Space activates, Escape closes the journal or About. Switch scan is optional.';
   if(qn){en=null;hl(false,Sh.find(b=>!b.disabled)||moreBtn);ll.focus();startScanTimer();}
   else{clearInterval(jd);en=null;document.querySelectorAll('.scanned').forEach(el=>el.classList.remove('scanned'));showPanels();Jr.focus();}
