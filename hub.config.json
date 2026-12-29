@@ -35,7 +35,7 @@
     "timers": false,
     "twoSwitch": "Next switch moves. Select switch chooses."
   },
-  "description": "Birds take turns to sing at dawn. Decide when each one comes in, so that every silence is filled and nobody sings over anybody. 24 puzzles made from real birdsong, for one or two switches, with no timers.",
+  "description": "Birds take turns to sing at dawn. Decide when each one comes in, so that every silence is filled and nobody sings over anybody. 24 real birdsong puzzles for one or two switches, with no timers.",
   "hubs": {
     "benny": false,
     "switch": true
