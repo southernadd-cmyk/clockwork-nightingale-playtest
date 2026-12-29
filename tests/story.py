@@ -1,8 +1,8 @@
 """Story checks. Run from the repository root with Playwright Chromium.
 
-python tests/story.py layout 320x568   every song, right and wrong, at one size
+python tests/story.py layout 320x568   every chorus, right and wrong, at one size
 python tests/story.py switches         one and two switches inside a Hub frame
-python tests/story.py birds            the live 3D robin and nightingale
+python tests/story.py birds            the live 3D flock and nightingale
 """
 import json, os, subprocess, sys
 from pathlib import Path
@@ -10,27 +10,35 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path.cwd()
 SONGS = json.loads(subprocess.check_output(['node', '-e', """
-const {songs,birds,notes,writes,slots,options,state,next}=require('./story.js');
-const label=(s,o)=>writes(s)?notes[o]:birds[o].name;
-console.log(JSON.stringify(songs.map(s=>{
-  const right=[];while(right.length<slots(s))right.push(next(s,right));
-  const all=p=>options(s,p).length?options(s,p).flatMap(o=>all([...p,o])):[p];
-  // The wrong answer with the longest result is the hardest one to fit.
-  const wrong=all([]).filter(p=>!state(s,p).solved).sort((a,b)=>state(s,b).heard.length-state(s,a).heard.length)[0];
-  return {place:s.place,right:right.map(o=>label(s,o)),wrong:wrong?.map(o=>label(s,o))};
+const {puzzles,birds,solve,spots}=require('./story.js');
+console.log(JSON.stringify(puzzles.map(p=>{
+  const right=solve(p)[0], order=Object.keys(right);
+  // A first move that spoils the puzzle, to check the hint and moving a bird.
+  let wrong=null;
+  for(const b of p.birds)for(const o of spots(p,{},b))if(!wrong&&!solve(p,{[b]:o}).length)wrong=[birds[b].name,o+1];
+  return {birds:p.birds.length,wrong,right:order.map(b=>[birds[b].name,right[b]+1])};
 })))"""], cwd=ROOT, text=True, encoding='utf8'))
 
 CHECK = """()=>{
   const d=document.querySelector('#story'),bad=[];
   const box=e=>e.getBoundingClientRect(),seen=e=>box(e).height&&getComputedStyle(e).visibility==='visible';
-  const parts=[...d.querySelectorAll('button,h2,header,.line,.label,.phrase,.silence,.perch img')].filter(seen);
+  const parts=[...d.querySelectorAll('button:not(.spot),h2,header,.line,.sky,.score,.beat,.ask')].filter(seen);
   for(const e of parts){const r=box(e);
-    if(r.bottom>innerHeight+1||r.top<-1||r.right>innerWidth+1||r.left<-1)bad.push('clipped '+(e.textContent||e.className||e.src));}
-  const solid=parts.filter(e=>!e.closest('button')||e.matches('button')).filter(e=>!e.matches('img')&&e.textContent+e.className);
+    if(r.bottom>innerHeight+1||r.top<-1||!e.matches('.sky')&&(r.right>innerWidth+1||r.left<-1))bad.push('clipped '+(e.textContent||e.className||e.src));}
+  const solid=parts.filter(e=>!e.closest('button')||e.matches('button')).filter(e=>!e.matches('.beat')&&e.textContent+e.className);
   for(const [i,a] of solid.entries())for(const b of solid.slice(i+1)){
     const p=box(a),q=box(b);
     if(Math.min(p.bottom,q.bottom)>Math.max(p.top,q.top)+2&&Math.min(p.right,q.right)>Math.max(p.left,q.left)+2)
       bad.push('overlap '+(a.textContent||a.className)+' / '+(b.textContent||b.className));}
+  for(const e of d.querySelectorAll('.spot'))if(box(e).width<24)bad.push('small beat '+box(e).width);
+  // Every beat of a preview has to sit exactly on a silent beat.
+  const silent=[...d.querySelectorAll('.beat:not(.full)')].map(box);
+  for(const spot of d.querySelectorAll('.spot')){
+    const lit=spot.classList.contains('scanned');spot.classList.add('scanned');
+    for(const g of spot.querySelectorAll('.ghost')){const r=box(g);
+      if(!r.width||!silent.some(c=>Math.abs(c.left-r.left)<2&&Math.abs(c.top-r.top)<2))bad.push('preview off the beat, '+spot.dataset.note);}
+    spot.classList.toggle('scanned',lit);
+  }
   return bad;
 }"""
 
@@ -47,17 +55,18 @@ def serve(page, host):
     page.route('**/*', route)
 
 
-# Plays every song inside the page, with the pauses between notes shortened.
+# Plays every chorus inside the page, with the pauses shortened.
 WALK = """async songs=>{
   const check=%s, d=document.querySelector('#story'), bad=new Set();
   const look=where=>{for(const x of check())bad.add(where+': '+x);};
   const line=()=>d.querySelector('.line').textContent;
   const press=label=>{
-    const b=[...d.querySelectorAll('button')].find(b=>b.textContent.startsWith(label));
+    const b=[...d.querySelectorAll('button')].find(b=>(b.dataset.note||b.textContent).startsWith(label));
     if(!b)throw Error('No '+label+' in '+d.innerText);b.click();
   };
+  const beat=n=>{const b=d.querySelector('.spot[data-note="Beat '+n+'"]');if(!b)throw Error('No beat '+n+' in '+d.innerText);b.click();};
   const settle=async()=>{
-    for(let i=0;d.classList.contains('busy');i++){
+    for(let i=0;d.querySelector('.listening');i++){
       if(i>2000)throw Error('The birds never finished singing');
       await new Promise(r=>setTimeout(r,200));
     }
@@ -65,24 +74,29 @@ WALK = """async songs=>{
   const need=(ok,why)=>{if(!ok)throw Error(why+': '+d.innerText);};
   look('title');press('Settings');look('settings');press('Main menu');press('Start Story');
   for(const [i,song] of songs.entries()){
-    const n=i+1;look(n+' listening');await settle();look(n+' ready');
-    need(d.querySelector('header').textContent.startsWith('Song '+n+' of 24'),'Wrong song');
+    const n=i+1;look(n+' start');
+    need(d.querySelector('header').textContent.startsWith('Chorus '+n+' of 24'),'Wrong chorus');
+    need(d.querySelectorAll('button.bird').length===song.birds,'Wrong birds');
     if(song.wrong){
-      for(const x of song.wrong){press(x);await settle();look(n+' wrong '+x);}
-      need(line().startsWith('Not yet'),'A wrong answer was accepted');
-      press('Hint');look(n+' hint');
-      press(song.wrong.length>1?'Start again':'Take back');
+      const [bird,at]=song.wrong;press(bird);look(n+' placing');beat(at);
+      press('Hint');look(n+' hint');need(line()==='The '+bird.toLowerCase()+' cannot stay where it is. Something else needs that room.','Bad hint');
+      press(bird);press('Send it away');
+      need(![...d.querySelectorAll('button.out')].length,'The bird did not leave');
     }
-    for(const x of song.right){
-      press('Hint');need(line().toLowerCase().includes(x.toLowerCase()),'Bad hint for '+x);
-      press(x);look(n+' singing');await settle();look(n+' '+x);
+    for(const [bird,at] of song.right){
+      press('Hint');look(n+' hint');need(line().startsWith('Look at beat'),'Bad hint');
+      press(bird);look(n+' placing '+bird);beat(at);look(n+' '+bird);
     }
+    need(line()==='Every silence is filled.','Not solved');
+    await settle();look(n+' solved');
     if(n===24)break;
     if(n%%6===0){press('Read the clockmaker');look(n+' note');press('Go on');}
-    else press('Next song');
+    else press('Next chorus');
   }
+  press('Open the window');
   need(d.querySelector('h2').textContent==='It listens','No ending');look('ending');
-  press('Choose a song');look('shelf');
+  press('Choose a chorus');look('shelf');
+  press('Chorus 24');press('Menu');look('pause');
   return [...bad];
 }""" % CHECK
 
@@ -117,29 +131,39 @@ def switches(browser):
     game.locator('#story').click(position=dict(x=5, y=5))
 
     def key(k):
-        page.wait_for_timeout(120); page.keyboard.press(k)
+        page.wait_for_timeout(90); page.keyboard.press(k)
 
     def choose(label):
-        for _ in range(12):
+        for _ in range(40):
             lit = game.locator('#story .scanned')
-            if lit.count() and label in lit.inner_text():
+            if lit.count() and (lit.get_attribute('data-note') or lit.inner_text()).startswith(label):
                 return key('Enter')
             key('Space')
         raise AssertionError('Could not reach ' + label)
-    ready = lambda: game.locator('#story:not(.busy) button').first.wait_for()
     choose('Start Story')
-    key('Enter'); key('Enter')          # presses while birds sing must do nothing
-    ready(); choose('Blackbird'); ready()
-    assert 'Real blackbirds' in game.locator('#story .line').inner_text()
-    choose('Next song'); ready(); choose('Great tit'); ready()
-    assert 'great tit' in game.locator('#story .line').inner_text()
+    n = 0
+    for bird, beat in SONGS[0]['right']:
+        choose(bird); choose('Beat ' + str(beat))
+        key('Enter') if n == 2 else None    # a press during the chorus must do nothing
+        n += 1
+    sung = lambda: game.locator('#story footer button', has_text='Next chorus').wait_for()
+    sung(); choose('Hear a real'); choose('Next chorus')
+    for bird, beat in SONGS[1]['right']:
+        choose(bird); choose('Beat ' + str(beat))
+    sung(); choose('Next chorus')
+    assert 'Chorus 3' in game.locator('#story header').inner_text()
+    # One switch: the scan moves by itself, through birds and beats alike.
     page.evaluate("""localStorage.setItem('narbe-scan-settings',JSON.stringify({autoScan:true,scanInterval:1000}))""")
     page.reload()
     game = page.frames[-1]
-    game.locator('#story .scanned').filter(has_text='Choose a song').wait_for()
-    key('Enter')
-    game.locator('#story.shelf').wait_for()
-    assert 'Song 1 ✓' in game.locator('#story footer').inner_text()
+
+    def wait_for(label):
+        game.locator(f'#story .scanned[data-note^="{label}"]').or_(game.locator('#story .scanned').filter(has_text=label)).first.wait_for()
+        key('Enter')                        # the game ignores a second press within 50 ms
+    wait_for('Continue Story')
+    bird, beat = SONGS[2]['right'][0]
+    wait_for(bird); wait_for('Beat ' + str(beat))
+    game.locator('#story button.out').wait_for()
 
 
 def birds(browser):
@@ -152,16 +176,36 @@ def birds(browser):
       AudioBufferSourceNode.prototype.start=function(...a){window.recording=this.buffer?.duration;return start.apply(this,a);};""")
     page.goto('https://garden.test/index.html')
     page.locator('#view[data-story-bird=robin]').wait_for(state='attached')
-    page.locator('#story button', has_text='Choose a song').click()
-    for _ in range(3):
-        page.locator('#story button', has_text='Next garden').click()
-    page.locator('#story button', has_text='Song 24').click()
-    for note in ['Trill', 'Hold']:
-        page.locator('#story:not(.busy) button', has_text=note).click()
+    canvas = '#story .sky #view canvas'
+
+    def play(song):
+        for bird, beat in song['right']:
+            page.locator('#story button.bird', has_text=bird).first.click()
+            page.locator(f'#story .spot[data-note="Beat {beat}"]').click()
+    page.locator('#story button', has_text='Start Story').click()
+    page.locator(canvas).wait_for()
+    play(SONGS[0])
+    page.locator('#story button', has_text='Next chorus').wait_for()
+    # Skip to the finale.
+    page.evaluate("""()=>{
+      const k=Object.keys(localStorage).find(k=>k.endsWith(':story-v3'));
+      localStorage.setItem(k,JSON.stringify({solved:Array.from({length:24},(_,i)=>i<23),met:[],last:23}));}""")
+    page.reload()
+    page.locator('#story button', has_text='Continue Story').click()
+    page.locator(canvas).wait_for()
+    play(SONGS[23])
+    page.locator('#story button', has_text='Open the window').click()
     page.locator('#view[data-story-bird=nightingale]').wait_for(state='attached')
     assert page.locator('#story h2').inner_text() == 'It listens'
     page.locator('#view[data-visit=song], #view[data-visit=landed]').wait_for(state='attached')
     page.wait_for_function('window.recording>1')
+    # If the graphics card gives up, painted birds take over.
+    page.locator('#story button', has_text='Choose a chorus').click()
+    page.locator('#story button', has_text='Chorus 24').click()
+    page.locator(canvas).evaluate("c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    page.locator('#story .sky > img').first.wait_for()
+    play(SONGS[23])
+    page.locator('#story button', has_text='Next').or_(page.locator('#story button', has_text='Hear it again')).first.wait_for()
     assert not errors, errors
 
 

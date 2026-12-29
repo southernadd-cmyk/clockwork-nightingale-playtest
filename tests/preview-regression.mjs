@@ -65,7 +65,7 @@ async function openGame(page){
     await page.getByRole('button',{name:'More games',exact:true}).click();
   }
   await page.locator(target).click();
-  await page.getByRole('button',{name:'Play The Clockwork Nightingale',exact:true}).click();
+  await page.getByRole('button',{name:'Play Dawn Chorus',exact:true}).click();
   const frame=page.frameLocator('iframe#game');
   await frame.locator('html[data-state="ready"][data-hub-scan]').waitFor({state:'attached',timeout:15000});
   assert.match(await page.locator('iframe#game').getAttribute('src'),/hubProfile=[a-f0-9]{32}/);

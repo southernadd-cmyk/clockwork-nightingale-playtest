@@ -1,19 +1,17 @@
-# The Clockwork Nightingale
+# Dawn Chorus
 
 A birdsong puzzle game for one or two switches, with no timers.
 
-**Story: the Birdsong Wire.** The robin sings on the left. Each bird along the wire changes the song in its own way, and the brass nightingale hears whatever comes out. Choose who perches where, or write the robin's song yourself, so the nightingale hears the song it needs. There are 24 songs in four gardens. Rules are learned by listening: a bird's rule appears after it has sung once.
+**Story.** At dawn, birds sing in each other's silences. Each bird has its own rhythm of singing and resting. Decide when each one comes in, so that every beat is filled and nobody sings over anybody. There are 24 choruses in four gardens, sung with real field recordings.
 
-| Bird | What it does to the song |
+| Garden | What is new |
 | --- | --- |
-| Blackbird | Sings it backwards |
-| Great tit | Sings the last note twice |
-| Dunnock | Skips the first note |
-| Wren | Turns Hold into Trill |
-| Song thrush | Sings the whole song twice |
-| Magpie | Steals every Trill |
+| The orchard | Birds take turns, and later a woodpigeon has already started |
+| The water garden | More voices and longer songs |
+| The aviary | One bird too many: who should stay quiet? |
+| The observatory | The song goes round, so a bird can start near the end and finish at the beginning |
 
-Songs are one line each in `story.js`. `node story.test.cjs` solves every one of them and prints the answers.
+Choruses are one line each in `story.js`. `node story.test.cjs` solves every one, prints the answers, and works out the exact chance of solving it by random legal moves.
 
 **Free play** is a garden music box. Choose two or three notes, wind the key, and collect eighteen birds, each answering with a real field recording. Nothing is timed.
 
