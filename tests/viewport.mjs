@@ -87,6 +87,11 @@ try{
     await choose('back-more');
     await choose('credits-open');await fit('credits');
     await choose('credits-recordings');await fit('recordings');
+    // The hub's frame opens no tabs, so a link shows its address there.
+    const link=game.locator('.credit-link-btn:visible').first();
+    assert.doesNotMatch(await link.textContent(),/new tab/);
+    await link.click();await fit('credit address');
+    assert.match(await game.locator('#credit-address').textContent(),/^Web address: [a-z0-9.-]+\.[a-z]+\//);
     await choose('credits-back');await choose('credits-back');await choose('back-call');
     console.log('PASS',width,height);
   }

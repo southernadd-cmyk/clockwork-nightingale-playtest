@@ -4855,6 +4855,7 @@ function speak(text,queue=false){
   }catch{done();}
 }
 function speakAlways(text){const was=speechOn;speechOn=true;speak(text);speechOn=was;}
+window.__clockworkSay=text=>speak(text);
 function scanLabel(el){return el.dataset.note||el.textContent.trim();}
 function showPanels(){
   morePanel.hidden=scanGroup!=='more';
@@ -5921,6 +5922,9 @@ body[data-sheet="settings"] .instructions,body[data-sheet="more"] .instructions{
 .credits-links{display:grid;gap:8px;margin-top:12px}
 .credit-link-btn{min-height:54px;text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:#1e2a22;color:var(--ink);font-weight:750}
 .credit-link-btn small{display:block;color:var(--soft);font-weight:600;margin-top:2px}
+/* The shortest and smallest screens: the address takes the heading's place. */
+@media(max-width:340px),(max-height:400px){.sheet-head:has(#credit-address:not([hidden])) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+#credit-address{margin:0;color:#ffe6b3;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
 .credits-page{color:#ffe6b3;font-weight:800;align-self:center}
 body[data-credits-mode="links"] #credits-recordings,body[data-credits-mode="links"] #credits-models{display:none}
 #credits-more[hidden],.credits-links[hidden]{display:none!important}
@@ -5988,21 +5992,28 @@ html.hub-reduced-motion .progress-fill{transition:none}
  nav.append(more,pageLabel);
  const linksBox=document.createElement('div');linksBox.className='credits-links';linksBox.id='credits-links';body.before(linksBox);body.after(nav);nav.append(more,q('#credits-repeat'),q('#credits-back'),pageLabel);
  let creditKind='recordings',creditPage=0,creditButtons=[];
+ // The hub's game frame opens no new tabs: there a link shows its address instead.
+ const inHub=window.parent!==window;
+ const address=document.createElement('p');address.id='credit-address';address.hidden=true;address.setAttribute('role','status');const intro=q('#credits-title+.journal-sub');intro.after(address);
+ if(inHub)intro.textContent='Choose a group. A link shows its web address here.';
+ const hideAddress=()=>{address.hidden=true;intro.hidden=false;};
+ function showAddress(href){address.textContent='Web address: '+href.replace(/^https?:\/\/(www\.)?/,'');address.hidden=false;intro.hidden=true;window.__clockworkSay('The web address is shown on screen. Links do not open inside the hub.');}
  function renderCreditPage(){
    const pages=Math.max(1,Math.ceil(creditButtons.length/3));creditPage=((creditPage%pages)+pages)%pages;
+   hideAddress();
    creditButtons.forEach((b,i)=>b.hidden=Math.floor(i/3)!==creditPage);
    more.hidden=pages<2;more.textContent=`More links · page ${creditPage+1} of ${pages}`;
    pageLabel.textContent=`${creditKind==='recordings'?'Recordings':'Models and textures'} · page ${creditPage+1} of ${pages}`;
    const labels=creditButtons.filter(b=>!b.hidden).map(b=>b.dataset.label).join('. ');
-   document.documentElement.dataset.creditsRepeat=`Credits, ${pageLabel.textContent}. Links on this page: ${labels}. Choose a link to open it in a new tab. More links shows the next page. Back returns to credit groups.`;
+   document.documentElement.dataset.creditsRepeat=`Credits, ${pageLabel.textContent}. Links on this page: ${labels}. ${inHub?'Choose a link to show its web address.':'Choose a link to open it in a new tab.'} More links shows the next page. Back returns to credit groups.`;
  }
  window.__clockworkCredits=(kind,creditsBody)=>{
    creditKind=kind;creditPage=0;document.body.dataset.creditsMode='links';linksBox.hidden=false;linksBox.innerHTML='';creditButtons=[];
    creditsBody.querySelectorAll('a').forEach(a=>{
      const li=a.closest('li');const context=li?li.textContent.split(':')[0].trim():'Credit';
      const b=document.createElement('button');b.type='button';b.className='credit-link-btn';b.dataset.label=`${context}: ${a.textContent.trim()}`;
-     b.innerHTML=`${a.textContent.trim()}<small>${context} · opens in a new tab</small>`;
-     b.onclick=()=>window.open(a.href,'_blank','noopener,noreferrer');
+     b.innerHTML=`${a.textContent.trim()}<small>${context} · ${inHub?'show web address':'opens in a new tab'}</small>`;
+     b.onclick=()=>inHub?showAddress(a.href):window.open(a.href,'_blank','noopener,noreferrer');
      linksBox.append(b);creditButtons.push(b);
    });
    q('#credits-back').textContent='Back to credit groups';renderCreditPage();
@@ -6010,7 +6021,7 @@ html.hub-reduced-motion .progress-fill{transition:none}
  more.onclick=()=>{creditPage++;renderCreditPage();};
  q('#credits-back').addEventListener('click',e=>{
    if(document.body.dataset.creditsMode==='links'){e.preventDefault();e.stopImmediatePropagation();
-     document.body.dataset.creditsMode='groups';linksBox.hidden=true;more.hidden=true;pageLabel.textContent='Choose a group';
+     document.body.dataset.creditsMode='groups';linksBox.hidden=true;hideAddress();more.hidden=true;pageLabel.textContent='Choose a group';
      q('#credits-back').textContent='Back to menu';
      document.documentElement.dataset.creditsRepeat='Credits. Choose Recordings or Models and textures, then choose a link. Back returns to the menu.';
      q('#credits-recordings').focus();}
