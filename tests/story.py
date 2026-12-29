@@ -159,7 +159,7 @@ def switches(browser):
 
     def wait_for(label):
         game.locator(f'#story .scanned[data-note^="{label}"]').or_(game.locator('#story .scanned').filter(has_text=label)).first.wait_for()
-        page.keyboard.press('Enter')
+        key('Enter')                        # the game ignores a second press within 50 ms
     wait_for('Continue Story')
     bird, beat = SONGS[2]['right'][0]
     wait_for(bird); wait_for('Beat ' + str(beat))
