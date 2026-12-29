@@ -184,7 +184,7 @@ function tryMechanism(area,call){
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{gardenBeds,tryMechanism,gardenScene});
 
-function mountStory({showBird,settings,quit,key,say,focus,leave,hear,stop}) {
+function mountStory({showGarden,clearGarden,showBird,settings,quit,key,say,focus,leave,hear,stop}) {
   const {cases,replay}=ClockworkStory;
   const dialog=document.createElement('dialog');
   dialog.id='story';
@@ -221,7 +221,7 @@ function mountStory({showBird,settings,quit,key,say,focus,leave,hear,stop}) {
     dialog.style.setProperty('--bird',[1,6,7].includes(index)&&!puzzle(index).done?'none':'url("./art/birds/'+art+'.webp")');
     get('header').textContent='The clockmaker’s journal  ·  '+total()+' / 8'+(saved?'':' · Session only');
     get('h2').textContent=title;
-    get('.garden')?.remove();
+    clearGarden();get('.garden')?.remove();
     get('p').textContent=body;
     get('strong').textContent=feedback;
     const spoken=[title,body,feedback].join('. ').replaceAll('→','answers with').replace('TR   ?   TT','TR, blank, TT').replace(/\b[RHT]{2}\b/g,p=>[...p].map(n=>({R:'Rise',H:'Hold',T:'Trill'})[n]).join(' '));
@@ -256,10 +256,11 @@ function mountStory({showBird,settings,quit,key,say,focus,leave,hear,stop}) {
     if(available)actions.unshift([medals[area]?'View keepsake':'Hidden mechanism',()=>mechanism(area)]);
     actions.push(['Next location',()=>garden((area+1)%4)],['Mysteries',()=>shelf(first<4?0:4)],['Open Window',exit]);
     const changes=[0,1].filter(j=>active[first+j]).map(j=>bed[1+j]).join(' ');
-    page(bed[0],changes||'The garden is still. Choose a mystery to bring it to life.',
-      available?(medals[area]?'Keepsake found.':'A hidden mechanism clicks open.'):'Solve both to uncover a mechanism.',actions);
-    get('section').insertAdjacentHTML('afterbegin',gardenScene(active,area,medals));
+    page(bed[0],changes||['A robin calls from the apple tree. A blackbird answers.','A dry well stands among the stones. The lilies are shut.','Three empty perches face a locked gate.','Four dark lanterns surround a silent brass globe.'][area],
+      available?(medals[area]?'Keepsake found.':'A hidden mechanism clicks open.'):'Choose a mystery. Solve both to uncover a mechanism.',actions);
+    get('section').insertAdjacentHTML('afterbegin','<div class="garden clearing">'+gardenScene(active,area,medals)+'</div>');
     dialog.classList.add('tour');
+    showGarden(get('.clearing'),area,active,medals);
   }
   function mechanism(area,message=''){
     const [title,,,question,calls,,hint,reward]=gardenBeds[area];
@@ -307,6 +308,7 @@ function mountStory({showBird,settings,quit,key,say,focus,leave,hear,stop}) {
       if(path.length)buttons.push(['Undo',()=>{path.pop();save();render();}]);
       buttons.push(['Hint',()=>hint()]);
     }
+    if(!p.done)buttons.push(['Visit garden',()=>garden()]);
     buttons.push(['Evidence',evidence],['Mysteries',()=>shelf(index<4?0:4)],['Open Window',exit]);
     const visitor=p.done?(index===0?'blackbird':cases[index][1]):['robin',null,'blackbird','magpie','dunnock','robin',null,null][index];
     page(cases[index][0],p.prompt,p.done?'Discovery recorded · '+gardenBeds[Math.floor(index/2)][1+index%2]:p.feedback||'',buttons,visitor,celebrate);
@@ -325,7 +327,7 @@ function mountStory({showBird,settings,quit,key,say,focus,leave,hear,stop}) {
   function menu(){
     index=last;
     const started=paths.some(p=>p.length);
-    const actions=[[started?'Continue Story':'Start Story',()=>open(last)],
+    const actions=[[started?'Continue Story':'Start Story',()=>started?open(last):garden(0)],
       ['Open Window',exit],['Mysteries',()=>shelf()],['Visit garden',()=>garden()],['Settings',options]];
     if(quit)actions.push(['Exit to Hub',quit]);
     page('The Clockwork Nightingale',

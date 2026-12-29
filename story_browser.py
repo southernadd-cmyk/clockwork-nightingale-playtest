@@ -1,12 +1,12 @@
 import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--no-sandbox','--disable-gpu'])
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--no-sandbox','--disable-webgl'])
  t=b.new_page()
  t.on('pageerror',lambda e:print('ERR',e))
  def route(r):
   f=r.request.url.split('/')[-1].split('?')[0]
-  if f in ['story.js','story.css','index.html']:r.fulfill(path=f)
+  if f in ['woodland.js','story.js','story.css','index.html']:r.fulfill(path=f)
   elif f=='':r.fulfill(content_type='text/html',body='<iframe width="1100" height="680" src="/index.html?hubProfile='+'a'*32+'"></iframe>')
   else:r.abort()
  t.route('**/*',route)
@@ -17,7 +17,7 @@ with sync_playwright() as p:
  assert t.locator('#story footer button').first.inner_text()=='Start Story'
  assert t.locator('#story #view[data-story-bird="robin"]').count()==1
  def btn(s):t.locator('#story').get_by_role('button',name=s,exact=True).click()
- btn('Visit garden')
+ btn('Start Story')
  assert t.locator('[data-repair]').count()==0
  btn('The Argument')
  paths=['TH','RH Great_tit','THR RHT','HH Trill','Dunnock Blackbird Great_tit','Left Right','RHT Middle','TH']
@@ -53,11 +53,12 @@ with sync_playwright() as p:
  def press(k):
   t.wait_for_timeout(100)
   t.keyboard.press(k)
+ press('Enter')
  for k in ['Space','Space','Enter','Space','Enter','Enter']:press(k)
  print(f.locator('#story').inner_text())
  assert 'Discovery recorded' in f.locator('#story').inner_text()
  press('Space');press('Enter')
- assert f.locator('#story .garden').is_visible()
+ assert f.locator('#story .clearing').is_visible()
  assert f.locator('[data-repair]').count()==1
  t.evaluate("""localStorage.setItem("narbe-scan-settings",JSON.stringify({autoScan:true,scanInterval:1000}))""")
  t.reload()

@@ -78,3 +78,31 @@
  #story.live section{grid-row:3}
  #story.live footer{grid-column:2;grid-row:1/4}
 }
+#story .clearing{margin:0 auto 8px}
+#story .clearing svg{display:block}
+#story .clearing.woodland{position:relative;overflow:hidden;height:clamp(160px,39dvh,435px);max-height:none;background:linear-gradient(#b8d3df,#fff7cd 55%,#a8be91)}
+#story .woodland svg{display:none}
+#story .woodland canvas{width:100%;height:100%;display:block}
+#story .woodland::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 65% 20%,#fff 0%,#fffbc4cc 1.2%,#ffefa241 9%,transparent 25%),radial-gradient(ellipse,#0000 45%,#071a20a6 120%);pointer-events:none}
+#story.tour:has(.woodland) header{display:none}
+#story.tour:has(.woodland) section{font-size:clamp(16px,1.6vw,20px)}
+@media(max-height:750px){
+ #story .clearing.woodland{height:31dvh}
+ #story.tour:has(.woodland) button{min-height:43px;padding:5px}
+}
+@media(max-height:550px){
+ #story .clearing.woodland{height:38dvh}
+ #story.tour:has(.woodland) section{grid-row:2/4}
+}
+@media(max-width:620px) and (min-height:551px){
+ #story .clearing.woodland{height:29dvh}
+}
+@media(min-width:900px) and (min-height:650px){
+ #story.tour:has(.woodland){width:min(96vw,1240px)}
+ #story .clearing.woodland{height:min(53dvh,calc(100dvh - 348px))}
+}
+@media(max-width:620px) and (min-height:551px) and (max-height:680px){
+ #story.tour:has(.woodland) h2{font-size:22px}
+ #story.tour:has(.woodland) button{min-height:38px;padding:4px}
+ #story .clearing.woodland{height:25dvh}
+}

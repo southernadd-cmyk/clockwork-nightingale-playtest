@@ -34,7 +34,9 @@ with sync_playwright() as p:
     def choose(label):
         page.locator('#story').get_by_role('button',name=label,exact=True).click()
     arrival('robin')
-    for label in ['Start Story','Trill','Hold','Play call']:
+    choose('Start Story')
+    page.wait_for_selector('.woodland canvas')
+    for label in ['The Argument','Trill','Hold','Play call']:
         choose(label)
     arrival('blackbird')
     page.wait_for_function('window.playedDuration>0')
