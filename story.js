@@ -17,15 +17,15 @@ const DawnChorus = (() => {
   // [beats, beats the woodpigeon has already taken, birds]. The notes give the
   // chance that random legal moves solve it.
   const places = [
-    {name:'The orchard', idea:'Birds take turns at dawn. Fill every silence, and let nobody sing over anybody.',
-     note:'“It sings perfectly. When it starts, every bird in the orchard stops.”', songs:[
+    {name:'The flower garden', scenes:['garden-1','garden-2','garden-3'], idea:'Birds take turns at dawn. Fill every silence, and let nobody sing over anybody.',
+     note:'“It sings perfectly. When it starts, every bird in the garden stops.”', songs:[
       [7,'','greattit dunnock chaffinch'],                      // 26%
       [8,'','greattit chaffinch wren'],                         // 20%
       [10,'','greattit dunnock chaffinch wren'],                // 13%
       [9,'3','greattit chaffinch wren'],                        // 17%
       [12,'4','greattit dunnock chaffinch thrush'],             // 4%
       [14,'5 12','dunnock chaffinch wren thrush']]},            // 3%
-    {name:'The water garden', idea:'More voices and longer songs. Look for the silence that only one bird can fill.',
+    {name:'The woodland path', scenes:['path-1','path-2','path-3'], idea:'More voices and longer songs. Look for the silence that only one bird can fill.',
      note:'“I made it louder. The birds have moved to the far side of the pond.”', songs:[
       [12,'3 7','greattit chaffinch wren magpie'],              // 8%
       [12,'9','greattit chaffinch thrush magpie'],              // 3%
@@ -33,7 +33,7 @@ const DawnChorus = (() => {
       [15,'2 7','greattit dunnock thrush magpie bluetit'],      // 1%
       [16,'10','chaffinch wren thrush magpie bluetit'],         // 0.6%
       [16,'2 7','greattit chaffinch thrush magpie bluetit']]},  // 0.7%
-    {name:'The aviary', spare:1, idea:'There is one bird too many. Work out who should stay quiet.',
+    {name:'The glasshouse', scenes:['glass-1','glass-2','glass-3','glass-4','glass-5'], spare:1, idea:'There is one bird too many. Work out who should stay quiet.',
      note:'“The wild one came to the window tonight. For once, my bird was quiet.”', songs:[
       [10,'2','greattit dunnock chaffinch thrush'],             // 5%
       [10,'0 2','greattit magpie bluetit woodpecker'],          // 6%
@@ -41,7 +41,7 @@ const DawnChorus = (() => {
       [15,'1 3 10','greattit dunnock chaffinch bluetit woodpecker'], // 1%
       [13,'7','dunnock chaffinch magpie bluetit woodpecker'],   // 0.6%
       [16,'5','greattit chaffinch wren thrush magpie bluetit']]}, // 0.1%
-    {name:'The observatory', round:true, idea:'Here the song goes round. A bird can start near the end and finish at the beginning.',
+    {name:'The window', scenes:['window-1','window-2','window-3','window-4'], round:true, idea:'Here the song goes round. A bird can start near the end and finish at the beginning.',
      note:'“I spent thirty years teaching it to sing. I should have taught it to listen.”', songs:[
       [11,'0 9','chaffinch magpie woodpecker'],                 // 7%
       [14,'4','chaffinch thrush bluetit starling'],             // 2%
@@ -187,6 +187,12 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   }
   const count=()=>solved.filter(Boolean).length;
   const low=b=>birds[b].name.toLowerCase();
+  // Each garden has several paintings, so the view changes from one chorus to the next.
+  const painting=(place,n)=>'art/scenes/'+places[place].scenes[n%places[place].scenes.length]+'.webp';
+  function scene(place,n=0){
+    stage.dataset.place=place;
+    stage.style.setProperty('--scene','url("'+new URL(painting(place,n),document.baseURI)+'")');
+  }
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
   const portrait=id=>{const i=el('img');i.decoding='sync';i.src='art/perch/'+id+'.webp';i.alt='';i.draggable=false;return i;};
   const pictures=Object.keys(birds).map(portrait); // loaded early, so no bird blinks in
@@ -229,7 +235,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     return (n===1?'1 silent beat':n+' silent beats')+'. '+(w===1?'1 bird is':w+' birds are')+' waiting'+(p.spare?', and one should stay quiet.':'.');
   }
   function board(line){
-    stage.className='playing'+(p.round?' round':'');stage.dataset.place=p.place;
+    stage.className='playing'+(p.round?' round':'');scene(p.place,p.n);
     get('header').textContent='Chorus '+(index+1)+' of '+puzzles.length+(saved?'':' · Not saved on this device');
     get('h2').textContent=places[p.place].name;get('.line').textContent=line;
   }
@@ -290,6 +296,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   }
   function open(i){
     index=last=i;p=puzzles[i];at={};save();
+    if(puzzles[i+1])new Image().src=painting(puzzles[i+1].place,puzzles[i+1].n); // ready for the next one
     stage.className='playing';perch();
     ready(p.n===0?places[p.place].idea:i===3?'The woodpigeon has already started, and will not move. Fill the silences around it.':state());
   }
@@ -353,7 +360,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     board(line);get('footer').replaceChildren();
     const finished=first&&puzzles.every((q,i)=>q.place!==p.place||solved[i]);
     if(finished&&p.place<3)button('Read the clockmaker’s note',()=>letter(p.place));
-    else if(finished)button('Open the window',ending);
+    else if(finished)button('Listen at the window',ending);
     else button('Next chorus',forward);
     if(fresh)button('Hear a real '+low(fresh),()=>hear(fresh,board));
     button('Hear it again',()=>chorus(true),{small:true});
@@ -374,12 +381,12 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
 
   // ---- Pages ----
   function letter(place){
-    stage.dataset.place=place;
+    scene(place);
     page('page',places[place].name,'Tucked behind the perch',places[place].note,[['Go on',forward],['Main menu',menu,true]]);
   }
   function ending(){
-    stage.dataset.place=3;
-    page('page live','The observatory','It listens',
+    scene(3);
+    page('page live','The window','It listens',
       'A wild nightingale lands on the sill and sings. The brass bird waits until it finishes. Then it answers. '+places[3].note,
       [['Choose a chorus',()=>shelf(3)],['Main menu',menu,true]],'nightingale',true);
   }
@@ -391,7 +398,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       ['Choose a chorus',()=>shelf(p.place)],['Main menu',menu]]);
   }
   function shelf(place){
-    stage.dataset.place=place;
+    scene(place);
     page('page shelf',count()+' of '+puzzles.length+' choruses sung',places[place].name,places[place].idea,[
       ...puzzles.flatMap((q,i)=>q.place===place?[['Chorus '+(i+1)+(solved[i]?' ✓':''),()=>open(i)]]:[]),
       ['Next garden',()=>shelf((place+1)%places.length),true],['Main menu',menu,true]]);
@@ -402,7 +409,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   function exit(){run++;stop();roost?.stop();release();stage.hidden=true;collection.inert=false;leave();}
   function menu(){
     const started=count()>0;
-    stage.dataset.place=0;
+    scene(1,1); // the little shelter at sunrise
     const go=()=>{
       if(!solved[last])return open(last);
       const i=solved.indexOf(false);
