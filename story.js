@@ -408,14 +408,14 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       const i=solved.indexOf(false);
       if(i<0)shelf(0);else open(i);
     };
-    page('title-screen','','The Clockwork Nightingale',
+    page('title-screen','','Dawn Chorus',
       started?count()+' of '+puzzles.length+' choruses sung.':'The clockmaker’s bird sings over everybody. Learn how the garden takes turns.',[
       [started?'Continue Story':'Start Story',go],
       ['Choose a chorus',()=>shelf(puzzles[last].place)],
       ['Free play',exit,false,'free-play'],
       ['Settings',setup],
       ...(quit?[['Exit to Hub',quit]]:[])],'robin');
-    get('h2').innerHTML='<small>The</small> Clockwork<br><em>Nightingale</em>';
+    get('h2').innerHTML='Dawn<br><em>Chorus</em>';
   }
   document.addEventListener('keydown',event=>{
     if(stage.hidden||event.key!=='Escape')return;

@@ -1,8 +1,8 @@
-# The Clockwork Nightingale
+# Dawn Chorus
 
 A birdsong puzzle game for one or two switches, with no timers.
 
-**Story: Dawn Chorus.** At dawn, birds sing in each other's silences. Each bird has its own rhythm of singing and resting. Decide when each one comes in, so that every beat is filled and nobody sings over anybody. There are 24 choruses in four gardens, sung with real field recordings.
+**Story.** At dawn, birds sing in each other's silences. Each bird has its own rhythm of singing and resting. Decide when each one comes in, so that every beat is filled and nobody sings over anybody. There are 24 choruses in four gardens, sung with real field recordings.
 
 | Garden | What is new |
 | --- | --- |
