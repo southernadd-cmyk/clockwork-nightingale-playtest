@@ -26,14 +26,14 @@ with sync_playwright() as p:
       if(r.some((a,i)=>r.slice(i+1).some(b=>Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1&&Math.min(a.right,b.right)>Math.max(a.left,b.left)+1)))errors.add(d.querySelector('h2').innerText+' overlap')
     }
     function click(x){[...d.querySelectorAll('button')].find(b=>b.textContent===x).click();check()}
-    check();click('Settings');click('Main menu');click('Visit garden');click('Next location');click('Next location');click('Next location');click('Next location');click('Mysteries');
+    check();click('Start Story');click('Hear the blackbird');click('Try it yourself');click('Field notes');click('Main menu');click('Settings');click('Main menu');click('Visit garden');click('Next location');click('Next location');click('Next location');click('Next location');click('Mysteries');
     for(let i=0;i<8;i++){
       if(i===4)click('Cases 5–8');
       d.querySelectorAll('button')[i%4].click();check();
-      click('Hint');click('Bigger hint');click('Show solution');click('Return');
+      click('Hint');click('Bigger hint');click('Show solution');click('Return');click('Field notes');
       click('Mysteries');
     }
-    click('Main menu');click('Mysteries');
+    click('Main menu');click('Visit garden');click('Next location');click('Mysteries');
     const solutions=['TH','RH Great tit','THR RHT','HH Trill','Dunnock Blackbird Great tit','Left Right','RHT Middle','TH'];
     for(const [i,path] of solutions.entries()){
       if(i===4)click('Cases 5–8');
