@@ -3,8 +3,9 @@
 python tests/story.py layout 320x568   every chorus, right and wrong, at one size
 python tests/story.py switches         one and two switches inside a Hub frame
 python tests/story.py birds            the live 3D flock and nightingale
+python tests/story.py sound            every recording plays at the same loudness
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -209,10 +210,56 @@ def birds(browser):
     assert not errors, errors
 
 
+# Measures with the browser's own filters, separately from the game's sums.
+LEVELS = """async ids=>{
+  const html=await (await fetch('/index.html')).text(), at=html.indexOf('const LOUD=');
+  const game=new Function(html.slice(at,html.indexOf('async function loadRecording',at))+';return {loudness,gainFor,evenOut}')();
+  const bytes=async f=>(await fetch('/'+f)).arrayBuffer(), out={};
+  for(const id of ids){
+    let data;
+    if(id==='nightingale')data=await bytes('nightingale-song.flac');
+    else if(id==='robin'||id==='blackbird')data=await bytes('packs/'+id+'.field.v1.mp3');
+    else{const b=await bytes('packs/'+id+'.v1.bird');data=b.slice(6+new DataView(b).getUint16(4,true));}
+    const audio=game.evenOut(await new OfflineAudioContext(1,1,48000).decodeAudioData(data));
+    const ctx=new OfflineAudioContext(1,audio.length,audio.sampleRate), src=ctx.createBufferSource();
+    const shelf=ctx.createBiquadFilter(), pass=ctx.createBiquadFilter(), mono=ctx.createBuffer(1,audio.length,audio.sampleRate);
+    mono.copyToChannel(audio.getChannelData(0),0);src.buffer=mono;
+    shelf.type='highshelf';shelf.frequency.value=1681;shelf.gain.value=4;pass.type='highpass';pass.frequency.value=250;pass.Q.value=-3.01;
+    src.connect(shelf);shelf.connect(pass);pass.connect(ctx.destination);src.start();
+    const d=(await ctx.startRendering()).getChannelData(0), raw=audio.getChannelData(0), {power,hop}=game.loudness(audio);
+    const level=(from,to,gain)=>{let v=0,top=0;for(let i=from;i<to;i++){v+=d[i]**2;top=Math.max(top,Math.abs(raw[i]));}return [10*Math.log10(v/(to-from))+20*Math.log10(gain),top*gain];};
+    const frames=power.map((_,i)=>10**(level(i*hop,(i+1)*hop,1)[0]/10)), all=frames.reduce((a,b)=>a+b)/frames.length, sing=frames.filter(v=>v>all/10);
+    const rows=[[10*Math.log10(sing.reduce((a,b)=>a+b)/sing.length),level(0,raw.length,1)[1]]];
+    for(const n of [20,40]){ // one and two beats
+      let best=-1,from=0;
+      for(let i=0;i+n<=power.length;i++){const v=power.slice(i,i+n).reduce((a,b)=>a+b);if(v>best){best=v;from=i;}}
+      rows.push(level(from*hop,(from+n)*hop,game.gainFor(audio,best/n,from*hop,(from+n)*hop)));
+    }
+    out[id]=rows;
+  }
+  return out;
+}"""
+
+
+def sound(browser):
+    page = browser.new_page()
+    serve(page, 'https://garden.test/')
+    page.goto('https://garden.test/README.md')
+    html = (ROOT / 'index.html').read_text(encoding='utf8')
+    ids = [b['id'] for b in json.loads(re.search(r'const roster=(\[.*?\]);', html, re.S)[1])]
+    levels = page.evaluate(LEVELS, ids)
+    assert len(levels) == 18
+    for i, part in enumerate(['whole recording', 'one beat', 'two beats']):
+        heard = {b: rows[i][0] for b, rows in levels.items()}
+        print(part, round(min(heard.values()), 1), 'to', round(max(heard.values()), 1), 'dB')
+        assert max(heard.values()) - min(heard.values()) < 1.5, (part, heard)
+        assert all(rows[i][1] < 1.15 for rows in levels.values()), part + ' distorts'
+
+
 with sync_playwright() as p:
     mode = sys.argv[1]
     gl = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] if mode == 'birds' else ['--disable-webgl']
     b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM'), args=['--mute-audio', *gl])
-    {'layout': lambda: layout(b, sys.argv[2]), 'switches': lambda: switches(b), 'birds': lambda: birds(b)}[mode]()
+    {'layout': lambda: layout(b, sys.argv[2]), 'switches': lambda: switches(b), 'birds': lambda: birds(b), 'sound': lambda: sound(b)}[mode]()
     b.close()
     print('PASS', *sys.argv[1:])
