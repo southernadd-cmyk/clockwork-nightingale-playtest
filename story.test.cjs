@@ -1,30 +1,46 @@
-const {songs,birds,notes,writes,slots,options,state,next}=require('./story.js');
+const {puzzles,places,birds,spots,full,solve,advice,strip}=require('./story.js');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const all=(s,picks=[])=>options(s,picks).length?options(s,picks).flatMap(o=>all(s,[...picks,o])):[picks];
 
-assert.equal(birds.greattit.sing(''),'');
-assert.equal(songs.length,24);
-const met=new Set();
-for(const [i,s] of songs.entries()){
-  const lines=all(s), wins=lines.filter(p=>state(s,p).solved);
-  assert(wins.length,'Song '+(i+1)+' has no answer');
-  // Bird puzzles have exactly one answer. Written songs may have several.
-  if(!writes(s))assert.equal(wins.length,1,'Song '+(i+1)+' has '+wins.length+' answers');
-  if(i&&lines.length>1)assert(wins.length<lines.length/3+.01||lines.length===2,'Song '+(i+1)+' is a giveaway');
-  // The hint always leads to an answer, and says so when a start cannot work.
-  const picks=[];
-  while(picks.length<slots(s))picks.push(next(s,picks));
-  assert(state(s,picks).solved);
-  for(const p of lines)if(!state(s,p).solved)assert.equal(next(s,p),null);
-  // At most one bird is new in any song.
-  const fresh=[...s.tray,...s.wire.filter(Boolean)].filter(b=>!met.has(b));
-  assert(new Set(fresh).size<=1,'Song '+(i+1)+' introduces '+fresh);
-  fresh.forEach(b=>met.add(b));
-  // The wire has room for eight notes.
-  for(const p of lines)for(const w of state(s,p).wire)assert((w.song||'').length<=8);
-  console.log(String(i+1).padStart(2),String(s.robin).padEnd(5),'->',s.goal.padEnd(6),wins.length+'/'+lines.length,wins[0].join(' '));
+assert.equal(puzzles.length,24);
+// The exact chance that random legal moves win. This has to stay low, or it is not a puzzle.
+function guess(p,at={},known=new Map()){
+  if(full(p,at))return 1;
+  const key=p.birds.map(b=>at[b]??'-').join();
+  if(known.has(key))return known.get(key);
+  const able=p.birds.filter(b=>at[b]===undefined).map(b=>[b,spots(p,at,b)]).filter(([,s])=>s.length);
+  let chance=0;
+  for(const [b,s] of able)for(const o of s)chance+=guess(p,{...at,[b]:o},known)/able.length/s.length;
+  known.set(key,chance);
+  return chance;
 }
-assert.equal(met.size,Object.keys(birds).length);
-for(const b of ['robin',...Object.keys(birds)])assert(fs.existsSync(__dirname+'/art/perch/'+b+'.webp'));
-console.log('All 24 songs can be solved');
+const met=new Set(), rates=[];
+for(const [i,p] of puzzles.entries()){
+  const name='Chorus '+(i+1), answers=solve(p,{},20);
+  assert(answers.length,name+' has no answer');
+  if(i>2)assert.equal(answers.length,1,name+' has '+answers.length+' answers');
+  for(const a of answers)assert.equal(p.birds.length-Object.keys(a).length,p.spare,name+' leaves out the wrong number of birds');
+  // Following the hint always wins, even after a wrong start.
+  for(const b of p.birds)for(const o of spots(p,{},b)){
+    const at={[b]:o};
+    if(solve(p,at).length)continue;
+    const {move}=advice(p,at);
+    assert.equal(move,b,name+' gives a bad hint');
+  }
+  const at={};
+  while(!full(p,at)){
+    const {beat,able}=advice(p,at);
+    assert.equal(strip(p,at)[beat],null);
+    const b=able.find(b=>answers.some(a=>a[b]!==undefined&&solve(p,{...at,[b]:a[b]}).length));
+    assert(b,name+' has a hint without an answer');
+    at[b]=answers.find(a=>a[b]!==undefined&&solve(p,{...at,[b]:a[b]}).length)[b];
+  }
+  rates.push(guess(p));
+  assert(rates[i]<(i<4?.3:.1),name+' can be guessed '+rates[i]);
+  p.birds.forEach(b=>met.add(b));if(p.pigeon.length)met.add('woodpigeon');
+  console.log(String(i+1).padStart(2),places[p.place].name.padEnd(16),(rates[i]*100).toFixed(1).padStart(5)+'% by guessing ',
+    Object.entries(answers[0]).sort((a,b)=>a[1]-b[1]).map(([b,o])=>b+' '+(o+1)).join(', '));
+}
+assert.equal(met.size,Object.keys(birds).length,'A bird is never used');
+for(const b of Object.keys(birds))assert(fs.existsSync(__dirname+'/art/perch/'+b+'.webp'),b+' has no picture');
+console.log('All 24 choruses can be solved');

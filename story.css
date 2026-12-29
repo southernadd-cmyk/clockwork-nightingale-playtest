@@ -1,7 +1,7 @@
 /* Story mode: one full-screen stage over a painted garden. */
 #story[hidden]{display:none!important}
 #story{
-  --gold:#ffda89;--paper:#fff3d5;--ink:#071311;--rise:#ffd166;--hold:#8fd3ff;--trill:#ff9d8a;
+  --gold:#ffda89;--paper:#fff3d5;--ink:#071311;
   --edge:clamp(12px,4vw,80px);--across:0%;--down:0%;
   position:fixed;inset:0;isolation:isolate;z-index:10000;height:100dvh;width:100%;overflow:hidden;
   color:var(--paper);background:#091714;font:clamp(16px,1.6vw,26px)/1.35 system-ui,sans-serif;
@@ -21,43 +21,8 @@
 }
 #story article::after{inset:0;z-index:1;background:linear-gradient(#06100de8,#06100d59 24%,#06100d40 45%,#06100de0 74%,#050d0b)}
 #story header{font:bold clamp(13px,1.05vw,18px)/1.2 system-ui;color:var(--gold);letter-spacing:.04em}
-#story header:empty,#story .line:empty,#story .wire:empty{display:none}
 #story h2{font:normal clamp(26px,3.3vw,56px)/1.05 Georgia,serif;margin:.6dvh 0 1dvh;width:fit-content;text-shadow:0 2px 12px #000}
 #story .line{margin:0;max-width:46em;text-shadow:0 1px 4px #000,0 0 10px #000}
-
-/* Notes: each has its own shape as well as its own colour. */
-#story .phrase{display:flex;flex-wrap:wrap;justify-content:center;gap:.22em;font-size:var(--chip)}
-#story .chirp,#story .blank{flex:none;display:block;width:1em;height:1em;border-radius:.22em;background:#0b1d1a;position:relative;box-shadow:0 0 0 1px #ffffff2e}
-#story .chirp::before{content:'';position:absolute;inset:.16em;background:currentColor}
-#story .Rise{color:var(--rise)}#story .Hold{color:var(--hold)}#story .Trill{color:var(--trill)}
-#story .Rise::before{clip-path:polygon(0 72%,72% 0,100% 28%,28% 100%)}
-#story .Hold::before{clip-path:polygon(0 31%,100% 31%,100% 69%,0 69%)}
-#story .Trill::before{clip-path:polygon(0 62%,25% 12%,50% 56%,75% 12%,100% 62%,100% 100%,75% 54%,50% 98%,25% 54%,0 100%)}
-#story .blank{box-shadow:none;border:2px dashed #ffe7ac;background:#0b1d1a99}
-#story .chirp.on{background:currentColor;box-shadow:0 0 .7em currentColor}
-#story .chirp.on::before{background:var(--ink)}
-#story .chirp.wrong{box-shadow:0 0 0 .1em #ff6f61;opacity:.85}
-
-/* The wire */
-#story .wire{--chip:clamp(20px,min(2.5vw,4.4dvh),42px);display:grid;grid-template-columns:repeat(var(--stations),minmax(0,1fr));margin:auto 0;width:100%}
-#story .wire[data-stations="2"]{width:min(100%,60vw);align-self:center}
-#story .wire[data-stations="3"]{width:min(100%,80vw);align-self:center}
-#story .station{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
-#story .plate{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.4em;height:calc(var(--chip)*2.9);padding:0 4px 1dvh}
-#story .phrase[data-length=long]{max-width:calc(var(--chip)*5.1)}
-#story .silence{font-style:italic;background:#071311d9;padding:.1em .6em}
-#story .perch{position:relative;width:100%;height:clamp(64px,23dvh,240px);display:flex;align-items:flex-end;justify-content:center}
-#story .perch::after{content:'';position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(#ffe6a5,#9a6428);box-shadow:0 3px 6px #000a}
-#story .robin .perch::after{left:18%}#story .nightingale .perch::after{right:50%}
-#story .perch img{max-width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 1px #fff3d5cc) drop-shadow(0 0 9px #fff3d566);transform-origin:50% 100%;position:relative;z-index:1}
-#story .nightingale .perch img{height:96%;width:auto;aspect-ratio:1;object-fit:cover;object-position:50% 35%;border-radius:50%;border:3px solid #c9954b;transform:scaleX(-1);transform-origin:50% 50%}
-#story .gap{display:grid;place-items:center;box-sizing:border-box;width:min(62%,17dvh);height:72%;margin-bottom:12px;border:3px dashed #ffffff80;border-radius:50%;font:normal clamp(26px,5dvh,54px)/1 Georgia,serif;background:#07131180}
-#story .here .gap{border-color:var(--gold);color:var(--gold)}
-#story .label{padding:.7em 3px 0;line-height:1.18;text-shadow:0 1px 3px #000,0 0 8px #000}
-#story .label b{display:block;font:normal 1.05em/1.1 Georgia,serif;color:var(--gold)}
-#story .label small{display:block;font-size:clamp(13px,.8em,19px);margin-top:.15em}
-#story .sings .perch img{box-shadow:0 0 34px #ffd37acc;border-color:#ffe7a8}
-#story .missed .perch img{filter:saturate(.45) brightness(.8)}
 
 /* Controls */
 #story footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:clamp(5px,.8vw,14px);min-height:clamp(112px,25dvh,220px);align-content:flex-end}
@@ -71,7 +36,6 @@
 #story button.bird{flex-direction:column;gap:.1em;flex:0 1 clamp(120px,15vw,230px);padding:.35em .4em .5em}
 #story button.bird img{height:clamp(30px,8.4dvh,84px);max-width:100%;object-fit:contain;filter:drop-shadow(0 0 1px #fff3d5cc)}
 #story button.bird small{font:600 clamp(13px,1vw,17px)/1.15 system-ui}
-#story button .chirp{font-size:1.25em}
 #story button:hover{border-color:#fff1bc;background:#17342f}
 #story button.scanned,#story:not(:has(.scanned)) button:focus-visible{color:#171508;background:#ffe099;border-color:#fff;outline:3px solid #ffdb8d;outline-offset:3px}
 #story:has(.scanned) button:not(.scanned){outline:none}
@@ -102,26 +66,12 @@
 #story #view::before,#story #view::after{display:none}
 #story #view canvas,#story #view #still-scene{transform:translate(19%,-3%);object-fit:cover;mask-image:linear-gradient(90deg,transparent 8%,black 38%)}
 
-@media(prefers-reduced-motion:no-preference){
-  #story .singing .perch img{animation:cnSing .43s ease-in-out infinite}
-  #story .nightingale.singing .perch img{animation-name:cnBrass}
-  #story .arrives .perch img{animation:cnLand .26s ease-out}
-  #story .singing.arrives .perch img{animation:cnSing .43s ease-in-out infinite}
-  #story .nightingale.singing.arrives .perch img{animation-name:cnBrass}
-}
-@keyframes cnSing{50%{transform:rotate(-7deg) scaleY(1.04)}}
-@keyframes cnBrass{50%{transform:scaleX(-1) rotate(-5deg)}}
-@keyframes cnLand{from{transform:translate(35%,-70%) rotate(14deg);opacity:0}}
 
 /* Short landscape screens */
 @media(max-height:560px) and (orientation:landscape){
   #story{font-size:15px;line-height:1.22}
   #story h2{font-size:22px;margin:0 0 2px}
   #story header{position:absolute!important;right:var(--edge);top:2.6dvh}
-  #story .wire{--chip:clamp(15px,4.6dvh,24px)}
-  #story .perch{height:18dvh;min-height:46px}
-  #story .label{padding-top:.4em}
-  #story .label small{font-size:12px}
   #story footer{min-height:0}
   #story.playing footer::before{display:none}
   #story button{font-size:16px;min-height:38px;padding:.25em .6em}
@@ -132,23 +82,9 @@
   #story.title-screen button{min-height:0}
   #story.page h2{font-size:28px;margin:4px 0}
 }
-/* Portrait: the wire runs down the screen, one bird to a row. */
+/* Portrait */
 @media(orientation:portrait) and (max-width:900px){
   #story{font-size:clamp(15px,min(4.1vw,2.3dvh),24px);line-height:1.25}
-  #story .wire,#story .wire[data-stations]{--chip:clamp(18px,min(5.6vw,3.5dvh),38px);display:flex;flex-direction:column;width:100%;margin:1dvh 0 auto}
-  #story .station{display:grid;grid-template-columns:22% 37% 1fr;grid-template-rows:100%;align-items:center;text-align:left;height:clamp(43px,8.6dvh,104px);border-bottom:2px solid #c9954b99}
-  #story .perch{order:1;height:94%;min-height:0}
-  #story .perch::after{display:none}
-  #story .nightingale .perch img{height:min(92%,20vw);width:auto;margin-bottom:2%}
-  #story .label{order:2;padding:0 6px}
-  #story .label small{font-size:clamp(12px,.82em,18px);margin:0}
-  #story .plate{order:3;height:auto;padding:0;align-items:flex-start;justify-content:center;gap:3px}
-  #story .phrase{justify-content:flex-start}
-  #story .missed .plate{--chip:clamp(15px,2.6dvh,28px)}
-  #story .plate:has([data-length=long]){--chip:clamp(15px,min(4.7vw,2.8dvh),32px)}
-  #story .missed .plate:has([data-length=long]){--chip:clamp(12px,min(4.2vw,2dvh),26px)}
-  #story .missed .plate .phrase{max-width:none;flex-wrap:nowrap}
-  #story .gap{height:80%;width:auto;aspect-ratio:1;margin:0;font-size:1.4em;border-width:2px}
   #story footer{min-height:0;gap:6px;margin-top:1dvh}
   #story button{font-size:clamp(16px,2.4dvh,24px);min-height:44px;padding:.25em .55em}
   #story button.utility{font-size:clamp(14px,2dvh,18px);min-height:40px}
@@ -167,11 +103,47 @@
 @media(orientation:portrait) and (max-width:900px) and (max-height:700px){
   #story article{padding-block:1.6dvh 1.2dvh}
   #story h2{font-size:23px;margin:0 0 2px}
-  #story .wire,#story .wire[data-stations]{margin-top:.4dvh}
-  #story .wire[data-stations="6"] .station{height:7.6dvh}
-  #story .label b{font-size:15px}
   #story button.bird{padding:.25em .15em;min-height:42px}
   #story button.bird img{display:none}
-  #story .station{grid-template-columns:19% 43% 1fr}
-  #story .label{padding:0 4px}
 }
+
+/* The chorus */
+#story.playing .sky{flex:1 1 0;min-height:70px;position:relative;margin:0 calc(-1*var(--edge));display:flex;justify-content:space-evenly;align-items:flex-end}
+#story.playing .sky:empty{display:none}
+#story.page .sky,#story.page .score{display:none}
+#story.playing .sky>img{height:min(80%,150px);max-width:16%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 1px #fff3d5cc);border-bottom:4px solid #9a6428}
+#story.playing .sky>img.gone{opacity:.12}#story.playing .sky>img.singing{transform:translateY(-6px)}
+#story.playing #view canvas{transform:none;mask-image:none}#story.playing #view #still-scene{display:none}
+#story.playing .score{display:grid;grid-template-columns:repeat(var(--beats),minmax(0,1fr));gap:clamp(2px,.4vw,6px);width:min(100%,calc(var(--beats)*84px));margin:1.2dvh auto 1.6dvh;position:relative}
+#story .beat{grid-area:1/var(--col);aspect-ratio:1;border-radius:18%;border:2px dashed #ffe7ac99;background:#071311c9;display:grid;place-items:center;overflow:hidden;box-sizing:border-box;min-width:0}
+#story .beat.full{border:2px solid var(--bird);background:color-mix(in srgb,var(--bird) 32%,#071311)}
+#story .beat img{width:128%;height:128%;object-fit:contain;filter:drop-shadow(0 0 1px #fff3d5cc)}
+#story .beat.now{outline:3px solid #fff;outline-offset:1px}#story .beat.now.full{background:var(--bird)}
+#story .score button.spot{grid-area:1/var(--col);width:100%;aspect-ratio:1;min-height:0;padding:0;border-radius:18%;border:3px solid var(--bird);background:#0000;position:relative;z-index:2;overflow:visible;display:block}
+#story .score button.spot::after{content:'';position:absolute;inset:34%;border-radius:50%;background:var(--bird)}
+#story .score button.spot.scanned{z-index:4;background:#0000}
+#story .rhythm{display:inline-flex;gap:3px;align-items:center}
+#story .rhythm i{width:clamp(9px,1.1vw,17px);aspect-ratio:1;border-radius:22%;box-sizing:border-box;border:1px dashed currentColor;opacity:.75}
+#story .rhythm .sing{background:var(--bird);border:1px solid #071311;opacity:1}
+#story.playing footer{min-height:clamp(120px,27dvh,230px)}
+#story.playing button.bird.out{opacity:.72}
+#story .ask{margin:0;align-self:center;color:var(--gold);font:normal clamp(20px,2vw,32px) Georgia,serif}
+#story .ask+.rhythm i{width:clamp(16px,2vw,30px)}
+#story.playing footer:has(.ask){align-items:center}
+@media(max-width:620px){#story.playing button.bird img{height:26px}}
+@media(max-height:560px){#story.playing footer{min-height:0}#story.playing .score{width:min(100%,calc(var(--beats)*13dvh));margin:4px auto}}
+
+/* Each preview beat sits a whole number of steps from the chosen one. */
+#story .ghost{display:none;position:absolute;inset:-3px;border-radius:18%;background:var(--bird);box-shadow:0 0 14px var(--bird);pointer-events:none;
+ transform:translateX(calc(var(--step)*(100% + clamp(2px,.4vw,6px))))}
+#story .spot:is(.scanned,:hover) .ghost,#story:not(:has(.scanned)) .spot:focus-visible .ghost{display:block}
+#story:has(.spot:hover) .spot:not(:hover) .ghost{display:none}
+#story .spot:is(.scanned,:hover){z-index:4}
+#story.round .score{border-radius:14px;box-shadow:0 0 0 7px #071311b0,0 0 0 9px #ffda8980}
+@media(orientation:portrait) and (max-width:620px){
+  #story.playing .score{grid-template-columns:repeat(var(--half),minmax(0,1fr));width:min(100%,calc(var(--half)*52px))}
+  #story .beat,#story .score button.spot{grid-area:var(--row2)/var(--col2)}
+  #story .ghost{transform:translate(calc(var(--step2)*(100% + clamp(2px,.4vw,6px))),calc(var(--down)*(100% + clamp(2px,.4vw,6px))))}
+}
+/* Six birds still sit in one row, so the branch keeps its height. */
+@media(min-width:901px){#story.playing footer:has(.bird:nth-of-type(6)) .bird{flex:0 1 calc((100% - 60px)/6);min-width:0;width:auto;padding-inline:.2em}}

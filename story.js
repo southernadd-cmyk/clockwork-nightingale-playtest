@@ -1,373 +1,426 @@
-// The Birdsong Wire. The robin sings on the left, each bird on the wire changes
-// the song in its own way, and the brass nightingale hears whatever comes out.
-// Songs are strings with one letter per note: R(ise), H(old), T(rill).
-const ClockworkStory = (() => {
-  const notes = {R:'Rise', H:'Hold', T:'Trill'};
-  const birds = {
-    blackbird:{name:'Blackbird', rule:'Sings it backwards', sing:s=>[...s].reverse().join(''),
-      fact:'Real blackbirds sing at dusk from rooftops and treetops.'},
-    greattit:{name:'Great tit', rule:'Last note twice', sing:s=>s+s.slice(-1),
-      fact:'A real great tit rings out two notes that sound like “teacher, teacher”.'},
-    dunnock:{name:'Dunnock', rule:'Skips the first note', sing:s=>s.slice(1),
-      fact:'A real dunnock sings a short, hurried warble, often from the top of a hedge.'},
-    wren:{name:'Wren', rule:'Turns Hold into Trill', sing:s=>s.replaceAll('H','T'),
-      fact:'A real wren is tiny and very loud, with a fast trill in its song.'},
-    thrush:{name:'Song thrush', rule:'Whole song twice', sing:s=>s+s,
-      fact:'A real song thrush repeats each phrase a few times before trying a new one.'},
-    magpie:{name:'Magpie', rule:'Steals every Trill', sing:s=>s.replaceAll('T',''),
-      fact:'Real magpies are not thieves. In tests, they kept away from shiny things.'}
+// Dawn Chorus. Every bird has a rhythm of song and silence. Decide when each one
+// comes in, so that they fill each other's silences and never sing at once.
+const DawnChorus = (() => {
+  const birds = { // x = singing, . = listening
+    greattit:{name:'Great tit',song:'x.x',colour:'#e9e35a',fact:'A real great tit rings out two notes that sound like “teacher, teacher”.'},
+    dunnock:{name:'Dunnock',song:'xx',colour:'#a9c7e8',fact:'A real dunnock sings a short, hurried warble, often from the top of a hedge.'},
+    chaffinch:{name:'Chaffinch',song:'xx.x',colour:'#ff9d8a',fact:'A real chaffinch’s song speeds up and ends with a flourish.'},
+    wren:{name:'Wren',song:'xxx',colour:'#ffb066',fact:'A real wren is tiny and very loud, with a fast trill in its song.'},
+    thrush:{name:'Song thrush',song:'xx.xx',colour:'#e8c9a0',fact:'A real song thrush repeats each phrase a few times before trying a new one.'},
+    magpie:{name:'Magpie',song:'x..x',colour:'#63d6c4',fact:'A real magpie does not steal shiny things. In tests, magpies kept away from them.'},
+    bluetit:{name:'Blue tit',song:'x.xx',colour:'#7fb8ff',fact:'A real blue tit starts with a few high notes and often ends in a trill.'},
+    woodpecker:{name:'Woodpecker',song:'xxxx',colour:'#ff7f8f',fact:'A real great spotted woodpecker drums on wood where other birds would sing.'},
+    starling:{name:'Starling',song:'x.x.x',colour:'#9be08a',fact:'A real starling copies other birds, and sometimes phones and car alarms.'},
+    jay:{name:'Jay',song:'x...x',colour:'#f0b8d8',fact:'A real jay screeches, and buries acorns to eat in winter.'},
+    woodpigeon:{name:'Woodpigeon',song:'x',colour:'#c9b6ee',fact:'A real woodpigeon coos the same slow phrase over and over.'}
   };
-  // wire: a bird's id is already perched there, null is an empty perch.
-  // robin: the opening song, or a number when the player writes that many notes.
-  const L = (robin,wire,tray,goal)=>({robin,wire:wire.split(' ').filter(Boolean).map(b=>b==='_'?null:b),
-    tray:tray.split(' ').filter(Boolean),goal});
+  // [beats, beats the woodpigeon has already taken, birds]. The notes give the
+  // chance that random legal moves solve it.
   const places = [
-    {name:'The orchard', note:'“It has heard every bird in the orchard. It has never sung a note.”', songs:[
-      L('RH','_','blackbird','HR'),
-      L('RT','_','blackbird greattit','RTT'),
-      L('RH','_ _','blackbird greattit','HRR'),
-      L(3,'blackbird','','THR'),
-      L('RHR','_ _','blackbird greattit','RRHR'),
-      L(2,'greattit blackbird','','TTR')]},
-    {name:'The water garden', note:'“I gave it a better spring, then a better throat. Still nothing.”', songs:[
-      L('RHT','_','blackbird greattit dunnock','HT'),
-      L('RHR','_ _','blackbird greattit dunnock','RH'),
-      L('RH','_','blackbird dunnock wren','RT'),
-      L(3,'wren dunnock','','TR'),
-      L('RHR','_ wren _','blackbird greattit dunnock','RRTR'),
-      L('RHT','_ _ _','blackbird greattit dunnock','THH')]},
-    {name:'The aviary', note:'“The wild one came to the window tonight. My bird turned its head.”', songs:[
-      L('RH','_','greattit wren thrush','RHRH'),
-      L('RHT','_ _','blackbird dunnock thrush','HTRHT'),
-      L('RTH','_','blackbird dunnock magpie','RH'),
-      L('HRHT','_ _','dunnock wren magpie','TRT'),
-      L(2,'thrush dunnock','','HRH'),
-      L('RH','_ _ _','blackbird greattit thrush magpie','HHRHR')]},
-    {name:'The observatory', note:'“I spent thirty years teaching it to sing. I should have taught it to listen.”', songs:[
-      L('RHH','_ magpie _','blackbird greattit wren','TTR'),
-      L(3,'dunnock greattit blackbird','','HHT'),
-      L('TRHT','_ _ _','blackbird greattit dunnock wren magpie','HHR'),
-      L('TRHR','_ _ _ _','blackbird greattit dunnock magpie','RHH'),
-      L('RTR','_ _ _ _','blackbird greattit dunnock thrush magpie','RRTRT'),
-      L(2,'','','TH')]}
+    {name:'The orchard', idea:'Birds take turns at dawn. Fill every silence, and let nobody sing over anybody.',
+     note:'“It sings perfectly. When it starts, every bird in the orchard stops.”', songs:[
+      [7,'','greattit dunnock chaffinch'],                      // 26%
+      [8,'','greattit chaffinch wren'],                         // 20%
+      [10,'','greattit dunnock chaffinch wren'],                // 13%
+      [9,'3','greattit chaffinch wren'],                        // 17%
+      [12,'4','greattit dunnock chaffinch thrush'],             // 4%
+      [14,'5 12','dunnock chaffinch wren thrush']]},            // 3%
+    {name:'The water garden', idea:'More voices and longer songs. Look for the silence that only one bird can fill.',
+     note:'“I made it louder. The birds have moved to the far side of the pond.”', songs:[
+      [12,'3 7','greattit chaffinch wren magpie'],              // 8%
+      [12,'9','greattit chaffinch thrush magpie'],              // 3%
+      [12,'4 7','greattit dunnock wren bluetit'],               // 5%
+      [15,'2 7','greattit dunnock thrush magpie bluetit'],      // 1%
+      [16,'10','chaffinch wren thrush magpie bluetit'],         // 0.6%
+      [16,'2 7','greattit chaffinch thrush magpie bluetit']]},  // 0.7%
+    {name:'The aviary', spare:1, idea:'There is one bird too many. Work out who should stay quiet.',
+     note:'“The wild one came to the window tonight. For once, my bird was quiet.”', songs:[
+      [10,'2','greattit dunnock chaffinch thrush'],             // 5%
+      [10,'0 2','greattit magpie bluetit woodpecker'],          // 6%
+      [12,'0 5','greattit dunnock chaffinch wren bluetit'],     // 2%
+      [15,'1 3 10','greattit dunnock chaffinch bluetit woodpecker'], // 1%
+      [13,'7','dunnock chaffinch magpie bluetit woodpecker'],   // 0.6%
+      [16,'5','greattit chaffinch wren thrush magpie bluetit']]}, // 0.1%
+    {name:'The observatory', round:true, idea:'Here the song goes round. A bird can start near the end and finish at the beginning.',
+     note:'“I spent thirty years teaching it to sing. I should have taught it to listen.”', songs:[
+      [11,'0 9','chaffinch magpie woodpecker'],                 // 7%
+      [14,'4','chaffinch thrush bluetit starling'],             // 2%
+      [14,'4 7','chaffinch wren thrush jay'],                   // 2%
+      [16,'1 11','greattit dunnock chaffinch thrush starling'], // 0.6%
+      [14,'2 4','dunnock thrush bluetit starling jay',1],       // 0.8%
+      [18,'6 10 17','dunnock wren thrush bluetit starling jay',1]]} // 0.2%
   ];
-  const songs = places.flatMap((p,place)=>p.songs.map((s,n)=>({...s,place,n})));
-  const writes = s=>typeof s.robin==='number';
-  const slots = s=>writes(s)?s.robin:s.wire.filter(b=>!b).length;
-  const options = (s,picks)=>picks.length>=slots(s)?[]:
-    writes(s)?Object.keys(notes):s.tray.filter(b=>!picks.includes(b));
-
-  // Everything visible follows from the picks: who is perched, and each song so far.
-  function state(s,picks){
-    const complete=picks.length===slots(s);
-    const start=writes(s)?picks.join(''):s.robin;
-    let song=writes(s)&&!complete?null:start, k=0;
-    const wire=s.wire.map(fixed=>{
-      const bird=fixed||(writes(s)?null:picks[k++])||null;
-      song=bird&&song!==null?birds[bird].sing(song):null;
-      return {bird,fixed:!!fixed,song};
-    });
-    const heard=complete?song:null;
-    return {start,wire,complete,heard,solved:complete&&heard===s.goal};
+  const puzzles = places.flatMap((g,place)=>g.songs.map(([beats,pigeon,list,spare=g.spare||0],n)=>({
+    beats,pigeon:pigeon?pigeon.split(' ').map(Number):[],birds:list.split(' '),spare,round:!!g.round,place,n})));
+  const sung=(p,b,at)=>[...birds[b].song].flatMap((c,i)=>c==='x'?[(at+i)%p.beats]:[]);
+  function strip(p,at){
+    const cells=Array(p.beats).fill(null);
+    for(const i of p.pigeon)cells[i]='woodpigeon';
+    for(const b of p.birds)if(at[b]!==undefined)for(const i of sung(p,b,at[b]))cells[i]=b;
+    return cells;
   }
-  // A pick that keeps the puzzle solvable, or null when the picks so far cannot work.
-  function next(s,picks){
-    if(state(s,picks).complete)return state(s,picks).solved?'':null;
-    return options(s,picks).find(o=>next(s,[...picks,o])!==null)??null;
+  function spots(p,at,b){
+    const cells=strip(p,{...at,[b]:undefined}), out=[];
+    const last=p.round?p.beats-1:p.beats-birds[b].song.length;
+    for(let o=0;o<=last;o++)if(sung(p,b,o).every(i=>!cells[i]))out.push(o);
+    return out;
   }
-  return {notes,birds,places,songs,writes,slots,options,state,next};
+  const full=(p,at)=>!strip(p,at).includes(null);
+  function solve(p,at={},limit=1){
+    const found=[];
+    (function go(at){
+      if(found.length>=limit)return;
+      const first=strip(p,at).indexOf(null);
+      if(first<0){found.push(at);return;}
+      for(const b of p.birds)if(at[b]===undefined)for(const o of spots(p,at,b))
+        if(sung(p,b,o).includes(first))go({...at,[b]:o});
+    })(at);
+    return found;
+  }
+  // The hint: a bird that has to move, or the birds that could fill the first silence.
+  function advice(p,at){
+    if(solve(p,at).length){
+      const beat=strip(p,at).indexOf(null);
+      return {beat,able:p.birds.filter(b=>at[b]===undefined&&spots(p,at,b).some(o=>sung(p,b,o).includes(beat)))};
+    }
+    const placed=p.birds.filter(b=>at[b]!==undefined), without=b=>{const a={...at};delete a[b];return a;};
+    const answer=solve(p)[0];
+    return {move:placed.find(b=>solve(p,without(b)).length)||placed.find(b=>at[b]!==answer[b])};
+  }
+  return {birds,places,puzzles,sung,strip,spots,full,solve,advice};
 })();
-if(typeof module!=='undefined')module.exports=ClockworkStory;
+if(typeof module!=='undefined')module.exports=DawnChorus;
 
-function mountStory({showBird,settings,quit,key,say,focus,leave,hear,stop,tone}) {
-  const {notes,birds,places,songs,writes,options,state,next}=ClockworkStory;
+// Several of the game's own 3D birds on one branch, each with its own flight.
+function makeRoost({Scene,Camera,Sky,Sun,Geometry,Attribute,Mesh,Material,renderer,loadBird,path,ease}){
+  const world=new Scene(), camera=new Camera(30,2,.002,20), flock=new Map();
+  world.add(new Sky(16514000,5666195,2.35));
+  for(const [d,at,k] of [[16768164,[-1.3,1.55,1.6],3.6],[11198438,[.8,.9,-.85],4],[15649684,[-.8,.5,.9],1.3]]){
+    const l=new Sun(d,k);l.position.set(...at);world.add(l);
+  }
+  { // a mossy branch, lit from above
+    const p=[],c=[],ix=[],n=90,m=12;
+    for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
+      const x=(i/n-.5)*2.4,a=j/m*Math.PI*2,bark=Math.sin(i*2.3+j*4.1)*.5+Math.sin(i*.7-j*2.2)*.5;
+      const r=.0125+.0016*Math.sin(x*17)+.0011*bark, top=Math.max(0,Math.sin(a));
+      const l=.16+.62*top+.10*bark, moss=top>.55&&Math.sin(x*31+j)>-.2?1:0;
+      p.push(x,-.0125+r*Math.sin(a)+.002*Math.sin(x*6)-.002,r*Math.cos(a));
+      c.push(l*(moss?.30:.36),l*(moss?.40:.24),l*(moss?.13:.15));
+      if(i<n&&j<m){const q=i*(m+1)+j;ix.push(q,q+m+1,q+1,q+1,q+m+1,q+m+2);}
+    }
+    const g=new Geometry();g.setAttribute('position',new Attribute(p,3));g.setAttribute('color',new Attribute(c,3));g.setIndex(ix);
+    world.add(new Mesh(g,new Material({vertexColors:true,side:2})));
+  }
+  let seats=1, frame=0;
+  // The big birds are drawn a little smaller so that everybody fits on the branch.
+  const gap=.128, size={woodpigeon:.64,magpie:.74,jay:.74,woodpecker:.84,starling:.88,thrush:.9};
+  async function arrive(id,seat,still){
+    leaveNow(id);
+    const bird={seat,state:'waiting',since:0,singing:false};flock.set(id,bird);
+    const v=await loadBird(id);
+    if(flock.get(id)!==bird)return;
+    Object.assign(bird,{root:v.sculpt.root,pose:v.sculpt.pose,profile:v.recipe.profile||[1.32,2.2,.103,.03,1,.5,0,0,0],state:still?'perched':'flight',since:performance.now()});
+    bird.root.scale.setScalar(size[id]||1);world.add(bird.root);
+  }
+  function leaveNow(id){const b=flock.get(id);if(b?.root)world.remove(b.root);flock.delete(id);}
+  function depart(id,still){
+    const b=flock.get(id);if(!b)return;
+    if(!b.root||still)return leaveNow(id);
+    b.state='away';b.since=performance.now();b.singing=false;
+  }
+  function draw(now){
+    frame=requestAnimationFrame(draw);
+    const canvas=renderer.domElement;if(!canvas.clientWidth)return;
+    camera.aspect=canvas.clientWidth/canvas.clientHeight;
+    const width=Math.max(.42,seats*gap+.04);
+    const high=Math.max(.17,width/camera.aspect), d=high/2/Math.tan(Math.PI/12);
+    camera.position.set(0,high*.40+.012,d);camera.lookAt(0,high*.40-.012,0);camera.updateProjectionMatrix();
+    for(const [id,b] of flock){
+      if(!b.root)continue;
+      const x=(b.seat-(seats-1)/2)*gap-.026;
+      let t=(now-b.since)/1000;const [A,L]=b.profile;
+      if(b.state==='flight'&&t>=A){b.state='landing';b.since=now;t=0;}
+      if(b.state==='landing'&&t>=L){b.state='perched';b.since=now;t=0;}
+      if(b.state==='away'){
+        if(t>=A){leaveNow(id);continue;}
+        const [px,py,pz]=path(b.profile,A-t,true), k=ease(0,.45,t/A);
+        b.root.position.set(x+px*k,py*k,pz*k);b.pose('flight',t);
+      }else if(b.state==='perched'){
+        b.root.position.set(x,0,0);
+        if(b.singing)b.pose('song',(now-b.sang)/1000+.25);else b.pose('landed',3.9+t);
+      }else{
+        const [px,py,pz]=path(b.profile,t,b.state==='flight');
+        b.root.position.set(x+px,py,pz);b.pose(b.state,t);
+      }
+    }
+    renderer.render(world,camera);
+  }
+  return {arrive,depart,lost:act=>renderer.domElement.addEventListener('webglcontextlost',act,{once:true}),
+    sing(id,on){const b=flock.get(id);if(b&&b.singing!==on){b.singing=on;b.sang=performance.now();}},
+    start(count){for(const id of [...flock.keys()])leaveNow(id);seats=count;if(!frame)frame=requestAnimationFrame(draw);},
+    stop(){cancelAnimationFrame(frame);frame=0;for(const id of [...flock.keys()])leaveNow(id);},
+    settled:()=>[...flock.values()].every(b=>b.state==='perched'),flock};
+}
+
+function mountStory({roost,host,release,record,still,showBird,settings,quit,key,say,focus,leave,hear,stop}) {
+  const {birds,places,puzzles,sung,strip,spots,full,advice}=DawnChorus, BEAT=400;
   const collection=document.querySelector('main.wrap');
   const stage=document.createElement('main');
   stage.id='story';stage.hidden=true;stage.tabIndex=-1;
   stage.setAttribute('aria-labelledby','story-title');
-  stage.innerHTML='<article><header></header><h2 id="story-title"></h2><p class="line" aria-live="polite"></p><div class="wire"></div><footer></footer></article>';
+  stage.innerHTML='<article><header></header><h2 id="story-title"></h2><p class="line" aria-live="polite"></p><div class="sky"></div><div class="score"></div><footer></footer></article>';
   document.body.append(stage);
   const get=selector=>stage.querySelector(selector);
 
-  let solved=songs.map(()=>false), met=[], last=0, index=0, picks=[], saved=false, run=0;
+  let solved=puzzles.map(()=>false), met=[], last=0, index=0, p=puzzles[0], at={}, held=null, run=0, saved=false;
   try{
     const data=key&&JSON.parse(localStorage.getItem(key));
     if(data){
       solved=solved.map((_,i)=>data.solved?.[i]===true);
       met=Object.keys(birds).filter(b=>data.met?.includes?.(b));
-      if(songs[data.last])last=data.last;
+      if(puzzles[data.last])last=data.last;
     }
     saved=!!key;
   }catch{}
   function save(){
     try{if(key)localStorage.setItem(key,JSON.stringify({solved,met,last}));}catch{saved=false;}
   }
+  const count=()=>solved.filter(Boolean).length;
+  const low=b=>birds[b].name.toLowerCase();
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+  const portrait=id=>{const i=el('img');i.decoding='sync';i.src='art/perch/'+id+'.webp';i.alt='';i.draggable=false;return i;};
+  const pictures=Object.keys(birds).map(portrait); // loaded early, so no bird blinks in
+  const rhythm=b=>{
+    const r=el('span','rhythm');r.style.setProperty('--bird',birds[b].colour);
+    for(const c of birds[b].song)r.append(el('i',c==='x'?'sing':''));
+    return r;
+  };
+  const spoken=b=>[...birds[b].song].map(c=>c==='x'?'sing':'rest').join(', ');
 
-  const words=s=>s?[...s].map(n=>notes[n]).join(', '):'nothing at all';
-  const el=(tag,className,text)=>{
-    const e=document.createElement(tag);
-    if(className)e.className=className;
-    if(text)e.textContent=text;
-    return e;
-  };
-  const image=src=>{
-    const i=el('img');i.decoding='sync';i.src=src;i.alt='';i.draggable=false;return i;
-  };
-  const picture=id=>image('art/perch/'+id+'.webp');
-  // The wire is redrawn after every note. Its pictures are kept, so no bird blinks.
-  const perched={nightingale:image('art/clockwork-bird.webp')};
-  for(const id of ['robin',...Object.keys(birds)])perched[id]=picture(id);
-  function phrase(song,className=''){
-    const row=el('span','phrase '+className);
-    row.dataset.length=song.length>5?'long':'short';
-    for(const n of song)row.append(Object.assign(el('i'),{className:n==='?'?'blank':'chirp '+notes[n]}));
-    row.setAttribute('role','img');
-    row.setAttribute('aria-label',song.includes('?')?'Not written yet':words(song));
-    return row;
+  function button(label,act,{bird,small,rule,id}={}){
+    const b=el('button',small?'utility':bird?'bird':'');b.type='button';if(id)b.id=id;
+    if(bird){b.append(portrait(bird));b.classList.toggle('out',at[bird]!==undefined);}
+    b.append(el('span','',label));
+    if(bird)b.append(rhythm(bird));
+    if(rule){b.append(el('small','',rule));b.dataset.note=label+'. '+spoken(bird)+'. '+rule;}
+    b.onclick=act;get('footer').append(b);return b;
   }
-  const waiter=()=>{const own=run;return ms=>new Promise(go=>setTimeout(()=>{if(own===run)go();},ms));};
-
-  function show(kind,header,title,line,buttons,bird=null,sing=false){
-    stop();run++;
-    stage.className=kind;
+  function finish(line,first){
+    focus(first);
+    if(first.classList.contains('scanned'))stage.focus({preventScroll:true});
+    say(line+' '+(first.dataset.note||first.textContent));
+  }
+  function page(kind,header,title,line,buttons,bird=null,sing=false){
+    run++;stop();roost?.stop();held=null;
+    stage.className=kind;get('.sky').replaceChildren();get('.score').replaceChildren();get('footer').replaceChildren();
+    if(!bird)release();
     showBird(get('article'),bird,sing);
-    get('header').textContent=header+(saved||kind==='title-screen'?'':(header?' · ':'')+'Not saved on this device');
-    get('h2').textContent=title;
-    get('.line').textContent=line;
-    get('.wire').replaceChildren();
-    controls(buttons,[title,line].filter(Boolean).join('. '));
+    get('header').textContent=header;get('h2').textContent=title;get('.line').textContent=line;
+    for(const [label,act,small,id] of buttons)button(label,act,{small,id});
+    finish([title,line].filter(Boolean).join('. '),get('footer').firstChild);
   }
-  function controls(buttons,spoken){
-    stage.classList.remove('busy');
-    const footer=get('footer');footer.replaceChildren();
-    for(const {label,run:act,bird,note,rule,small,id} of buttons){
-      const b=el('button',small?'utility':bird?'bird':note?'tone':'');
-      b.type='button';if(id)b.id=id;
-      if(bird)b.append(picture(bird));
-      if(note)b.append(el('i','chirp '+label));
-      b.append(el('span','',label));
-      if(rule){b.append(el('small','',rule));b.dataset.note=label+'. '+rule;}
-      b.onclick=act;footer.append(b);
-    }
-    focus(footer.firstChild);
-    if(footer.firstChild.classList.contains('scanned'))stage.focus({preventScroll:true});
-    // The scanner names each choice as it lights up, so only the scene is read here.
-    say(spoken+'. '+(footer.firstChild.dataset.note||buttons[0].label));
-  }
-  const small=(label,act,id)=>({label,run:act,small:true,id});
 
-  // ---- The wire ----
-  function draw(hideFrom=Infinity){
-    const s=songs[index], now=state(s,picks), wire=get('.wire');
-    wire.replaceChildren();
-    wire.style.setProperty('--stations',s.wire.length+2);
-    wire.dataset.stations=s.wire.length+2;
-    const station=(className,song,body,name,rule)=>{
-      const e=el('div','station '+className);
-      const plate=el('div','plate');
-      if(song)plate.append(song);
-      const perch=el('div','perch');perch.append(body);
-      const label=el('div','label');label.append(el('b','',name));
-      if(rule)label.append(el('small','',rule));
-      e.append(plate,perch,label);wire.append(e);return e;
-    };
-    const opening=writes(s)?now.start.padEnd(s.robin,'?'):s.robin;
-    station('robin',phrase(opening),perched.robin,'Robin',writes(s)?'You write the song':'');
-    const empty=now.wire.findIndex(w=>!w.bird);
-    now.wire.forEach((w,i)=>{
-      const song=w.song!==null&&i<hideFrom?(w.song?phrase(w.song):el('span','silence','Silence')):null;
-      station(w.bird?(w.fixed?'fixed':'placed'):i===empty?'empty here':'empty',song,
-        w.bird?perched[w.bird]:el('span','gap',i===empty?'?':''),
-        w.bird?birds[w.bird].name:i===empty?'Who sings here?':'Empty perch',
-        w.bird?birds[w.bird].rule:'');
-    });
-    const goal=station('nightingale',phrase(s.goal,'goal'),perched.nightingale,'Nightingale',now.solved&&hideFrom===Infinity?'Has its song':'Needs this song');
-    if(now.complete&&!now.solved&&hideFrom===Infinity){
-      const heard=phrase(now.heard,'heard');
-      [...heard.children].forEach((n,i)=>{if(now.heard[i]!==s.goal[i])n.classList.add('wrong');});
-      goal.querySelector('.plate').append(now.heard?heard:el('span','silence','Silence'));
-      goal.classList.add('missed');
-      goal.querySelector('.label small').textContent='Heard the lower song';
-    }
-    if(now.solved&&hideFrom===Infinity)goal.classList.add('sings');
+  // ---- A chorus ----
+  const seats=()=>p.birds.length+(p.pigeon.length?1:0);
+  const silent=()=>strip(p,at).filter(b=>!b).length;
+  const loose=()=>p.birds.filter(b=>at[b]===undefined);
+  function state(){
+    const n=silent(),w=loose().length;
+    return (n===1?'1 silent beat':n+' silent beats')+'. '+(w===1?'1 bird is':w+' birds are')+' waiting'+(p.spare?', and one should stay quiet.':'.');
   }
-  async function perform(station,wait,pace=430){
-    const chips=[...station.querySelectorAll('.phrase:not(.heard) .chirp')];
-    station.classList.add('singing');
-    for(const chip of chips){
-      const name=Object.values(notes).find(n=>chip.classList.contains(n));
-      chip.classList.add('on');tone(name);
-      await wait(pace);
-      chip.classList.remove('on');
-    }
-    if(!chips.length)await wait(pace);
-    station.classList.remove('singing');
-    await wait(140);
-  }
-  const heading=i=>places[songs[i].place].name;
-  const tally=i=>'Song '+(i+1)+' of '+songs.length;
   function board(line){
-    get('header').textContent=tally(index)+(saved?'':' · Not saved on this device');
-    get('h2').textContent=heading(index);
-    get('.line').textContent=line;
+    stage.className='playing'+(p.round?' round':'');stage.dataset.place=p.place;
+    get('header').textContent='Chorus '+(index+1)+' of '+puzzles.length+(saved?'':' · Not saved on this device');
+    get('h2').textContent=places[p.place].name;get('.line').textContent=line;
   }
-  // Controls stay hidden while birds sing, so a switch press cannot act on a moving scene.
-  function busy(){
-    stop();run++;stage.classList.add('busy');
-    get('footer').replaceChildren(el('span','listening','Listen'));
-    return waiter();
+  function score(){
+    const box=get('.score'),cells=strip(p,at);
+    // Long songs take two rows on a phone, so that every beat is big enough to touch.
+    const half=Math.ceil(p.beats/2), row=i=>i<half?0:1, put=(e,i)=>{
+      for(const [k,v] of [['--col',i+1],['--col2',i%half+1],['--row2',row(i)+1]])e.style.setProperty(k,v);
+    };
+    box.replaceChildren();box.style.setProperty('--beats',p.beats);box.style.setProperty('--half',half);
+    cells.forEach((b,i)=>{
+      const c=el('span','beat'+(b?' full':''));put(c,i);
+      if(b){c.style.setProperty('--bird',birds[b].colour);c.append(portrait(b));}
+      box.append(c);
+    });
+    box.setAttribute('role',held?'group':'img');
+    box.setAttribute('aria-label',held?'Beats':cells.map((b,i)=>(i+1)+' '+(b?birds[b].name:'silent')).join(', '));
+    if(!held)return;
+    for(const o of spots(p,at,held)){
+      const b=el('button','spot');b.type='button';put(b,o);b.style.setProperty('--bird',birds[held].colour);
+      b.dataset.note='Beat '+(o+1);b.setAttribute('aria-label','Beat '+(o+1));
+      // The preview shows every beat this bird would take, round the end if need be.
+      for(const i of sung(p,held,o)){const g=el('i','ghost');g.style.setProperty('--step',i-o);g.style.setProperty('--step2',i%half-o%half);g.style.setProperty('--down',row(i)-row(o));b.append(g);}
+      b.onclick=()=>place(o);box.append(b);
+    }
   }
-  const task=s=>writes(s)
-    ?(s.wire.length?'Write a song for the robin. The birds will change it on the way.':'The wire is empty. A wild nightingale sings from the hedge. Answer it.')
-    :'The robin sings '+words(s.robin)+'. The nightingale needs '+words(s.goal)+'.';
+  // Without 3D, painted birds stand in a row instead.
+  function painted(){
+    if(roost)return;
+    const sky=get('.sky');sky.replaceChildren();
+    for(const b of [...p.birds,...(p.pigeon.length?['woodpigeon']:[])]){
+      const i=portrait(b);i.dataset.bird=b;i.classList.toggle('gone',b!=='woodpigeon'&&at[b]===undefined);sky.append(i);
+    }
+  }
+  function perch(){
+    if(!roost)return painted();
+    release();showBird(get('article'),null);host(get('.sky'));roost.start(seats());
+    if(p.pigeon.length)roost.arrive('woodpigeon',p.birds.length,true);
+    for(const b of p.birds)if(at[b]!==undefined)roost.arrive(b,p.birds.indexOf(b),true);
+  }
+  // If the graphics card gives up, carry on with the painted birds.
+  roost?.lost(()=>{roost.stop();roost=null;release();if(stage.classList.contains('playing'))painted();});
 
-  async function open(i){
-    index=last=i;picks=[];save();
-    showBird(get('article'),null);
-    stage.className='playing';stage.dataset.place=songs[i].place;
-    await listen();
+  // Unbroken stretches of a bird's song, as [first beat, length].
+  function runs(b,start){
+    const out=[];
+    [...birds[b].song].forEach((c,i)=>{
+      if(c!=='x')return;
+      const prev=out.at(-1);
+      if(prev&&prev[0]+prev[1]===start+i)prev[1]++;else out.push([start+i,1]);
+    });
+    return out;
   }
-  async function listen(){
-    const wait=busy(), s=songs[index];
-    draw();
-    board(writes(s)?'The nightingale needs this song.':'The robin sings.');
-    await wait(350);
-    const all=stage.querySelectorAll('.station');
-    if(!writes(s))await perform(all[0],wait);
-    board('The nightingale needs this song.');
-    await perform(all[all.length-1],wait);
-    ready();
+  const sound=(b,length)=>record(b,length*BEAT/1000);
+  function solo(b){
+    const own=run;
+    for(const [i,n] of runs(b,0))setTimeout(()=>{if(own===run)sound(b,n);},i*BEAT);
   }
-  function ready(line){
-    stop();run++;
-    stage.className='playing';stage.dataset.place=songs[index].place;
-    const s=songs[index], now=state(s,picks);
-    draw();
-    const buttons=[];
-    if(now.complete){
-      buttons.push({label:writes(s)?'Change the last note':'Take back the '+birds[picks.at(-1)].name.toLowerCase(),run:undo});
-      if(picks.length>1)buttons.push({label:'Start again',run:()=>{picks=[];ready();}});
-      line??='Not yet. The nightingale heard '+words(now.heard)+'. It needs '+words(s.goal)+'.';
-    }else{
-      for(const o of options(s,picks))buttons.push(writes(s)
-        ?{label:notes[o],note:true,run:()=>pick(o)}
-        :{label:birds[o].name,bird:o,rule:met.includes(o)?birds[o].rule:'New bird',run:()=>pick(o)});
-      if(picks.length)buttons.push(small('Undo',undo));
-      if(!line){
-        const before=now.wire.filter(w=>w.song!==null).at(-1);
-        line=writes(s)&&picks.length?'You have written '+words(now.start)+'.'
-          :picks.length&&before?birds[before.bird].name+' sings '+words(before.song)+'. The nightingale needs '+words(s.goal)+'.':task(s);
-      }
+  function open(i){
+    index=last=i;p=puzzles[i];at={};save();
+    stage.className='playing';perch();
+    ready(p.n===0?places[p.place].idea:i===3?'The woodpigeon has already started, and will not move. Fill the silences around it.':state());
+  }
+  function ready(line=state()){
+    run++;stop();held=null;board(line);score();get('footer').replaceChildren();
+    for(const b of [...loose(),...p.birds.filter(b=>at[b]!==undefined)])
+      button(birds[b].name,()=>lift(b),{bird:b,rule:at[b]===undefined?'Waiting':'Comes in on '+(at[b]+1)});
+    button('Listen',()=>chorus(false),{small:true});
+    button('Hint',hint,{small:true});
+    button('Menu',pause,{small:true});
+    finish(line,get('footer').firstChild);
+  }
+  function lift(b){
+    const was=at[b];delete at[b];
+    if(was!==undefined){roost?.depart(b,still());painted();}
+    if(!spots(p,at,b).length){ready('There is no room for the '+low(b)+'. Move another bird first.');solo(b);return;}
+    run++;stop();held=b;
+    const line='When does the '+low(b)+' come in?';
+    board(line);score();get('footer').replaceChildren(el('p','ask',birds[b].name),rhythm(b));
+    button(was===undefined?'Not yet':'Send it away',()=>ready(),{small:true});
+    finish(line,get('.spot'));solo(b);
+  }
+  function place(o){
+    const b=held;at[b]=o;held=null;
+    roost?.arrive(b,p.birds.indexOf(b),still());painted();
+    if(full(p,at)){score();chorus(true);return;}
+    ready();solo(b);
+  }
+  async function chorus(won){
+    run++;stop();const own=run;
+    board(won?'Every silence is filled.':'Listen for the silences.');score();
+    get('footer').replaceChildren(el('span','listening','Listen'));focus(stage);
+    const wait=ms=>new Promise(go=>setTimeout(()=>{if(own===run)go();},ms));
+    if(won)for(let i=0;roost&&i<40&&!roost.settled();i++)await wait(120);
+    const starts=p.pigeon.map(i=>[i,1,'woodpigeon']);
+    for(const b of p.birds)if(at[b]!==undefined)for(const [i,n] of runs(b,at[b])){
+      const s=i%p.beats, room=Math.min(n,p.beats-s);
+      starts.push([s,room,b]);
+      if(room<n)starts.push([0,n-room,b]); // a song that goes round the end
     }
-    buttons.push(small('Listen',listen),small('Hint',hint),small('Menu',pause));
-    board(line);controls(buttons,line);
+    const cells=strip(p,at), marks=[...stage.querySelectorAll('.beat')], cast=[...p.birds,'woodpigeon'];
+    for(let round=0;round<(won?2:1);round++)for(let i=0;i<p.beats;i++){
+      for(const [s,n,b] of starts)if(s===i)sound(b,n);
+      marks.forEach((m,j)=>m.classList.toggle('now',j===i));
+      for(const b of cast){roost?.sing(b,cells[i]===b);get('.sky [data-bird='+b+']')?.classList.toggle('singing',cells[i]===b);}
+      await wait(BEAT);
+    }
+    marks.forEach(m=>m.classList.remove('now'));
+    for(const b of cast){roost?.sing(b,false);get('.sky [data-bird='+b+']')?.classList.remove('singing');}
+    if(won)win();else ready();
   }
-  function undo(){picks.pop();ready();}
+  function win(){
+    const first=!solved[index];solved[index]=true;
+    // A newly met bird gets a true fact and its whole recording.
+    const fresh=[...p.birds,...(p.pigeon.length?['woodpigeon']:[])].filter(b=>!met.includes(b)&&(b==='woodpigeon'||at[b]!==undefined)).at(-1);
+    met.push(...p.birds.filter(b=>!met.includes(b)));
+    if(p.pigeon.length&&!met.includes('woodpigeon'))met.push('woodpigeon');
+    save();
+    const quiet=loose();
+    const line=fresh?birds[fresh].fact:quiet.length?'The '+low(quiet[0])+' was right to stay quiet. Nobody sang over anybody.':'Nobody sang over anybody. That is a dawn chorus.';
+    board(line);get('footer').replaceChildren();
+    const finished=first&&puzzles.every((q,i)=>q.place!==p.place||solved[i]);
+    if(finished&&p.place<3)button('Read the clockmaker’s note',()=>letter(p.place));
+    else if(finished)button('Open the window',ending);
+    else button('Next chorus',forward);
+    if(fresh)button('Hear a real '+low(fresh),()=>hear(fresh,board));
+    button('Hear it again',()=>chorus(true),{small:true});
+    button('Menu',pause,{small:true});
+    finish(line,get('footer').firstChild);
+  }
   function hint(){
-    const s=songs[index], o=next(s,picks);
-    if(o===null)ready(state(s,picks).complete||picks.length===1
-      ?'Take back your last choice and try another.':'This start will not work. Use Undo to go back.');
-    else ready(writes(s)?'Next, write '+notes[o]+'.':'Next, choose the '+birds[o].name.toLowerCase()+'.');
-  }
-  async function pick(o){
-    const s=songs[index], before=state(s,picks);
-    picks.push(o);
-    const now=state(s,picks), wait=busy();
-    if(writes(s)){
-      draw(0);tone(notes[o]);
-      board('You have written '+words(now.start)+'.');
-      const mark=stage.querySelectorAll('.robin .chirp')[picks.length-1];
-      mark.classList.add('on');
-      await wait(now.complete?650:430);
-      if(!now.complete)return ready();
-      if(s.wire.length){board('The robin sings your song.');await perform(stage.querySelector('.robin'),wait);}
-    }
-    // Every bird that can now sing takes its turn, left to right.
-    for(let i=0;i<now.wire.length;i++){
-      const w=now.wire[i];
-      if(w.song===null||before.wire[i].song!==null)continue;
-      draw(i+1);
-      board(birds[w.bird].name+'. '+birds[w.bird].rule+'.');
-      if(!met.includes(w.bird)){met.push(w.bird);save();}
-      const station=stage.querySelectorAll('.station')[i+1];
-      station.classList.add('arrives');
-      await wait(260);
-      await perform(station,wait);
-    }
-    if(now.solved)return win(wait);
-    ready();
-  }
-  async function win(wait){
-    const s=songs[index], first=!solved[index];
-    solved[index]=true;save();draw();
-    board('The brass nightingale sings it back.');
-    await perform(stage.querySelector('.nightingale'),wait);
-    if(index===songs.length-1)return ending();
-    // A bird that has just been learned gets its real voice and a true fact.
-    const tested=s.wire.length===1&&picks.length===1&&!writes(s)&&picks[0];
-    const line=tested?birds[tested].fact:'That is the song. The brass nightingale sings it back.';
-    const finished=first&&places[s.place].songs.every((_,n)=>solved[songs.findIndex(x=>x.place===s.place&&x.n===n)]);
-    const buttons=[{label:finished?'Read the clockmaker’s note':'Next song',run:finished?()=>letter(s.place):forward}];
-    if(tested)buttons.push({label:'Hear a real '+birds[tested].name.toLowerCase(),run:()=>hear(tested,board)});
-    buttons.push(small('Menu',pause));
-    board(line);controls(buttons,line);
+    const {beat,able,move}=advice(p,at);
+    if(move)return ready('The '+low(move)+' cannot stay where it is. Something else needs that room.');
+    const names=able.map(b=>'the '+low(b));
+    ready('Look at beat '+(beat+1)+'. '+(able.length===1?'Only '+names[0]+' can fill it.'
+      :names.slice(0,-1).join(', ').replace(/^t/,'T')+' or '+names.at(-1)+' could fill it. Who leaves room for the rest?'));
   }
   function forward(){
-    const i=songs.findIndex((_,j)=>j>index&&!solved[j]);
-    const any=i<0?solved.indexOf(false):i;
+    const ahead=puzzles.findIndex((_,j)=>j>index&&!solved[j]), any=ahead<0?solved.indexOf(false):ahead;
     if(any<0)ending();else open(any);
   }
+
+  // ---- Pages ----
   function letter(place){
     stage.dataset.place=place;
-    show('page',places[place].name,'Tucked behind the perch',places[place].note,
-      [{label:'Go on',run:forward},small('Main menu',menu)]);
+    page('page',places[place].name,'Tucked behind the perch',places[place].note,[['Go on',forward],['Main menu',menu,true]]);
   }
   function ending(){
     stage.dataset.place=3;
-    show('page live','The observatory','It listens',
-      'A wild nightingale lands on the sill. The brass bird waits until it finishes. Then it answers. '+places[3].note,
-      [{label:'Choose a song',run:()=>shelf(3)},small('Main menu',menu)],'nightingale',true);
+    page('page live','The observatory','It listens',
+      'A wild nightingale lands on the sill and sings. The brass bird waits until it finishes. Then it answers. '+places[3].note,
+      [['Choose a chorus',()=>shelf(3)],['Main menu',menu,true]],'nightingale',true);
   }
-
-  // ---- Menus ----
   function pause(){
-    show('page',tally(index),heading(index),'Your place is kept.',[
-      {label:'Back to the song',run:()=>solved[index]&&state(songs[index],picks).solved?forward():ready()},
-      {label:'Choose a song',run:()=>shelf(songs[index].place)},
-      {label:'Main menu',run:menu}]);
+    const back=()=>{if(full(p,at))return forward();stage.className='playing';perch();ready();};
+    page('page','Chorus '+(index+1)+' of '+puzzles.length,places[p.place].name,'Your birds will wait for you.',[
+      [full(p,at)?'Next chorus':'Back to the chorus',back],
+      ...(Object.keys(at).length?[['Start again',()=>open(index)]]:[]),
+      ['Choose a chorus',()=>shelf(p.place)],['Main menu',menu]]);
   }
   function shelf(place){
     stage.dataset.place=place;
-    const own=songs.map((s,i)=>[s,i]).filter(([s])=>s.place===place);
-    show('page shelf',solved.filter(Boolean).length+' of '+songs.length+' songs learned',places[place].name,'',[
-      ...own.map(([,i])=>({label:'Song '+(i+1)+(solved[i]?' ✓':''),run:()=>open(i)})),
-      small('Next garden',()=>shelf((place+1)%places.length)),small('Main menu',menu)]);
+    page('page shelf',count()+' of '+puzzles.length+' choruses sung',places[place].name,places[place].idea,[
+      ...puzzles.flatMap((q,i)=>q.place===place?[['Chorus '+(i+1)+(solved[i]?' ✓':''),()=>open(i)]]:[]),
+      ['Next garden',()=>shelf((place+1)%places.length),true],['Main menu',menu,true]]);
   }
   function setup(){
-    show('page','','Settings','',[
-      ...settings().map(b=>({label:b.textContent,run:()=>{b.click();setup();}})),
-      {label:'Main menu',run:menu}]);
+    page('page','','Settings','',[...settings().map(b=>[b.textContent,()=>{b.click();setup();}]),['Main menu',menu]]);
   }
-  function exit(){stop();run++;stage.hidden=true;collection.inert=false;leave();}
+  function exit(){run++;stop();roost?.stop();release();stage.hidden=true;collection.inert=false;leave();}
   function menu(){
-    const count=solved.filter(Boolean).length, started=count>0||met.length>0;
+    const started=count()>0;
     stage.dataset.place=0;
     const go=()=>{
       if(!solved[last])return open(last);
       const i=solved.indexOf(false);
       if(i<0)shelf(0);else open(i);
     };
-    show('title-screen','','The Clockwork Nightingale',
-      started?count+' of '+songs.length+' songs learned.':'The clockmaker left you a bird that cannot sing. Teach it, with a little help from the garden.',[
-      {label:started?'Continue Story':'Start Story',run:go},
-      {label:'Choose a song',run:()=>shelf(songs[last].place)},
-      {label:'Free play',run:exit,id:'free-play'},
-      {label:'Settings',run:setup},
-      ...(quit?[{label:'Exit to Hub',run:quit}]:[])],'robin');
+    page('title-screen','','The Clockwork Nightingale',
+      started?count()+' of '+puzzles.length+' choruses sung.':'The clockmaker’s bird sings over everybody. Learn how the garden takes turns.',[
+      [started?'Continue Story':'Start Story',go],
+      ['Choose a chorus',()=>shelf(puzzles[last].place)],
+      ['Free play',exit,false,'free-play'],
+      ['Settings',setup],
+      ...(quit?[['Exit to Hub',quit]]:[])],'robin');
     get('h2').innerHTML='<small>The</small> Clockwork<br><em>Nightingale</em>';
   }
   document.addEventListener('keydown',event=>{
-    if(!stage.hidden&&event.key==='Escape'){event.preventDefault();menu();}
+    if(stage.hidden||event.key!=='Escape')return;
+    event.preventDefault();
+    if(held)ready();else menu();
   });
   return ()=>{collection.inert=true;stage.hidden=false;menu();};
 }

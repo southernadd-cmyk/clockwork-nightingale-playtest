@@ -5929,8 +5929,34 @@ if(typeof mountStory==='function'){
   }
   trigger.hidden=false;
   trigger.textContent='Main menu';
+  const slices=new Map();
+  // A stretch of a real recording, cut where that bird sings most strongly.
+  async function record(id,seconds){
+    if(Ei)return;
+    try{
+      const page=request,ctx=Mx();await ctx.resume();
+      const audio=await loadRecording(roster.find(b=>b.id===id),ctx);
+      if(page!==request||Ei)return;
+      const key=id+seconds;
+      if(!slices.has(key)){
+        const d=audio.getChannelData(0),hop=Math.round(audio.sampleRate*.02),e=[];
+        for(let i=0;i+hop<=d.length;i+=hop){let v=0;for(let j=0;j<hop;j+=4)v+=d[i+j]**2;e.push(v);}
+        const n=Math.min(e.length,Math.round(seconds/.02));let sum=e.slice(0,n).reduce((a,b)=>a+b,0),best=sum,from=0;
+        for(let i=n;i<e.length;i++){sum+=e[i]-e[i-n];if(sum>best){best=sum;from=i-n+1;}}
+        slices.set(key,[from*.02,Math.min(6,.16/Math.sqrt(best/n/(hop/4)+1e-9))]);
+      }
+      const [from,level]=slices.get(key),src=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime;
+      src.buffer=audio;src.connect(g);g.connect(es);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.02);g.gain.setValueAtTime(level,t+seconds-.06);g.gain.linearRampToValueAtTime(0,t+seconds-.01);
+      tones.add(src);src.onended=()=>{tones.delete(src);g.disconnect();};
+      src.start(t,from,seconds);
+    }catch{}
+  }
+  const still=()=>hubReducedMotion||reducedMotionMedia.matches;
   trigger.onclick=mountStory({
-    tone:name=>{const page=request;Sx([name],{current:()=>page===request&&!Ei,tones});},
+    record,still,host:el=>{dismissBird();el.append(Xs);},release:()=>{if(Xs.parentElement!==home)home.prepend(Xs);},
+    roost:!webglUnavailable&&wi?makeRoost({Scene:fr,Camera:vt,Sky:Er,Sun:Yi,Geometry:Wt,Attribute:Ot,Mesh:St,Material:hn,
+      renderer:wi,loadBird:id=>loadBird(roster.find(b=>b.id===id)),path:flockPath,ease:smoothBird}):null,
     stop,showBird,
     settings:()=>[rl,speechBtn,speedBtn,Jr],
     quit:hubMode?()=>exitBtn.click():null,
@@ -5949,7 +5975,7 @@ if(typeof mountStory==='function'){
         storyAudio.start(0,0,Math.min(8,audio.duration));
       }catch{if(own===request)report('Recording unavailable. Your discovery is saved in the journal.');}
     },
-    key:seenKey&&seenKey+':story-v2',say:speak,
+    key:seenKey&&seenKey+':story-v3',say:speak,
     focus:first=>{
       hubLoopsDone=0;
       setScanGroup('story',first);
