@@ -82,6 +82,7 @@ WALK = """async songs=>{
     need(d.querySelector('header').textContent.startsWith('Chorus '+n+' of 24'),'Wrong chorus');
     need(d.querySelectorAll('button.bird').length===song.birds,'Wrong birds');
     need(!/silen|stay quiet/i.test(d.innerText),'An empty beat must not sound like the aim');
+    if(n>19)need(line().endsWith('comes beat 1.'),'No reminder that songs go round');
     if(n===23){ // a full-looking branch with the wrong bird left out
       const placed=[['Dunnock',1],['Song thrush',10],['Blue tit',4],['Jay',8]];
       for(const [bird,at] of placed){press(bird);beat(at);}

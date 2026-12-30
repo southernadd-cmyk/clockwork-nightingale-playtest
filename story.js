@@ -359,7 +359,8 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     index=last=i;p=puzzles[i];at={};save();
     if(puzzles[i+1])new Image().src=painting(puzzles[i+1].place,puzzles[i+1].n); // ready for the next one
     stage.className='playing';perch();
-    ready(p.n===0?places[p.place].idea:i===3?'The woodpigeon has already started, and will not move. Fill every empty beat around it.':state());
+    ready(p.n===0?places[p.place].idea:i===3?'The woodpigeon has already started, and will not move. Fill every empty beat around it.'
+      :state()+(p.round?' Songs go round here: after beat '+p.beats+' comes beat 1.':''));
   }
   function ready(line=state()){
     run++;stop();held=null;board(line);score();get('footer').replaceChildren();
