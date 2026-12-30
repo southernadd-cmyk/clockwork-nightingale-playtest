@@ -19,7 +19,7 @@ Common blackbird: Common blackbird singing denoised.flac by tinga (CC0). Excerpt
 Source: https://commons.wikimedia.org/wiki/File:Common_blackbird_singing_denoised.flac
 Licence: https://creativecommons.org/publicdomain/zero/1.0/deed.en
 
-Blue tit: CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg by SanoAK: Alexander Kürthy (CC BY-SA 4.0). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license.
+Blue tit: CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg by SanoAK: Alexander Kürthy (CC BY-SA 4.0). Excerpt; mono, filtered, cleaned of background noise, faded, and encoded as WAV. The audio excerpt keeps the source license.
 Source: https://commons.wikimedia.org/wiki/File:CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg
 Licence: https://creativecommons.org/licenses/by-sa/4.0
 
@@ -43,7 +43,7 @@ Common woodpigeon: Call by Jens Kraglund (Sleepytomcat) (Public domain). Cropped
 Source: https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg
 Licence: https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg
 
-Dunnock: Song by Tim Vochten (CC BY-SA 4.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Dunnock: Song by Tim Vochten (CC BY-SA 4.0). Cropped, level adjusted, filtered, cleaned of background noise, faded, mixed to mono and encoded as WAV. The excerpt keeps the source license.
 Source: https://xeno-canto.org/798315
 Licence: https://creativecommons.org/licenses/by-sa/4.0/
 
