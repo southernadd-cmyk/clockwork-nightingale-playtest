@@ -6340,9 +6340,25 @@ if(typeof mountStory==='function'){
         setTimeout(play,80);
         return;
       }
+      const page=request;
       loadRecording(bird,ctx).then(audio=>{
-        if(own!==token||Ei)return;
-        yh=audio;bx();
+        const play=()=>{
+          if(own!==token||page!==request||Ei)return;
+          if(hubSpeaking){setTimeout(play,120);return;}
+          if(ctx.state!=='running'){ // browsers allow no sound before the first press
+            const wake=()=>ctx.resume().then(()=>{
+              if(!waiting)return;
+              waiting=false;removeEventListener('keydown',wake,true);removeEventListener('pointerdown',wake,true);
+              play();
+            }).catch(()=>{});
+            let waiting=true;
+            addEventListener('keydown',wake,true);addEventListener('pointerdown',wake,true);
+            wake();
+            return;
+          }
+          yh=audio;bx();
+        };
+        play();
       }).catch(()=>{});
     }};
     gameState('ready');drawScene(0);
