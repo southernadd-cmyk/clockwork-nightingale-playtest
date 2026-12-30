@@ -178,6 +178,19 @@ def birds(browser):
       AudioBufferSourceNode.prototype.start=function(...a){window.recording=this.buffer?.duration;return start.apply(this,a);};""")
     page.goto('https://garden.test/index.html')
     page.locator('#view[data-story-bird=robin]').wait_for(state='attached')
+    # The robin sings when it lands on the menu, once a press has allowed sound.
+    page.mouse.click(5, 5)
+    page.wait_for_function('window.recording>1')
+    page.locator('#story button', has_text='Settings').click()
+    page.locator('#story button', has_text='Sound on').click()
+    page.evaluate('window.recording=0')
+    page.locator('#story button', has_text='Main menu').click()
+    page.locator('#view[data-visit=song], #view[data-visit=landed]').wait_for(state='attached')
+    page.wait_for_timeout(1500)
+    assert not page.evaluate('window.recording'), 'The robin sings with the sound off'
+    page.locator('#story button', has_text='Settings').click()
+    page.locator('#story button', has_text='Sound off').click()
+    page.locator('#story button', has_text='Main menu').click()
     canvas = '#story .sky #view canvas'
 
     def play(song):
@@ -199,6 +212,7 @@ def birds(browser):
     page.locator(canvas).wait_for()
     play(SONGS[23])
     page.locator('#story button', has_text='Listen at the window').click()
+    page.evaluate('window.recording=0')
     page.locator('#view[data-story-bird=nightingale]').wait_for(state='attached')
     assert page.locator('#story h2').inner_text() == 'It listens'
     page.locator('#view[data-visit=song], #view[data-visit=landed]').wait_for(state='attached')

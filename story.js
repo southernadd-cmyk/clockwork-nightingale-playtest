@@ -483,7 +483,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       [started?'Continue Story':'Start Story',go],
       ['Choose a chorus',()=>shelf(puzzles[last].place)],
       ['Settings',setup],
-      ...(quit?[['Exit to Hub',quit]]:[])],'robin');
+      ...(quit?[['Exit to Hub',quit]]:[])],'robin',true);
     get('h2').innerHTML='Dawn <br><em>Chorus</em>';
   }
   document.addEventListener('keydown',event=>{
