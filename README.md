@@ -1,6 +1,10 @@
 # Dawn Chorus
 
-A birdsong puzzle game for one or two switches, with no timers.
+**A birdsong logic puzzle for one or two assistive switches, with no decision timers.**
+
+[Play Dawn Chorus](https://southernadd-cmyk.github.io/clockwork-nightingale-playtest/) · [Play through the Switch Game Hub](https://southernadd-cmyk.github.io/switch/)
+
+Dawn Chorus replaces the earlier Clockwork Nightingale playtest as the main game at this address. The existing repository and Hub game ID remain unchanged (manifest v0.6.0).
 
 **Story.** At dawn, birds sing in each other's silences. Each bird has its own rhythm of singing and resting. Decide when each one comes in, so that every beat is filled and nobody sings over anybody. There are 24 choruses in four gardens, sung with real field recordings.
 
@@ -11,9 +15,24 @@ A birdsong puzzle game for one or two switches, with no timers.
 | The glasshouse | One bird too many: who is not needed? |
 | The window | The song goes round, so a bird can start near the end and finish at the beginning |
 
-Choruses are one line each in `story.js`. `node story.test.cjs` solves every one, prints the answers, and works out the exact chance of solving it by random legal moves.
+## How to play
 
-[Play the game](https://southernadd-cmyk.github.io/clockwork-nightingale-playtest/)
+1. Choose **Start Story**, or use **Choose a chorus** to revisit a puzzle.
+2. Choose a bird and inspect its pattern of song and silence. Choose a legal beat for the bird to start singing. Each bird's pattern stays the same, and some beats are already occupied by the woodpigeon.
+3. Arrange the other birds so all beats are covered without overlap. You can move a bird again, send it away, ask for a hint or listen to the current chorus. Later gardens include spare birds and looping beats.
+4. Completing a chorus plays the arrangement using the real bird recordings and lets you progress towards the next part of the clockmaker's story. Finished choruses can be replayed.
+
+## Switch controls and accessibility
+
+- **One switch:** wait for the highlight, then press your switch to choose.
+- **Two switches:** Next switch moves the highlight; Select switch chooses. Use the Hub's manual scan setting for this mode.
+- Settings offers sound, optional spoken labels/information, scan speed and scanning. When embedded, the game receives shared Hub scan, speech and display settings, including reduced motion. The visual beat patterns and written hints are available without birdsong audio; playing a chorus does not require any timed input.
+- The Hub manifest opts in to player-specific local saves. Solved choruses, encountered birds and the last selected chorus are saved; an unfinished arrangement is not stored. Standalone saves remain separate from Hub-profile records. Use **Continue Story** to return to a saved chorus and **Exit to Hub** from the main menu when embedded.
+- Browser input/audio simulation is not proof of physical-switch or real-audio accessibility. See the [Hub accessibility guide](https://github.com/southernadd-cmyk/switch/blob/main/accessibility.md) for setup and testing criteria.
+
+## Development
+
+Choruses are one line each in `story.js`. `node story.test.cjs` solves every one, prints the answers, and works out the exact chance of solving it by random legal moves. `story.css` provides the story and puzzle layout; `index.html` provides the game shell and shared scanner integration.
 
 ## Licence
 
