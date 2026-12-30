@@ -89,7 +89,17 @@ const DawnChorus = (() => {
     const answer=solve(p)[0];
     return {move:placed.find(b=>solve(p,without(b)).length)||placed.find(b=>at[b]!==answer[b])};
   }
-  return {birds,places,puzzles,sung,strip,spots,full,solve,advice};
+  // Restore legal moves, including dead ends that the player may want to undo.
+  function restore(p,raw){
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+    const at={};
+    for(const [b,o] of Object.entries(raw)){
+      if(!p.birds.includes(b)||!spots(p,at,b).includes(o))return null;
+      at[b]=o;
+    }
+    return full(p,at)?null:at;
+  }
+  return {birds,places,puzzles,sung,strip,spots,full,solve,advice,restore};
 })();
 if(typeof module!=='undefined')module.exports=DawnChorus;
 
@@ -209,17 +219,23 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   const get=selector=>stage.querySelector(selector);
 
   let solved=puzzles.map(()=>false), met=[], last=0, index=0, p=puzzles[0], at={}, held=null, run=0, saved=false;
+  const drafts={};
+  let before=null;
   try{
     const data=key&&JSON.parse(localStorage.getItem(key));
     if(data){
       solved=solved.map((_,i)=>data.solved?.[i]===true);
       met=Object.keys(birds).filter(b=>data.met?.includes?.(b));
-      if(puzzles[data.last])last=data.last;
+      if(Number.isInteger(data.last)&&puzzles[data.last])last=data.last;
+      puzzles.forEach((q,i)=>{
+        const d=data.drafts?.[i], current=DawnChorus.restore(q,d?.at);
+        if(current)drafts[i]={at:current,undo:DawnChorus.restore(q,d.undo)};
+      });
     }
     saved=!!key;
   }catch{}
   function save(){
-    try{if(key)localStorage.setItem(key,JSON.stringify({solved,met,last}));}catch{saved=false;}
+    try{if(key)localStorage.setItem(key,JSON.stringify({solved,met,last,drafts}));}catch{saved=false;}
   }
   const count=()=>solved.filter(Boolean).length;
   const low=b=>birds[b].name.toLowerCase();
@@ -356,10 +372,10 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     for(const [i,n] of runs(b,0))setTimeout(()=>{if(own===run)sound(b,n);},i*BEAT);
   }
   function open(i){
-    index=last=i;p=puzzles[i];at={};save();
+    index=last=i;p=puzzles[i];at={...drafts[i]?.at};before=null;held=null;save();
     if(puzzles[i+1])new Image().src=painting(puzzles[i+1].place,puzzles[i+1].n); // ready for the next one
     stage.className='playing';perch();
-    ready(p.n===0?places[p.place].idea:i===3?'The woodpigeon has already started, and will not move. Fill every empty beat around it.'
+    ready(drafts[i]?state():p.n===0?places[p.place].idea:i===3?'The woodpigeon has already started, and will not move. Fill every empty beat around it.'
       :state()+(p.round?' The beats go round in a loop: after beat '+p.beats+' comes beat 1.':''));
   }
   function ready(line=state()){
@@ -371,20 +387,34 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     button('Menu',pause,{small:true});
     finish(line,get('footer').firstChild);
   }
+  function remember(undo){
+    drafts[index]={at:{...at},undo};
+    before=null;
+    save();
+  }
+  function cancel(){
+    const b=held;
+    at=before;before=null;
+    if(at[b]!==undefined){roost?.arrive(b,p.birds.indexOf(b),still());painted();}
+    ready();
+  }
   function lift(b){
+    before={...at};
     const was=at[b];delete at[b];
     if(was!==undefined){roost?.depart(b,still());painted();}
     if(!spots(p,at,b).length){ready('There is no room for the '+low(b)+'. Move another bird first.');solo(b);return;}
     run++;stop();held=b;
     const line='When does the '+low(b)+' come in?'+(p.round?' After beat '+p.beats+', its song carries on from beat 1.':'');
     board(line);score();get('footer').replaceChildren(el('p','ask',birds[b].name),rhythm(b));
-    button(was===undefined?'Not yet':'Send it away',()=>ready(),{small:true});
+    button(was===undefined?'Not yet':'Cancel move',cancel,{small:true});
+    if(was!==undefined)button('Send it away',()=>{remember(before);ready();},{small:true});
     finish(line,get('.spot'));solo(b);
   }
   function place(o){
     const b=held;at[b]=o;held=null;
     roost?.arrive(b,p.birds.indexOf(b),still());painted();
     if(full(p,at)){score();chorus(true);return;}
+    if(before[b]!==o)remember(before);
     ready();solo(b);
   }
   async function chorus(won){
@@ -411,6 +441,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     if(won)win();else ready();
   }
   function win(){
+    delete drafts[index];before=null;
     const first=!solved[index];solved[index]=true;
     // A newly met bird gets a true fact and its whole recording.
     const fresh=[...p.birds,...(p.pigeon.length?['woodpigeon']:[])].filter(b=>!met.includes(b)&&(b==='woodpigeon'||at[b]!==undefined)).at(-1);
@@ -456,7 +487,8 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     const back=()=>{if(full(p,at))return forward();stage.className='playing';perch();ready();};
     page('page','Chorus '+(index+1)+' of '+puzzles.length,places[p.place].name,'Your birds will wait for you.',[
       [full(p,at)?'Next chorus':'Back to the chorus',back],
-      ...(Object.keys(at).length?[['Start again',()=>open(index)]]:[]),
+      ...(drafts[index]?.undo?[['Undo last move',()=>{at=drafts[index].undo;remember(null);back();}]]:[]),
+      ...(Object.keys(at).length?[['Start again',()=>{delete drafts[index];open(index);}]]:[]),
       ['Choose a chorus',()=>shelf(p.place)],['Main menu',menu]]);
   }
   function shelf(place){
@@ -477,10 +509,10 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       [[n<last?'More credits':'First page',()=>credits(n<last?n+1:0)],['Settings',setup,true],['Main menu',menu,true]]);
   }
   function menu(){
-    const started=count()>0;
+    const started=count()>0||!!drafts[last];
     scene(1,1); // the little shelter at sunrise
     const go=()=>{
-      if(!solved[last])return open(last);
+      if(drafts[last]||!solved[last])return open(last);
       const i=solved.indexOf(false);
       if(i<0)shelf(0);else open(i);
     };
@@ -495,7 +527,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   document.addEventListener('keydown',event=>{
     if(stage.hidden||event.key!=='Escape')return;
     event.preventDefault();
-    if(held)ready();else menu();
+    if(held)cancel();else menu();
   });
   return ()=>{collection.inert=true;stage.hidden=false;menu();};
 }
