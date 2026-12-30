@@ -5194,16 +5194,80 @@ function almond(parent,at,dim,dye,segments,rough,shape,tilt=0){
   },dye,...segments,rough);
   mesh.position.set(...at);mesh.scale.set(...dim);mesh.rotation.z=tilt;return mesh;
 }
-// The folded wing has three rows of overlapping feathers; the tip row
-// carries the flight feathers. One draw call per wing panel.
+// Rest-space coordinates keep the pattern attached during skinning. The
+// last octave fades at distance so fine barbs don't flicker on small birds.
+const plumageGLSL=`
+  float barbHash(vec2 p){
+    vec3 q=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
+    q+=dot(q,q.yzx+19.19);
+    return fract((q.x+q.y)*q.z);
+  }
+  float softBarb(vec2 p){
+    vec2 k=floor(p), f=fract(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(barbHash(k),barbHash(k+vec2(1,0)),f.x),
+               mix(barbHash(k+vec2(0,1)),barbHash(k+vec2(1,1)),f.x),f.y);
+  }
+  // Stagger two overlapping rows. Curl the edge of each contour feather
+  // and shade the small pocket immediately beneath its tip.
+  float contours(vec2 flow){
+    float pixel=length(fwidth(flow));
+    float detail=1.-smoothstep(.18,1.25,pixel);
+    float visible=1.-smoothstep(.8,3.,pixel);
+    float warp=softBarb(flow*.23);
+    flow.y+=1.8*warp;
+    float grain=softBarb(flow*vec2(.65,3.9));
+    vec2 uv=flow*vec2(.225,.285);
+    float row=floor(uv.x);
+    float shade=1.;
+    for(int i=0;i<2;i++){
+      float r=row-float(i);
+      float y=uv.y+.5*mod(r,2.)+.14*sin(r*41.);
+      float seed=barbHash(vec2(r,floor(y)));
+      float side=fract(y)-.5;
+      float edge=uv.x-r-1.26+1.47*side*side+.34*(seed-.5)+.31*(grain-.5);
+      float rim=1.-smoothstep(.0,.085,abs(edge+.045));
+      float shadow=1.-smoothstep(.0,.17,abs(edge-.043));
+      float vane=1.-smoothstep(.24,.5,abs(side));
+      float fibre=softBarb(vec2(edge*8.-abs(side)*5.,seed*16.));
+      float tone=.96+.16*(seed-.5)+.07*vane+.09*rim-.20*shadow+.28*(fibre-.5)*detail;
+      shade=mix(shade,tone,1.-smoothstep(.06,.19,edge));
+    }
+    return mix(.94,shade,visible)+detail*.58*(grain-.5);
+  }
+  float vaneDetail(vec2 uv){
+    float t=uv.y, a=abs(uv.x+.11*sin(3.14159*t));
+    float px=fwidth(uv.x);
+    float shaft=1.-smoothstep(.015,.049+px,a);
+    float line=t*32.-a*(4.2-1.5*t)-a*a*.7;
+    float fine=1.-smoothstep(.22,1.25,fwidth(line));
+    float barb=softBarb(vec2(line*1.7,uv.x*1.2));
+    float lip=smoothstep(.67,.98,a);
+    return .89+.35*shaft*(1.-t*.6)+.19*lip+.39*(barb-.5)*fine;
+  }
+`;
+function featherMaterial(mat,vanes){
+  mat.customProgramCacheKey=()=>vanes?'feather-vanes':'feather-contours';
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute vec2 featherUV; varying vec2 vFeather;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>','#include <begin_vertex>\nvFeather=featherUV;');
+    shader.fragmentShader='varying vec2 vFeather;\n'+plumageGLSL+shader.fragmentShader.replace(
+      '#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*='+
+        (vanes?'vaneDetail':'contours')+'(vFeather);');
+  };
+  return mat;
+}
+
+// Long primaries, two rows of coverts and two rows over the shoulder
+// share a single mesh and material per side.
 function closedWing(parent,s,l,h,w,sign,wing,tailc){
   // Wrap the primaries around the rump, converging towards the tail.
   const sweep=x=>smoothBird(.35,1.66,x);
   const fill=(x,y)=>{
     const dx=(x-.39)/.81,dy=(y+.16+.16*dx)/(.53*(1-.30*dx));
-    return w*(.39*Math.sqrt(Math.max(0,1-dx*dx-dy*dy))-.68*sweep(x));
+    return w*(.39*Math.sqrt(Math.max(0,1-dx*dx-dy*dy))-.68*sweep(x)-.085*smoothBird(-.40,-.93,dx));
   };
-  almond(parent,[l*.39,-h*.16,0],[l*.81,h*.53,w*.39],(u,v,[x,y,z])=>{
+  const shoulder=almond(parent,[l*.39,-h*.16,0],[l*.81,h*.53,w*.39],(u,v,[x,y,z])=>{
     const c=new Ee(wing);
     if(s.mark==='greenfinch')c.lerp(new Ee('#d6b72e'),(1-smoothBird(.10,.34,v))*.75);
     if(s.mark==='blue')c.lerp(new Ee('#24567f'),smoothBird(.55,.95,v)*.55);
@@ -5213,29 +5277,50 @@ function closedWing(parent,s,l,h,w,sign,wing,tailc){
     if(s.mark==='blue')c.lerp(new Ee('#e5dbbf'),smoothBird(.60,.70,v)*(1-smoothBird(.78,.88,v))*.65);
     if(s.mark==='great')c.lerp(new Ee('#f2ecd8'),smoothBird(.63,.71,v)*(1-smoothBird(.79,.88,v))*.9);
     return c.multiplyScalar(featherShade(s,u,v,x,y,z)*(.86+.18*y));},[40,30],.91,(x,y,z)=>[x,y*(1-.30*x)-.16*x,z-sign*.68*sweep(.39+.81*x)/.39],0);
-  const positions=[],colors=[],indices=[];
+  const baseUV=[],basePos=shoulder.geometry.attributes.position;
+  for(let i=0;i<basePos.count;i++){
+    const x=basePos.getX(i),y=basePos.getY(i);
+    const edge=smoothBird(-.40,-.93,x);
+    const scallop=.032*Math.sin(y*22+sign)+.018*Math.sin(y*39-1);
+    basePos.setX(i,x+edge*scallop);
+    basePos.setZ(i,basePos.getZ(i)-sign*edge*(.23+scallop));
+    baseUV.push(15*x-2*y,10*y+3*x);
+  }
+  shoulder.geometry.computeVertexNormals();
+  shoulder.geometry.setAttribute('featherUV',new Ot(baseUV,2));
+  featherMaterial(shoulder.material,false);
+  const positions=[],colors=[],indices=[],coords=[];
   const palette=[new Ee(wing),new Ee(tailc),new Ee('#e5dbbf'),new Ee('#384044'),new Ee('#dbbc39')];
-  for(let row=0;row<3;row++){
-    const n=row===0?9:row===1?8:7;
+  // Count, leading and trailing X, lower tip setback, upper Y, vertical fan, width.
+  const rows=[
+    [7,.04,1.70,.59,.16,.61,.108],
+    [6,-.13,1.08,.39,.24,.65,.139],
+    [6,-.24,.74,.32,.28,.68,.145],
+    [5,-.30,.42,.20,.26,.61,.145],
+    [4,-.35,.15,.12,.20,.46,.142]
+  ];
+  for(let row=0;row<rows.length;row++){
+    const [n,base,tip,setback,top,fan,half]=rows[row];
     for(let i=0;i<n;i++){
-      const q=i/(n-1), off=(i%2)*.008;
-      const start=[[-.02,-.19,-.31][row]+q*.21,[.21,.25,.26][row]-q*[.69,.68,.55][row]+off];
-      const end=[[1.69,1.10,.71][row]-q*[.66,.34,.40][row]+.04*Math.sin(i*5+row),
-        [-.39,-.06,.12][row]-q*[.22,.53,.55][row]];
-      const half=[.09,.096,.098][row],uSteps=8,vSteps=18;
-      const offset=positions.length/3;
+      const q=i/(n-1),seed=Math.sin(i*47+row*23);
+      const start=[base+q*.13,top-q*fan+.026*seed];
+      const end=[tip-setback*q+.034*seed,
+        [-.38,-.05,.10,.17,.12][row]-q*[.28,.57,.64,.64,.48][row]+.017*seed];
+      const uSteps=8,vSteps=row<2?18:13,offset=positions.length/3;
       for(let j=0;j<=vSteps;j++) for(let k=0;k<=uSteps;k++){
         const v=j/vSteps,u=k/uSteps,a=u*2-1;
-        const silhouette=Math.sin(Math.PI*v)**.36;
-        const x=lerpBird(start[0],end[0],v)+a*half*.10*silhouette;
-        const y=lerpBird(start[1],end[1],v)+a*half*silhouette+.055*Math.sin(v*Math.PI);
+        const split=Math.sin(17*i+row*4+j*8.2);
+        const silhouette=Math.sin(Math.PI*v)**(row===0?.41:.34)*(1+.095*split*v);
+        const wear=.016*smoothBird(.68,.94,v)*Math.sin(k*12.8+i*91+row*3);
         const ridge=(1-a*a)*silhouette;
-        const rootFade=smoothBird(0,.42,v);
-        const z=fill(x,y)+w*(-.035+rootFade*(.048+row*.026+ridge*.025+(n-i)*.002));
+        const x=lerpBird(start[0],end[0],v)+a*half*.18*silhouette+wear;
+        const y=lerpBird(start[1],end[1],v)+a*half*silhouette+.048*Math.sin(v*Math.PI);
+        const rootFade=smoothBird(.20,.62,v);
+        const z=fill(x,y)+w*(-.024+rootFade*(.032+row*.018+ridge*.035+(n-i)*.003+.009*seed));
         positions.push(x*l,y*h,z*sign);
-        const shaft=1-smoothBird(.01,.21,Math.abs(a));
-        const shade=.71+.12*ridge+.13*shaft+.19*Math.cos((Math.abs(a)*1.8-v*7)*Math.PI)**2
-          -.33*smoothBird(.42,1,Math.abs(a))-.15*smoothBird(.82,1,v);
+        coords.push(a,v);
+        const shade=.73+.27*ridge-.21*smoothBird(.56,1,Math.abs(a))
+          +.16*smoothBird(.69,.95,v)-.16*smoothBird(.95,1,v);
         const c=palette[row===0?1:0].clone();
         const edge=smoothBird(.63,.96,Math.abs(a))*(1-smoothBird(.85,1,v));
         if(['sparrow','dunnock','wren','thrush','chaffinch'].includes(s.mark))c.lerp(palette[2],edge*(s.mark==='sparrow'?.43:.25));
@@ -5266,6 +5351,10 @@ function closedWing(parent,s,l,h,w,sign,wing,tailc){
         if(s.mark==='starling')c.lerp(new Ee('#996e46'),edge*.38);
         if(s.mark==='woodpecker'&&row===2)c.lerp(palette[2],smoothBird(.21,.44,v)*.96);
         if(s.mark==='magpie'&&row===2)c.lerp(new Ee('#faf8ed'),smoothBird(.06,.48,v));
+        if(row>=3){
+          c.lerp(palette[0],.48);
+          c.lerp(new Ee(s.color[0]),(.16+.26*(row-3))*(1-q));
+        }
         c.lerp(palette[0],1-rootFade);
         c.multiplyScalar(lerpBird(.87,shade*(.93+.09*Math.sin(i*4.6)),rootFade));colors.push(c.r,c.g,c.b);
         if(j<vSteps&&k<uSteps){const m=offset+j*(uSteps+1)+k;indices.push(m,m+1,m+uSteps+1,m+1,m+uSteps+2,m+uSteps+1);}
@@ -5273,7 +5362,8 @@ function closedWing(parent,s,l,h,w,sign,wing,tailc){
     }
   }
   const g=new Wt();g.setAttribute('position',new Ot(positions,3));g.setAttribute('color',new Ot(colors,3));g.setIndex(indices);g.computeVertexNormals();
-  parent.add(new St(g,new Dn({vertexColors:true,side:2,roughness:.82,metalness:.035,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})));
+  g.setAttribute('featherUV',new Ot(coords,2));
+  parent.add(new St(g,featherMaterial(new Dn({vertexColors:true,side:2,roughness:.91}),true)));
 }
 function plumageLeg(parent,points,radius,base,tip){
   // The joint and toe are a continuous curved, tapering tube.
@@ -5290,8 +5380,69 @@ function plumageLeg(parent,points,radius,base,tip){
     pos.addScaledVector(tangent,Math.cos(a)*r);pos.addScaledVector(oth,Math.sin(a)*r);return pos.toArray();
   },(u,v)=>main.clone().lerp(end,smoothBird(.72,1,v)).multiplyScalar(.84+.20*smoothBird(-.62,.56,Math.cos(v*61))),10,15,.83);
 }
-// Sweep the smooth union of the head and torso. A soft neck collar blends
-// their pigments and moves with the head, without a visible ball joint.
+// Grow small forked tips from the existing coat. Each tip inherits the
+// root's colour, skin weights and neck mask, so it follows the same pose.
+// Work in the same mesh and draw call; never re-roll a bird between frames.
+function ruffleCoat(geo,mark,depth,bind=null){
+  const {position,normal}=geo.attributes;
+  const roots=[],tips=[],indices=Array.from(geo.index.array);
+  const seed=[...mark].reduce((n,c)=>n*31+c.charCodeAt(0),7)>>>0;
+  let state=seed;
+  const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+  const origin=new D(),n=new D(),along=new D(),across=new D();
+  const scale=bind?1/bind.elements[0]:1;
+  const softness=({wren:1.32,sparrow:1.24,robin:1.23,magpie:.91,starling:.81,woodpecker:.84})[mark]||1;
+  const stride=Math.max(1,Math.floor(position.count/1800));
+  for(let k=0;k+stride<=position.count;k+=stride){
+    const i=k+Math.floor(rand()*stride);
+    origin.fromBufferAttribute(position,i);
+    if(bind)origin.applyMatrix4(bind);
+    n.fromBufferAttribute(normal,i).normalize();
+    const x=origin.x/depth,y=(origin.y-(bind ? .071 : 0))/depth;
+    // Leave the bill, eye sockets and leading edge of the face smooth.
+    if((x<-.83&&y>.52&&y<1.34)||x>1.55)continue;
+    const patch=.5+.5*Math.sin(11*x+4*y+Math.sin(13*y)+seed%17);
+    if(rand()>.23+.53*patch)continue;
+    const chest=smoothBird(.2,-1.1,x)*smoothBird(1.35,.38,y);
+    along.set(1-.72*chest,-.32-1.3*chest+.25*(rand()-.5),.26*(rand()-.5));
+    along.addScaledVector(n,-along.dot(n));
+    if(along.lengthSq()<.035)continue;
+    along.normalize();
+    across.crossVectors(n,along).normalize();
+    const nape=smoothBird(.54,.96,y)*smoothBird(-.83,-.38,x);
+    const len=depth*softness*(.061+.09*rand()+.055*patch)
+      *(1-.39*smoothBird(1.13,1.51,y)+.46*nape);
+    const width=len*(.14+.15*rand()),lift=len*(.105+.23*rand());
+    const lean=rand()-.5;
+    const first=position.count+roots.length;
+    function point(t,side,rise){
+      const p=origin.clone().addScaledVector(along,t*len)
+        .addScaledVector(across,width*(side+lean*t)).addScaledVector(n,lift*rise);
+      tips.push(position.getX(i)+(p.x-origin.x)*scale,position.getY(i)+(p.y-origin.y)*scale,
+        position.getZ(i)+(p.z-origin.z)*scale);
+      roots.push(i);
+    }
+    point(0,0,-.64);point(.52,-1,.18);point(.48,.93,.17);
+    point(.93+.23*rand(),-.32,1);point(.77,.10,.5);point(.89+.17*rand(),.61,.81);
+    for(const j of [0,1,2,1,3,4,1,4,2,2,4,5])indices.push(first+j);
+  }
+  for(const [name,attr] of Object.entries(geo.attributes)){
+    const size=attr.itemSize,src=attr.array;
+    const data=new src.constructor((position.count+roots.length)*size);
+    if(attr.isInterleavedBufferAttribute){
+      for(let i=0;i<position.count;i++)for(let j=0;j<size;j++)
+        data[i*size+j]=src[i*attr.data.stride+attr.offset+j];
+    }else data.set(src);
+    if(name==='position')data.set(tips,position.count*size);
+    else for(let i=0;i<roots.length;i++)for(let j=0;j<size;j++)
+      data[(position.count+i)*size+j]=data[roots[i]*size+j];
+    geo.setAttribute(name,new Ct(data,size,attr.normalized));
+  }
+  geo.setIndex(indices);
+  geo.boundingBox=geo.boundingSphere=null;
+}
+
+// Sweep the head and torso together so the coat follows the neck.
 function featherCoat(parent,pivot,s,bodyDye,headDye){
   const [l,h,w]=s.body,[hx,hy]=s.headPos,[hh,hv,hw]=s.head;
   const ca=Math.cos(s.tilt),sa=Math.sin(s.tilt),cb=Math.cos(-.06),sb=Math.sin(-.06);
@@ -5332,7 +5483,11 @@ function featherCoat(parent,pivot,s,bodyDye,headDye){
       if(sd(axis+slope*y,y,dz*mid)>0)hi=mid;else lo=mid;
     }
     const y=yc+dy*lo;
-    return [axis+slope*y,y,dz*lo];
+    // Small clumps interrupt the silhouette beneath the individual tips.
+    const x=axis+slope*y,z=dz*lo;
+    const rumple=.014*h*(Math.sin(24*x/l+6*z/w)+.49*Math.sin(36*y/h+13*x/l))
+      *smoothBird(-.92,-.52,x/l)*smoothBird(.98,.62,x/l);
+    return [x,y+dy*rumple,z+dz*rumple];
   },(u,v,[x,y,z])=>{
     const qb=qBody(x,y,z),qh=qHead(x,y,z),db=(Math.hypot(...qb)-1)*dims,dh=(Math.hypot(...qh)-1)*headMin;
     const mask=1-smoothBird(-neck*.87,neck*.96,dh-db);
@@ -5355,6 +5510,7 @@ function featherCoat(parent,pivot,s,bodyDye,headDye){
   },angles,rings,.94);
   mesh.geometry.setAttribute('normal',new Ot(normal,3));
   mesh.geometry.setAttribute('neckWeight',new Ot(weight,1));
+  ruffleCoat(mesh.geometry,s.mark,h);
   const turn={value:0}, nod={value:0}, neckPivot={value:pivot.position.clone()};
   mesh.material.onBeforeCompile=shader=>{
     shader.uniforms.coatTurn=turn;shader.uniforms.coatNod=nod;shader.uniforms.coatPivot=neckPivot;
@@ -5370,35 +5526,13 @@ function featherCoat(parent,pivot,s,bodyDye,headDye){
       }\n`+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=coatRotate(objectNormal);');
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfeatherPoint=position; transformed=coatRotate(transformed-coatPivot)+coatPivot;');
-    shader.fragmentShader=`
-      varying vec3 featherPoint;
-      float featherNoise(vec2 p){
-        vec3 q=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
-        q+=dot(q,q.yzx+19.19);
-        return fract((q.x+q.y)*q.z);
-      }
-      float downNoise(vec2 p){
-        vec2 k=floor(p), f=fract(p);
-        f=f*f*(3.-2.*f);
-        return mix(mix(featherNoise(k),featherNoise(k+vec2(1,0)),f.x),
-                   mix(featherNoise(k+vec2(0,1)),featherNoise(k+vec2(1,1)),f.x),f.y);
-      }
-    `+shader.fragmentShader.replace('#include <color_fragment>',`
+    shader.fragmentShader='varying vec3 featherPoint;\n'+plumageGLSL+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec3 mm=featherPoint*1000.;
-      vec2 flow=vec2(mm.x-.62*mm.y,mm.y+.52*mm.x+.63*abs(mm.z));
-      flow.y+=1.35*downNoise(flow*.22);
-      vec2 tract=flow*vec2(.23,.33);
-      tract.y+=.5*mod(floor(tract.x),2.);
-      vec2 tuft=fract(tract)-.5;
-      float lip=tuft.x+.98*tuft.y*tuft.y;
-      float tips=1.-smoothstep(.025,.19,abs(lip-.32));
-      float fringe=downNoise(flow*vec2(.78,4.3));
-      float fleck=downNoise(flow*vec2(.42,2.5));
-      float detail=1.-smoothstep(.25,1.2,length(fwidth(flow)));
-      float visible=1.-smoothstep(.6,2.4,length(fwidth(flow)));
-      diffuseColor.rgb*=.87+visible*(.23*(featherNoise(floor(tract))-.5)-.17*tips)
-                        +detail*(.65*(fleck-.5)+.42*(fringe-.5));
+      float front=1.-smoothstep(-42.,-9.,mm.x);
+      vec2 flow=vec2(mm.x-.72*mm.y,mm.y+.52*mm.x+.63*abs(mm.z));
+      flow=mix(flow,vec2(-mm.y+.27*mm.x,abs(mm.z)+.35*mm.x),front*.49);
+      diffuseColor.rgb*=contours(flow);
     `);
   };
   return (y,z)=>{turn.value=y;nod.value=z;};
@@ -5493,8 +5627,14 @@ function makeGardenBird(recipe){
     egg(headPivot,[base[0]-bl*.23,base[1]+br*.46,sign*br*.68],[bl*.079,br*.125,br*.09],()=>s.mark==='woodpigeon'?'#71675e':'#332d26',-.18,[14,10],.82);
   }
   function feather(parent,at,length,width,color,angle=0,bars=false,paint=-1,spread=false){
-    const f=birdSurface(parent,(u,v)=>{let k=Math.sin(Math.PI*(.20+.80*v))**.57,a=u*BIRD_TAU;return [length*v,Math.sin(a)*Math.min(.0012,width*.052)*k+Math.sin(v*Math.PI)*width*.13,Math.cos(a)*.48*width*k]},(u,v)=>{const c=plumage(color)(u,v);if(bars)c.multiplyScalar(.67+.33*smoothBird(-.4,.3,Math.sin(v*25+.6*u)));if(paint>=0)paintedVane(s,c,paint,u,v,spread);if(paint===-3){c.lerp(new Ee('#1b7a86'),smoothBird(.15,.75,v)*.75);c.lerp(new Ee('#274b8f'),smoothBird(.55,.98,v)*.45);}if(paint===-4)c.lerp(new Ee('#eef0e6'),smoothBird(.55,.92,Math.abs(u-.5)*2)*smoothBird(.35,.85,v)*.8);if(paint===-2){if(s.mark==='greenfinch')c.lerp(new Ee('#d6b72e'),smoothBird(.15,.55,Math.abs(u-.5)*2)*.85);if(s.mark==='chaffinch')c.lerp(new Ee('#e8e2cc'),smoothBird(.25,.65,Math.abs(u-.5)*2)*.8);if(s.mark==='goldfinch')c.lerp(new Ee('#f0e8d8'),smoothBird(.78,.95,v)*.8);if(s.mark==='magpie')c.lerp(new Ee('#2a7a86'),smoothBird(.35,.95,v)*.55);if(s.mark==='woodpecker')c.lerp(new Ee('#ece4d0'),smoothBird(.30,.80,Math.sin(v*22))*.35);}return c.multiplyScalar(.86+.14*Math.sin(u*Math.PI));},10,12);
-    f.position.set(...at);f.rotation.y=angle;return f;
+    const f=birdSurface(parent,(u,v)=>{let k=Math.sin(Math.PI*(.20+.80*v))**.32,a=u*BIRD_TAU;return [length*v,Math.sin(a)*Math.min(.0012,width*.052)*k+Math.sin(v*Math.PI)*width*.13,Math.cos(a)*.48*width*k]},(u,v)=>{const c=plumage(color)(u,v);if(bars)c.multiplyScalar(.67+.33*smoothBird(-.4,.3,Math.sin(v*25+.6*u)));if(paint>=0)paintedVane(s,c,paint,u,v,spread);if(paint===-3){c.lerp(new Ee('#1b7a86'),smoothBird(.15,.75,v)*.75);c.lerp(new Ee('#274b8f'),smoothBird(.55,.98,v)*.45);}if(paint===-4)c.lerp(new Ee('#eef0e6'),smoothBird(.55,.92,Math.abs(u-.5)*2)*smoothBird(.35,.85,v)*.8);if(paint===-2){if(s.mark==='greenfinch')c.lerp(new Ee('#d6b72e'),smoothBird(.15,.55,Math.abs(u-.5)*2)*.85);if(s.mark==='chaffinch')c.lerp(new Ee('#e8e2cc'),smoothBird(.25,.65,Math.abs(u-.5)*2)*.8);if(s.mark==='goldfinch')c.lerp(new Ee('#f0e8d8'),smoothBird(.78,.95,v)*.8);if(s.mark==='magpie')c.lerp(new Ee('#2a7a86'),smoothBird(.35,.95,v)*.55);if(s.mark==='woodpecker')c.lerp(new Ee('#ece4d0'),smoothBird(.30,.80,Math.sin(v*22))*.35);}return c.multiplyScalar(.86+.14*Math.sin(u*Math.PI));},10,12);
+    const coords=[];
+    for(let j=0;j<=12;j++)for(let k=0;k<=10;k++)coords.push(Math.cos(k*BIRD_TAU/10),j/12);
+    f.geometry.setAttribute('featherUV',new Ot(coords,2));
+    featherMaterial(f.material,true);
+    f.position.set(...at);f.rotation.y=angle;
+    f.rotation.z=.013*Math.sin(angle*76+length*240);
+    f.scale.x=1+.019*Math.sin(angle*87+length*135);return f;
   }
   tail.position.set(l*.68,-h*.29,0);tail.rotation.z=s.tail[2];tail.rotation.x=-.22;
   for(let i=-3;i<=3;i++)feather(tail,[0,(3-Math.abs(i))*.00021,i*s.tail[1]*(s.mark==='magpie'?.135:.119)],s.tail[0]*(s.mark==='magpie'?1:1.12)*(1-Math.abs(i)*(s.mark==='magpie'?.085:s.mark==='greenfinch'?.075:.032)),s.tail[1]*(s.mark==='magpie'?.56:s.mark==='jay'?.36:.30),tailc,-i*.016,s.mark==='wren'||s.mark==='dunnock',s.mark==='magpie'?-3:s.mark==='great'?-4:-2);
@@ -5725,6 +5865,7 @@ function shapeFieldBird(assembly,id){
     const geo=mesh.geometry, attr=geo.attributes.position;
     const skeleton=mesh.skeleton;
     const bind=skeleton.bones[0].matrixWorld.clone().multiply(skeleton.boneInverses[0]);
+    const coords=new Float32Array(attr.count*2);
     const inverse=bind.clone().invert(), p=new D(), vertices=new Float32Array(attr.count*3);
     for(let i=0;i<attr.count;i++){
       p.fromBufferAttribute(attr,i).applyMatrix4(bind).multiplyScalar(1000);
@@ -5752,11 +5893,18 @@ function shapeFieldBird(assembly,id){
         p.x+=smoothBird(-60,-74,x)*(robin?2:black?-4:0);
         p.y+=(y-107.5)*(black?.52:.26);
       }
+      // Follow the mantle down the chest and sweep back along the wing.
+      const sweep=body?.84:.52;
+      coords[2*i]=(p.x-sweep*p.y)*(body?1:.48);
+      coords[2*i+1]=p.y+sweep*p.x+.56*Math.abs(p.z);
       p.multiplyScalar(.001).applyMatrix4(inverse).toArray(vertices,i*3);
     }
     geo.setAttribute('position',new Ot(vertices,3));
     geo.boundingBox=geo.boundingSphere=null;
     if(body||wing||tail){
+      geo.setAttribute('featherUV',new Ot(coords,2));
+      featherMaterial(mat,false);
+      if(name==='Mantle and body plumage')ruffleCoat(geo,id,.032,bind);
       mat.metalness=0;
       mat.roughness=black?.69:.9;
       if(mat.normalScale)mat.normalScale.multiplyScalar(.72);
