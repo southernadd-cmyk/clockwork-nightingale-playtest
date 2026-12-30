@@ -155,3 +155,4 @@
 #story.sill article::before{inset:0;background:var(--scene) var(--paint) no-repeat}
 #story.sill .sky>img{border-bottom:0}
 @media(orientation:portrait) and (max-width:620px){#story.playing button.bird{font-size:clamp(14px,4vw,22px)}} /* room for Woodpecker */
+#story.credits .line{white-space:pre-line;overflow-wrap:anywhere;width:min(100%,34em)}

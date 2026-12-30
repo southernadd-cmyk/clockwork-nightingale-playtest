@@ -1,34 +1,4 @@
 {
-  "achievements": [
-    {
-      "description": "Find your first bird.",
-      "id": "first-answer",
-      "title": "First Answer"
-    },
-    {
-      "description": "Find two window birds to open the hedge.",
-      "id": "hedge-open",
-      "title": "The Hedge Opens"
-    },
-    {
-      "description": "Find twelve birds.",
-      "id": "window-complete",
-      "progress": {
-        "event": "bird-found",
-        "target": 12
-      },
-      "title": "Window Complete"
-    },
-    {
-      "description": "Find all eighteen garden birds.",
-      "id": "all-eighteen",
-      "progress": {
-        "event": "bird-found",
-        "target": 18
-      },
-      "title": "All Eighteen"
-    }
-  ],
   "controls": {
     "oneSwitch": "Wait for the highlight, then press your switch to choose.",
     "speech": true,
@@ -47,5 +17,5 @@
   "schemaVersion": 1,
   "standalone": true,
   "title": "Dawn Chorus",
-  "version": "0.5.1"
+  "version": "0.6.0"
 }
