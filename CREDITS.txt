@@ -59,7 +59,7 @@ European greenfinch: Song by Gérard Olivier (CC BY-SA 4.0). Cropped, level adju
 Source: https://commons.wikimedia.org/wiki/File:Chloris_chloris_-_Verdier_dEurope_-_XC292576.oga
 Licence: https://creativecommons.org/licenses/by-sa/4.0/
 
-Common starling: Song by Marie-Lan Taÿ Pamart (CC BY-SA 4.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as WAV. The excerpt keeps the source license.
+Common starling: Song by Marie-Lan Taÿ Pamart (CC BY-SA 4.0). Cropped, level adjusted, filtered, cleaned of background noise, faded, mixed to mono and encoded as WAV. The excerpt keeps the source license.
 Source: https://commons.wikimedia.org/wiki/File:Sturnus_vulgaris_-_Common_Starling_XC516954.mp3
 Licence: https://creativecommons.org/licenses/by-sa/4.0/
 
