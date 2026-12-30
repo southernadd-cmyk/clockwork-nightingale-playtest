@@ -94,7 +94,7 @@ WALK = """async songs=>{
     if(n%%6===0){press('Read the clockmaker');look(n+' note');press('Go on');}
     else press('Next chorus');
   }
-  press('Open the window');
+  press('Listen at the window');
   need(d.querySelector('h2').textContent==='It listens','No ending');look('ending');
   press('Choose a chorus');look('shelf');
   press('Chorus 24');press('Menu');look('pause');
@@ -195,7 +195,7 @@ def birds(browser):
     page.locator('#story button', has_text='Continue Story').click()
     page.locator(canvas).wait_for()
     play(SONGS[23])
-    page.locator('#story button', has_text='Open the window').click()
+    page.locator('#story button', has_text='Listen at the window').click()
     page.locator('#view[data-story-bird=nightingale]').wait_for(state='attached')
     assert page.locator('#story h2').inner_text() == 'It listens'
     page.locator('#view[data-visit=song], #view[data-visit=landed]').wait_for(state='attached')

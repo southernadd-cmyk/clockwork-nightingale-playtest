@@ -2,24 +2,18 @@
 #story[hidden]{display:none!important}
 #story{
   --gold:#ffda89;--paper:#fff3d5;--ink:#071311;
-  --edge:clamp(12px,4vw,80px);--across:0%;--down:0%;
+  --edge:clamp(12px,4vw,80px);
   position:fixed;inset:0;isolation:isolate;z-index:10000;height:100dvh;width:100%;overflow:hidden;
   color:var(--paper);background:#091714;font:clamp(16px,1.6vw,26px)/1.35 system-ui,sans-serif;
 }
 #story:focus{outline:none}
-#story[data-place="1"],#story[data-place="3"]{--across:100%}
-#story[data-place="2"],#story[data-place="3"]{--down:100%}
 #story article{display:flex;flex-direction:column;height:100%;padding:2.6dvh var(--edge) 2dvh}
 #story article>*{position:relative;z-index:2}
-/* The four paintings share a 2 by 2 sheet. Overscan keeps the seams outside the
-   viewport even at fractional zoom levels. */
 #story article::before,#story article::after{content:'';position:absolute;pointer-events:none;z-index:0}
 #story article::before{
-  inset:50% auto auto 50%;transform:translate(-50%,-50%);
-  width:max(101vw,179.6dvh);height:max(56.82vw,101dvh);
-  background:url('garden.webp') var(--across) var(--down)/200% 200% no-repeat;
+  inset:0;background:var(--scene) 50% 50%/cover no-repeat;
 }
-#story article::after{inset:0;z-index:1;background:linear-gradient(#06100de8,#06100d59 24%,#06100d40 45%,#06100de0 74%,#050d0b)}
+#story article::after{inset:0;z-index:1;background:linear-gradient(#06100de0,#06100d40 24%,#06100d1c 45%,#06100dc8 72%,#050d0bf2)}
 #story header{font:bold clamp(13px,1.05vw,18px)/1.2 system-ui;color:var(--gold);letter-spacing:.04em}
 #story h2{font:normal clamp(26px,3.3vw,56px)/1.05 Georgia,serif;margin:.6dvh 0 1dvh;width:fit-content;text-shadow:0 2px 12px #000}
 #story .line{margin:0;max-width:46em;text-shadow:0 1px 4px #000,0 0 10px #000}
@@ -147,3 +141,15 @@
 }
 /* Six birds still sit in one row, so the branch keeps its height. */
 @media(min-width:901px){#story.playing footer:has(.bird:nth-of-type(6)) .bird{flex:0 1 calc((100% - 60px)/6);min-width:0;width:auto;padding-inline:.2em}}
+
+/* While birds sing, the painting fills the space above the buttons, flowers and all.
+   Only the corner behind the words is darkened. */
+#story.playing article::before{bottom:27%;background-position:50% 62%}
+#story.playing article::after{background:radial-gradient(ellipse 62% 34% at 0 0,#06100de6,#06100d8c 55%,#0000),linear-gradient(#0000 46%,#06100d73 58%,#06100d 73%)}
+@media(orientation:portrait) and (max-width:900px){
+  #story.playing article::after{background:linear-gradient(#06100ddb,#06100d66 17%,#0000 27%,#0000 42%,#06100d99 56%,#06100d 73%)}
+}
+/* At a window the painting is lined up so that its sill is under the birds. */
+#story.sill article::before{inset:0;background:var(--scene) var(--paint) no-repeat}
+#story.sill .sky>img{border-bottom:0}
+@media(orientation:portrait) and (max-width:620px){#story.playing button.bird{font-size:clamp(14px,4vw,22px)}} /* room for Woodpecker */
