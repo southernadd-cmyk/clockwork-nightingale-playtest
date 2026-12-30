@@ -23,7 +23,7 @@ Blue tit: CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg by SanoAK: Alexander K�
 Source: https://commons.wikimedia.org/wiki/File:CyanistesCaeruleusSongSlovakiaOlympusDM550.ogg
 Licence: https://creativecommons.org/licenses/by-sa/4.0
 
-Great tit: Parus major.ogg by Oona Räisänen (Mysid) (Public domain). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license.
+Great tit: Parus major.ogg by Oona Räisänen (Mysid) (Public domain). Excerpt; mono, filtered, cleaned of background noise, faded, and encoded as WAV. The audio excerpt keeps the source license.
 Source: https://commons.wikimedia.org/wiki/File:Parus_major.ogg
 Licence: https://creativecommons.org/publicdomain/mark/1.0/
 
@@ -31,7 +31,7 @@ Eurasian wren: Troglodytes troglodytes song.ogg by Grantus4504 (CC BY-SA 3.0). E
 Source: https://commons.wikimedia.org/wiki/File:Troglodytes_troglodytes_song.ogg
 Licence: https://creativecommons.org/licenses/by-sa/3.0
 
-Song thrush: Turdus philomelos in Deutschland.ogg by Toffel (CC BY-SA 3.0). Excerpt; mono, filtered, faded, and encoded as MP3. The audio excerpt keeps the source license.
+Song thrush: Turdus philomelos in Deutschland.ogg by Toffel (CC BY-SA 3.0). Excerpt; mono, filtered, cleaned of background noise, faded, and encoded as WAV. The audio excerpt keeps the source license.
 Source: https://commons.wikimedia.org/wiki/File:Turdus_philomelos_in_Deutschland.ogg
 Licence: https://creativecommons.org/licenses/by-sa/3.0
 
@@ -39,7 +39,7 @@ House sparrow: Call by Joseph Sardin (CC0 1.0). Cropped, level adjusted, filtere
 Source: https://commons.wikimedia.org/wiki/File:Joseph_Sardin_-_Passer_domesticus_tschilp_call.oga
 Licence: https://creativecommons.org/publicdomain/zero/1.0/
 
-Common woodpigeon: Call by Jens Kraglund (Sleepytomcat) (Public domain). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Common woodpigeon: Call by Jens Kraglund (Sleepytomcat) (Public domain). Cropped, level adjusted, filtered, cleaned of background noise, faded, mixed to mono and encoded as WAV. The excerpt keeps the source license.
 Source: https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg
 Licence: https://commons.wikimedia.org/wiki/File:Ringeltaube_(ruft).ogg
 
@@ -63,7 +63,7 @@ Common starling: Song by Marie-Lan Taÿ Pamart (CC BY-SA 4.0). Cropped, level ad
 Source: https://commons.wikimedia.org/wiki/File:Sturnus_vulgaris_-_Common_Starling_XC516954.mp3
 Licence: https://creativecommons.org/licenses/by-sa/4.0/
 
-Great spotted woodpecker: Drumming by Latal (CC BY 4.0). Cropped, level adjusted, filtered, faded, mixed to mono and encoded as MP3. The excerpt keeps the source license.
+Great spotted woodpecker: Drumming by Latal (CC BY 4.0). Cropped, level adjusted, filtered, cleaned of background noise, faded, mixed to mono and encoded as WAV. The excerpt keeps the source license.
 Source: https://xeno-canto.org/879162
 Licence: https://creativecommons.org/licenses/by/4.0/
 
