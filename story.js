@@ -198,7 +198,7 @@ function makeRoost({Scene,Camera,Sky,Sun,Geometry,Attribute,Mesh,Material,render
     settled:()=>[...flock.values()].every(b=>b.state==='perched'),flock};
 }
 
-function mountStory({roost,host,release,record,still,showBird,settings,quit,key,say,focus,leave,hear,stop}) {
+function mountStory({roost,host,release,record,still,showBird,settings,quit,key,say,focus,hear,stop,recordings}) {
   const {birds,places,puzzles,sung,strip,spots,full,advice}=DawnChorus, BEAT=400;
   const collection=document.querySelector('main.wrap');
   const stage=document.createElement('main');
@@ -460,9 +460,16 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       ['Next garden',()=>shelf((place+1)%places.length),true],['Main menu',menu,true]]);
   }
   function setup(){
-    page('page','','Settings','',[...settings().map(b=>[b.textContent,()=>{b.click();setup();}]),['Main menu',menu]]);
+    page('page','','Settings','',[...settings().map(b=>[b.textContent,()=>{b.click();setup();}]),['Recording credits',()=>credits(0)],['Main menu',menu]]);
   }
-  function exit(){run++;stop();roost?.stop();release();stage.hidden=true;collection.inert=false;leave();}
+  // Who recorded the birds. The licences ask for this, so it must stay easy to reach.
+  function credits(n){
+    const each=4, last=Math.ceil(recordings.length/each);
+    page('page credits','','Recording credits',n<last
+      ?recordings.slice(n*each,n*each+each).map(b=>b.name+': '+b.author+' ('+b.license+').').join('\n')
+      :'Every recording was shortened and cleaned up, and keeps its own licence. Sources, licences and model credits are listed in full at:\n'+new URL('CREDITS.txt',document.baseURI).href.replace(/^https?:\/\//,''),
+      [[n<last?'More credits':'First page',()=>credits(n<last?n+1:0)],['Settings',setup,true],['Main menu',menu,true]]);
+  }
   function menu(){
     const started=count()>0;
     scene(1,1); // the little shelter at sunrise
@@ -475,7 +482,6 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       started?count()+' of '+puzzles.length+' choruses sung.':'The clockmaker’s bird sings over everybody. Learn how the garden takes turns.',[
       [started?'Continue Story':'Start Story',go],
       ['Choose a chorus',()=>shelf(puzzles[last].place)],
-      ['Free play',exit,false,'free-play'],
       ['Settings',setup],
       ...(quit?[['Exit to Hub',quit]]:[])],'robin');
     get('h2').innerHTML='Dawn <br><em>Chorus</em>';

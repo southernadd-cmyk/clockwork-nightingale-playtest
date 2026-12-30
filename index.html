@@ -6400,7 +6400,7 @@ if(typeof mountStory==='function'){
         storyAudio.buffer=audio;
         storyAudio.connect(es);
         storyAudio.start(0,0,Math.min(8,audio.duration));
-      }catch{if(own===request)report('Recording unavailable. Your discovery is saved in the journal.');}
+      }catch{if(own===request)report('Recording unavailable.');}
     },
     key:seenKey&&seenKey+':story-v3',say:speak,
     focus:first=>{
@@ -6408,7 +6408,7 @@ if(typeof mountStory==='function'){
       setScanGroup('story',first);
       if(qn)startScanTimer();
     },
-    leave:()=>{dismissBird();setScanGroup('call',Sh[0]);if(qn)ll.focus();}
+    recordings:roster.filter(b=>b.id in DawnChorus.birds||['robin','nightingale'].includes(b.id))
   });
   queueMicrotask(()=>{document.documentElement.classList.remove("opening-menu");trigger.click();});
 }

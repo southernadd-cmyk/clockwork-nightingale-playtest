@@ -73,7 +73,10 @@ WALK = """async songs=>{
     }
   };
   const need=(ok,why)=>{if(!ok)throw Error(why+': '+d.innerText);};
-  look('title');press('Settings');look('settings');press('Main menu');press('Start Story');
+  look('title');press('Settings');look('settings');
+  press('Recording credits');for(let i=0;i<4;i++){look('credits '+i);press('More credits');}
+  look('credits end');need(line().includes('CREDITS.txt'),'No credits link');press('Main menu');
+  need(!/free play/i.test(d.innerText),'Free play is back');press('Start Story');
   for(const [i,song] of songs.entries()){
     const n=i+1;look(n+' start');
     need(d.querySelector('header').textContent.startsWith('Chorus '+n+' of 24'),'Wrong chorus');
@@ -114,8 +117,6 @@ def layout(browser, size):
     bad = page.evaluate(WALK, SONGS)
     page.reload()
     assert '24 of 24' in page.locator('#story .line').inner_text()
-    page.locator('#free-play').click()
-    assert '0 / 18' in page.locator('#log').text_content(), 'Story must not fill the bird collection'
     assert not errors, errors
     assert not bad, '\n'.join(bad)
 
