@@ -5550,6 +5550,103 @@ const fieldShapes={
   jackdaw:[1.09,.97,1.19,1.09,1.19],woodpecker:[1.04,.99,1.06,1.08,1.19],
   woodpigeon:[1.09,.96,1.02,1.09,1.14]
 };
+// A shallow cornea, an iris below it and a feathered orbital margin.
+// All dimensions are local to the head, including on the imported rigs.
+function gardenEyes(parent,mark,centre,e){
+  const [iris,rim,pupil]=({
+    woodpigeon:['#d1d89c','#777473',.49],jackdaw:['#a4bccc','#333235',.54],
+    jay:['#8aacc3','#3d332f',.56],blackbird:['#4d2c20','#f6af22',.73],
+    robin:['#312021','#d39852',.79],dunnock:['#82452b','#6b6254',.63],
+    chaffinch:['#432826','#827069',.78],starling:['#644037','#574136',.69],
+    goldfinch:['#492621','#723827',.72],woodpecker:['#723e2b','#65534a',.64]
+  })[mark]||['#412a20','#62574a',.74];
+  for(const sign of [-1,1]){
+    const socket=new $t();
+    socket.position.set(centre[0],centre[1],sign*centre[2]);
+    socket.rotation.y=-sign*.37;
+    socket.rotation.x=-sign*.15;
+    parent.add(socket);
+    const polar=(u,r,z)=>{
+      const a=u*BIRD_TAU;
+      return [e*r*Math.cos(a),e*r*.93*Math.sin(a),sign*e*z];
+    };
+    birdSurface(socket,(u,v)=>{
+      const taper=Math.abs(Math.cos(u*BIRD_TAU))**8;
+      return polar(u,.87+v*(.34+.12*taper),.24+.05*Math.sin(v*Math.PI)-.63*v*v);
+    },(u,v)=>{
+      const lower=.5-.5*Math.sin(u*BIRD_TAU);
+      const c=blendBird('#171215',rim,smoothBird(.08,.32,v));
+      c.lerp(new Ee('#e1caa2'),lower*lower*(mark==='blackbird'?.1:.4)*smoothBird(.25,.55,v));
+      return c.multiplyScalar((.86+.14*Math.cos(39*u*BIRD_TAU))*(1-.65*smoothBird(.48,.95,v)));
+    },84,10,.8);
+    const eye=birdSurface(socket,(u,r)=>polar(u,.96*r,.26+.27*(1-r*r)),(u,r)=>{
+      const a=u*BIRD_TAU;
+      const fibre=.78+.22*Math.sin(37*a+2*r)**2;
+      const edge=1-smoothBird(.85,1,r);
+      const irisRadius=mark==='woodpigeon'?r*(1+.11*Math.cos(2*a+.68)):r;
+      const col=blendBird('#050609',iris,smoothBird(pupil-.03,pupil+.05,irisRadius)*edge);
+      return col.multiplyScalar(fibre*(.79-.27*Math.sin(a)*r));
+    },56,22,.36);
+    // Reflect a strip of sky and a small bright break in it. The reflection
+    // follows the viewing angle, without an extra sphere stuck to the eye.
+    eye.material.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec3 ray=reflect(-normalize(vViewPosition),normal);
+        float sky=smoothstep(.43,.61,ray.y+.045*sin(ray.x*21.))*smoothstep(-.25,.55,ray.z);
+        float glint=1.-smoothstep(.036,.135,length((ray.xy-vec2(-.27,.41))*vec2(.83,1.32)));
+        outgoingLight+=vec3(.043,.073,.132)*sky+vec3(2.6,2.7,2.9)*glint;
+        #include <opaque_fragment>
+      `);
+    };
+  }
+}
+
+// Each mandible has a rounded outside and a dark, nearly flat inner face.
+// The lower one belongs to the singing jaw and closes against the same curve.
+function gardenBill(head,jaw,mark,base,length,radius,colour){
+  const pigeon=mark==='woodpigeon', finch=['chaffinch','greenfinch','goldfinch','sparrow'].includes(mark);
+  const corvid=['jay','magpie','jackdaw'].includes(mark);
+  const [top,bottom]=({
+    chaffinch:['#829bb6','#a6bed1'],goldfinch:['#e3bdac','#ead0b9'],
+    greenfinch:['#ceb294','#dbc6af'],sparrow:['#383538','#615853'],
+    blackbird:['#ffb51b','#ef9812'],starling:['#e2ae3d','#d6953d'],
+    robin:['#26212b','#40313a'],nightingale:['#423332','#916b46'],
+    great:['#242432','#474652'],blue:['#292b37','#51535a']
+  })[mark]||[colour,colour];
+  const curve=p=>length*(pigeon?.027*p+.21*p**5:corvid?.13*p*p+.045*p**5:
+    mark==='wren'?.115*p*p:finch?.047*p*p+.045*p**6:.042*p*p);
+  for(const upper of [true,false]){
+    const sign=upper?1:-1;
+    const reach=upper?1:pigeon?.87:corvid?.93:.958;
+    const origin=upper?base:[0,0,0];
+    birdSurface(upper?head:jaw,(u,v)=>{
+      const a=u*BIRD_TAU,p=v*reach,arc=Math.sin(a);
+      const cere=pigeon?Math.exp(-(((v-.35)/.165)**2)):0;
+      const width=radius*(1-v)**(pigeon?.51:finch?.81:.72);
+      const height=upper?(finch?1.04:1.02)+.42*cere:(finch?.72:.59);
+      const section=arc>0?arc*height:arc*.035;
+      const depth=width*section+radius*.026*(1-v);
+      return [origin[0]-length*p,origin[1]-curve(p)+sign*depth,
+        width*Math.cos(a)*(1+.23*cere)*(upper?1:.93)];
+    },(u,v)=>{
+      const t=Math.sin(u*BIRD_TAU);
+      const c=new Ee(upper?top:bottom);
+      if(pigeon){
+        c.set('#915961').lerp(new Ee('#edaa4e'),smoothBird(.43,.74,v));
+        if(upper)c.lerp(new Ee('#e0d9df'),smoothBird(.12,.32,v)*(1-smoothBird(.47,.59,v))*smoothBird(.16,.7,t));
+      }
+      if(finch)c.lerp(new Ee('#3d3943'),smoothBird(.79,1,v)*.66);
+      c.multiplyScalar((upper?.70:.88)+.30*t+.11*Math.cos(t*13+v*3));
+      c.lerp(new Ee('#170f16'),1-smoothBird(.02,.20,t));
+      if(upper){
+        const nostril=((v-(pigeon?.40:.29))/.076)**2+((t-.48+.95*(v-.29))/.118)**2;
+        c.lerp(new Ee('#161119'),1-smoothBird(.42,1.24,nostril));
+      }
+      return c;
+    },44,32,.44);
+  }
+}
+
 function makeGardenBird(recipe){
   const [depth,reach,lift,chord,length]=fieldShapes[recipe.mark]||[1,1,1,1,1];
   const s={...recipe,body:[recipe.body[0],recipe.body[1]*depth,recipe.body[2]],
@@ -5599,33 +5696,12 @@ function makeGardenBird(recipe){
     return flockPigment(s,'head',x,y,z,c).lerp(new Ee(belly),throat*(['great','sparrow','jay','magpie'].includes(s.mark)?.12:.74)).multiplyScalar(featherShade(s,u,v,x,y,z,true));
   };
   const coatPose=featherCoat(torso,headPivot,s,bodyDye,headDye);
-  const eye=[-.36*hh,.135*hv,.884*hw];
-  const irisColor={jackdaw:'#b4c5cf',woodpigeon:'#d9913d',jay:'#90a5ad',starling:'#6d4330',woodpecker:'#78503c',magpie:'#382e26'}[s.mark]||'#4a3625';
-  for(const sign of [-1,1]){
-    const socket=new $t();socket.position.set(eye[0],eye[1],eye[2]*sign);socket.rotation.y=sign*-.33;headPivot.add(socket);
-    const e=s.eye*1.04;
-    egg(socket,[0,0,sign*e*.19],[1.15*e,.99*e,e*.53],plumage(s.mark==='woodpigeon'?'#9e8274':s.mark==='goldfinch'?'#4b2223':'#342c24'),-.17,[24,18],.77);
-    egg(socket,[-e*.04,0,sign*e*.375],[e*.93,e*.86,e*.51],(u,v,[x,y,z])=>{
-      const radius=Math.hypot(x+.07,y-.02),a=Math.atan2(y-.02,x+.07);
-      const pupil=s.mark==='jackdaw'?.52:s.mark==='woodpigeon'?.57:.66;
-      return blendBird('#07090b',irisColor,smoothBird(pupil,pupil+.10,radius)*(1-smoothBird(.90,1.05,radius))).multiplyScalar(.85+.15*Math.cos(a*14+radius*8)**2);
-    },0,[36,27],.235);
-    egg(socket,[-e*.26,e*.31,sign*e*.84],[e*.21,e*.16,e*.07],()=> '#fff8e6',-.35,[12,10],.14);
-  }
+  gardenEyes(headPivot,s.mark,[-.36*hh,.135*hv,.895*hw],s.eye*1.08);
   const jaw=new $t();headPivot.add(jaw);
   if(s.mark==='jay')for(let i=-2;i<=2;i++){const cr=egg(headPivot,[hh*.23+i*hh*.10,hv*.71,i*hw*.094],[hh*.36,hv*.38,hw*.16],(u,v,[x,y])=>blendBird('#c8a37e','#3a2e26',smoothBird(.35,.85,y)*(.45+.55*Math.abs(Math.sin(x*9+i)))),-.55,[16,12],.9);cr.rotation.y=i*.16;}
-  const [bl,br]=s.beak, base=[-hh*.87,-hv*.12,0];jaw.position.set(...base);
-  const stub=['sparrow','chaffinch','greenfinch','goldfinch','great','blue'].includes(s.mark),hook=['jay','jackdaw','magpie','woodpigeon'].includes(s.mark);
-  for(const sign of [1,-1]){
-    const p=sign===1?headPivot:jaw;const [a,b]=sign===1?base:[0,0,0];
-    birdSurface(p,(u,v)=>{
-      const t=u*Math.PI,r=(1-v)**(stub?.67:.80),down=bl*((hook?.16:.060)*v*v+.027*v);
-      return [a-bl*v,b-down+sign*(br*r*Math.sin(t)*(sign>0?.91:.47)+.00009),br*r*Math.cos(t)];
-    },(u,v)=>blendBird(bill,s.mark==='starling'?'#c98f2a':s.mark==='woodpigeon'?'#c2543e':s.mark==='goldfinch'?'#8a7a5e':s.mark==='greenfinch'?'#a8906c':'#382e28',v*(s.mark==='starling'||s.mark==='goldfinch'?.55:.40)+(sign<0?.09:0)).multiplyScalar(.89+.11*Math.sin(u*Math.PI)),26,17,.64);
-  }
-  for(const sign of [-1,1]){
-    egg(headPivot,[base[0]-bl*.23,base[1]+br*.46,sign*br*.68],[bl*.079,br*.125,br*.09],()=>s.mark==='woodpigeon'?'#71675e':'#332d26',-.18,[14,10],.82);
-  }
+  const base=[-hh*.82,-hv*.095,0];
+  jaw.position.set(...base);
+  gardenBill(headPivot,jaw,s.mark,base,s.beak[0]*(s.mark==="goldfinch"?.94:1.09),s.beak[1],bill);
   function feather(parent,at,length,width,color,angle=0,bars=false,paint=-1,spread=false){
     const f=birdSurface(parent,(u,v)=>{let k=Math.sin(Math.PI*(.20+.80*v))**.32,a=u*BIRD_TAU;return [length*v,Math.sin(a)*Math.min(.0012,width*.052)*k+Math.sin(v*Math.PI)*width*.13,Math.cos(a)*.48*width*k]},(u,v)=>{const c=plumage(color)(u,v);if(bars)c.multiplyScalar(.67+.33*smoothBird(-.4,.3,Math.sin(v*25+.6*u)));if(paint>=0)paintedVane(s,c,paint,u,v,spread);if(paint===-3){c.lerp(new Ee('#1b7a86'),smoothBird(.15,.75,v)*.75);c.lerp(new Ee('#274b8f'),smoothBird(.55,.98,v)*.45);}if(paint===-4)c.lerp(new Ee('#eef0e6'),smoothBird(.55,.92,Math.abs(u-.5)*2)*smoothBird(.35,.85,v)*.8);if(paint===-2){if(s.mark==='greenfinch')c.lerp(new Ee('#d6b72e'),smoothBird(.15,.55,Math.abs(u-.5)*2)*.85);if(s.mark==='chaffinch')c.lerp(new Ee('#e8e2cc'),smoothBird(.25,.65,Math.abs(u-.5)*2)*.8);if(s.mark==='goldfinch')c.lerp(new Ee('#f0e8d8'),smoothBird(.78,.95,v)*.8);if(s.mark==='magpie')c.lerp(new Ee('#2a7a86'),smoothBird(.35,.95,v)*.55);if(s.mark==='woodpecker')c.lerp(new Ee('#ece4d0'),smoothBird(.30,.80,Math.sin(v*22))*.35);}return c.multiplyScalar(.86+.14*Math.sin(u*Math.PI));},10,12);
     const coords=[];
@@ -5860,8 +5936,8 @@ function shapeFieldBird(assembly,id){
     if(!mesh.isSkinnedMesh)return;
     const mat=mesh.material, name=mat.name;
     const body=/plumage/i.test(name), wing=/wings/i.test(name), tail=/tail/i.test(name);
-    const bill=/bill/i.test(name);
-    if(!body&&!wing&&!tail&&!bill)return;
+    if(/bill|nares|orbital|eyes/i.test(name)){mesh.visible=false;return;}
+    if(!body&&!wing&&!tail)return;
     const geo=mesh.geometry, attr=geo.attributes.position;
     const skeleton=mesh.skeleton;
     const bind=skeleton.bones[0].matrixWorld.clone().multiply(skeleton.boneInverses[0]);
@@ -5889,9 +5965,6 @@ function shapeFieldBird(assembly,id){
         p.x+=fan*(black?24:robin?-4:6);
         p.y+=fan*(black?11:robin?7:5);
         p.z*=1+.25*fan;
-      }else if(bill){
-        p.x+=smoothBird(-60,-74,x)*(robin?2:black?-4:0);
-        p.y+=(y-107.5)*(black?.52:.26);
       }
       // Follow the mantle down the chest and sweep back along the wing.
       const sweep=body?.84:.52;
@@ -5926,6 +5999,11 @@ async function loadBird(b,mode="quick"){
         for(const m of mats){if('roughness' in m)m.roughness=Math.min(m.roughness,.82);if('metalness' in m)m.metalness=Math.max(m.metalness,.03);if(m.normalScale)m.normalScale.multiplyScalar(b.id==='blackbird'?1.45:1.2);if(m.name==='Eyes')m.roughness=.12;if(m.name&&m.name.includes('bill'))m.roughness=Math.min(m.roughness,.38);if(b.id==='blackbird'&&m.name&&m.name.includes('plumage')){m.roughness=Math.min(m.roughness,.60);m.metalness=Math.max(m.metalness,.07);}if(b.id==='blackbird'&&m.name&&m.name.includes('bill')){m.color=new Ee('#e8a51c');m.roughness=.34;}if(b.id==='blackbird'&&m.name==='Orbital feather rims'){m.color=new Ee('#e0a11e');m.roughness=.45;}if(b.id==='blackbird'&&m.name&&m.name.includes('Tarsi'))m.color=new Ee('#4a3a2c');if('envMapIntensity' in m)m.envMapIntensity=1.25;
           for(const k of ['map','normalMap','roughnessMap'])if(m[k]){m[k].anisotropy=Math.min(8,wi.capabilities.getMaxAnisotropy());m[k].needsUpdate=true;}}});
       shapeFieldBird(assembly,b.id);
+      // Use the authored head and jaw bones, retaining the original song clips.
+      const black=b.id==='blackbird',robin=b.id==='robin';
+      gardenEyes(joints.Head,b.id,[-.0066,.0102,.0141],black?.00345:.00375);
+      gardenBill(joints.Head,joints.LowerBill,b.id,joints.LowerBill.position.toArray(),
+        black?.024:robin?.0185:.020,black?.0049:.00365,'#312829');
       if(!joints.Torso||!joints.FootL||!joints.FootR)throw Error('Nightingale rig is incomplete');
       const mixer=new Us(assembly), actions={};for(const [id,name] of Object.entries(xx))actions[id]=mixer.clipAction(rig.animations.find(a=>a.name===name));
       return {assembly,joints,mixer,actions,mode,birdKey:b.id};
