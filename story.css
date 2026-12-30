@@ -107,6 +107,8 @@
 #story.page .sky,#story.page .score{display:none}
 #story.playing .sky>img{height:min(80%,150px);max-width:16%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 1px #fff3d5cc);border-bottom:4px solid #9a6428}
 #story.playing .sky>img.gone{opacity:.12}#story.playing .sky>img.singing{transform:translateY(-6px)}
+#story.playing #view{inset:auto 0 0;height:calc(100% + var(--over,0px))}
+#story.playing :is(header,h2,.line){z-index:3}
 #story.playing #view canvas{transform:none;mask-image:none}#story.playing #view #still-scene{display:none}
 #story.playing .score{display:grid;grid-template-columns:repeat(var(--beats),minmax(0,1fr));gap:clamp(2px,.4vw,6px);width:min(100%,calc(var(--beats)*84px));margin:1.2dvh auto 1.6dvh;position:relative}
 #story .beat{grid-area:1/var(--col);aspect-ratio:1;border-radius:18%;border:2px dashed #ffe7ac99;background:#071311c9;display:grid;place-items:center;overflow:hidden;box-sizing:border-box;min-width:0}

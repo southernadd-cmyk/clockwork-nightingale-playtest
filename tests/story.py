@@ -185,6 +185,8 @@ def birds(browser):
             page.locator(f'#story .spot[data-note="Beat {beat}"]').click()
     page.locator('#story button', has_text='Start Story').click()
     page.locator(canvas).wait_for()
+    # Birds fly in from above their perch, so they are drawn right up to the top of the screen.
+    page.wait_for_function("Math.abs(document.querySelector('#story .sky canvas').getBoundingClientRect().top)<2")
     play(SONGS[0])
     page.locator('#story button', has_text='Next chorus').wait_for()
     # Skip to the finale.
