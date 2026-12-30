@@ -17,7 +17,7 @@ const DawnChorus = (() => {
   // [beats, beats the woodpigeon has already taken, birds]. The notes give the
   // chance that random legal moves solve it.
   const places = [
-    {name:'The flower garden', scenes:['garden-1','garden-2','garden-3'], idea:'Birds take turns at dawn. Fill every silence, and let nobody sing over anybody.',
+    {name:'The flower garden', scenes:['garden-1','garden-2','garden-3'], idea:'Birds take turns at dawn. Fill every beat with song, and let nobody sing over anybody.',
      note:'“It sings perfectly. When it starts, every bird in the garden stops.”', songs:[
       [7,'','greattit dunnock chaffinch'],                      // 26%
       [8,'','greattit chaffinch wren'],                         // 20%
@@ -25,7 +25,7 @@ const DawnChorus = (() => {
       [9,'3','greattit chaffinch wren'],                        // 17%
       [12,'4','greattit dunnock chaffinch thrush'],             // 4%
       [14,'5 12','dunnock chaffinch wren thrush']]},            // 3%
-    {name:'The woodland path', scenes:['path-1','path-2','path-3'], idea:'More voices and longer songs. Look for the silence that only one bird can fill.',
+    {name:'The woodland path', scenes:['path-1','path-2','path-3'], idea:'More voices and longer songs. Look for the empty beat that only one bird can fill.',
      note:'“I made it louder. The birds have moved to the far side of the pond.”', songs:[
       [12,'3 7','greattit chaffinch wren magpie'],              // 8%
       [12,'9','greattit chaffinch thrush magpie'],              // 3%
@@ -33,7 +33,7 @@ const DawnChorus = (() => {
       [15,'2 7','greattit dunnock thrush magpie bluetit'],      // 1%
       [16,'10','chaffinch wren thrush magpie bluetit'],         // 0.6%
       [16,'2 7','greattit chaffinch thrush magpie bluetit']]},  // 0.7%
-    {name:'The glasshouse', scenes:['glass-1','glass-2','glass-3','glass-4','glass-5'], spare:1, idea:'There is one bird too many. Work out who should stay quiet.',
+    {name:'The glasshouse', scenes:['glass-1','glass-2','glass-3','glass-4','glass-5'], spare:1, idea:'There is one bird too many. Fill every beat, and leave out the bird you do not need.',
      note:'“The wild one came to the window tonight. For once, my bird was quiet.”', songs:[
       [10,'2','greattit dunnock chaffinch thrush'],             // 5%
       [10,'0 2','greattit magpie bluetit woodpecker'],          // 6%
@@ -79,7 +79,7 @@ const DawnChorus = (() => {
     })(at);
     return found;
   }
-  // The hint: a bird that has to move, or the birds that could fill the first silence.
+  // The hint: a bird that has to move, or the birds that could fill the first empty beat.
   function advice(p,at){
     if(solve(p,at).length){
       const beat=strip(p,at).indexOf(null);
@@ -287,8 +287,13 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   const silent=()=>strip(p,at).filter(b=>!b).length;
   const loose=()=>p.birds.filter(b=>at[b]===undefined);
   function state(){
-    const n=silent(),w=loose().length;
-    return (n===1?'1 silent beat':n+' silent beats')+'. '+(w===1?'1 bird is':w+' birds are')+' waiting'+(p.spare?', and one should stay quiet.':'.');
+    // An empty beat is always work left to do. It must never sound like the aim.
+    const n=silent(),out=loose(),w=out.length,fits=out.some(b=>spots(p,at,b).length);
+    const left=(n===1?'1 empty beat':n+' empty beats')+' still to fill';
+    // With one bird left over and beats still empty, the spare bird is on the branch.
+    const spare=!p.spare?'':w===1?' The bird you do not need is already singing.':' You will not need one of your '+p.birds.length+' birds.';
+    if(!fits)return left+', but '+(w===1?'the '+low(out[0])+' does not fit.':'none of the waiting birds fit.')+(w===1&&spare||' Move a bird that is already singing.');
+    return left+'. '+(spare?spare.trim():(w===1?'1 bird is':w+' birds are')+' waiting.');
   }
   function board(line){
     stage.className='playing'+(p.round?' round':'');scene(p.place,p.n);
@@ -308,7 +313,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       box.append(c);
     });
     box.setAttribute('role',held?'group':'img');
-    box.setAttribute('aria-label',held?'Beats':cells.map((b,i)=>(i+1)+' '+(b?birds[b].name:'silent')).join(', '));
+    box.setAttribute('aria-label',held?'Beats':cells.map((b,i)=>(i+1)+' '+(b?birds[b].name:'empty')).join(', '));
     if(!held)return;
     for(const o of spots(p,at,held)){
       const b=el('button','spot');b.type='button';put(b,o);b.style.setProperty('--bird',birds[held].colour);
@@ -354,7 +359,8 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     index=last=i;p=puzzles[i];at={};save();
     if(puzzles[i+1])new Image().src=painting(puzzles[i+1].place,puzzles[i+1].n); // ready for the next one
     stage.className='playing';perch();
-    ready(p.n===0?places[p.place].idea:i===3?'The woodpigeon has already started, and will not move. Fill the silences around it.':state());
+    ready(p.n===0?places[p.place].idea:i===3?'The woodpigeon has already started, and will not move. Fill every empty beat around it.'
+      :state()+(p.round?' Songs go round here: after beat '+p.beats+' comes beat 1.':''));
   }
   function ready(line=state()){
     run++;stop();held=null;board(line);score();get('footer').replaceChildren();
@@ -383,7 +389,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   }
   async function chorus(won){
     run++;stop();const own=run;
-    board(won?'Every silence is filled.':'Listen for the silences.');score();
+    board(won?'Every beat is filled.':'Listen for the empty beats.');score();
     get('footer').replaceChildren(el('span','listening','Listen'));focus(stage);
     const wait=ms=>new Promise(go=>setTimeout(()=>{if(own===run)go();},ms));
     if(won)for(let i=0;roost&&i<40&&!roost.settled();i++)await wait(120);
@@ -412,7 +418,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     if(p.pigeon.length&&!met.includes('woodpigeon'))met.push('woodpigeon');
     save();
     const quiet=loose();
-    const line=fresh?birds[fresh].fact:quiet.length?'The '+low(quiet[0])+' was right to stay quiet. Nobody sang over anybody.':'Nobody sang over anybody. That is a dawn chorus.';
+    const line=fresh?birds[fresh].fact:quiet.length?'You did not need the '+low(quiet[0])+'. Nobody sang over anybody.':'Nobody sang over anybody. That is a dawn chorus.';
     board(line);get('footer').replaceChildren();
     const finished=first&&puzzles.every((q,i)=>q.place!==p.place||solved[i]);
     if(finished&&p.place<3)button('Read the clockmaker’s note',()=>letter(p.place));
