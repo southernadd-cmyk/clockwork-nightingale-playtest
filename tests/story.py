@@ -97,7 +97,7 @@ WALK = """async songs=>{
     }
     for(const [bird,at] of song.right){
       press('Hint');look(n+' hint');need(line().startsWith('Look at beat'),'Bad hint');
-      press(bird);look(n+' placing '+bird);beat(at);look(n+' '+bird);
+      press(bird);look(n+' placing '+bird);need(n<19||line().endsWith('carries on from beat 1.'),'The loop is not explained');beat(at);look(n+' '+bird);
     }
     need(line()==='Every beat is filled.','Not solved');
     await settle();look(n+' solved');

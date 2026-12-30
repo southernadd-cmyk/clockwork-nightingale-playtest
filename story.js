@@ -43,7 +43,7 @@ const DawnChorus = (() => {
       [16,'5','greattit chaffinch wren thrush magpie bluetit']]}, // 0.1%
     {name:'The window', scenes:['window-1','window-2','window-3','window-4'],
      // Where each painted sill is: how far down the picture, and its left and right ends.
-     sills:[[.9,.1,.9],[.89,.05,.95],[.925,.3,.87],[.937,.16,.95]], round:true, idea:'Here the song goes round. A bird can start near the end and finish at the beginning.',
+     sills:[[.9,.1,.9],[.89,.05,.95],[.925,.3,.87],[.937,.16,.95]], round:true, idea:'Here the beats go round in a loop. A bird can start near the end, and finish its song back on beat 1.',
      note:'“I spent thirty years teaching it to sing. I should have taught it to listen.”', songs:[
       [11,'0 9','chaffinch magpie woodpecker'],                 // 7%
       [14,'4','chaffinch thrush bluetit starling'],             // 2%
@@ -360,7 +360,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     if(puzzles[i+1])new Image().src=painting(puzzles[i+1].place,puzzles[i+1].n); // ready for the next one
     stage.className='playing';perch();
     ready(p.n===0?places[p.place].idea:i===3?'The woodpigeon has already started, and will not move. Fill every empty beat around it.'
-      :state()+(p.round?' Songs go round here: after beat '+p.beats+' comes beat 1.':''));
+      :state()+(p.round?' The beats go round in a loop: after beat '+p.beats+' comes beat 1.':''));
   }
   function ready(line=state()){
     run++;stop();held=null;board(line);score();get('footer').replaceChildren();
@@ -376,7 +376,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     if(was!==undefined){roost?.depart(b,still());painted();}
     if(!spots(p,at,b).length){ready('There is no room for the '+low(b)+'. Move another bird first.');solo(b);return;}
     run++;stop();held=b;
-    const line='When does the '+low(b)+' come in?';
+    const line='When does the '+low(b)+' come in?'+(p.round?' After beat '+p.beats+', its song carries on from beat 1.':'');
     board(line);score();get('footer').replaceChildren(el('p','ask',birds[b].name),rhythm(b));
     button(was===undefined?'Not yet':'Send it away',()=>ready(),{small:true});
     finish(line,get('.spot'));solo(b);
