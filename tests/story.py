@@ -81,6 +81,13 @@ WALK = """async songs=>{
     const n=i+1;look(n+' start');
     need(d.querySelector('header').textContent.startsWith('Chorus '+n+' of 24'),'Wrong chorus');
     need(d.querySelectorAll('button.bird').length===song.birds,'Wrong birds');
+    need(!/silen|stay quiet/i.test(d.innerText),'An empty beat must not sound like the aim');
+    if(n===23){ // a full-looking branch with the wrong bird left out
+      const placed=[['Dunnock',1],['Song thrush',10],['Blue tit',4],['Jay',8]];
+      for(const [bird,at] of placed){press(bird);beat(at);}
+      look('23 stuck');need(line()==='1 empty beat still to fill, but the starling does not fit. The bird you do not need is already singing.','Bad message');
+      for(const [bird] of placed){press(bird);press('Send it away');}
+    }
     if(song.wrong){
       const [bird,at]=song.wrong;press(bird);look(n+' placing');beat(at);
       press('Hint');look(n+' hint');need(line()==='The '+bird.toLowerCase()+' cannot stay where it is. Something else needs that room.','Bad hint');
@@ -91,7 +98,7 @@ WALK = """async songs=>{
       press('Hint');look(n+' hint');need(line().startsWith('Look at beat'),'Bad hint');
       press(bird);look(n+' placing '+bird);beat(at);look(n+' '+bird);
     }
-    need(line()==='Every silence is filled.','Not solved');
+    need(line()==='Every beat is filled.','Not solved');
     await settle();look(n+' solved');
     if(n===24)break;
     if(n%%6===0){press('Read the clockmaker');look(n+' note');press('Go on');}
