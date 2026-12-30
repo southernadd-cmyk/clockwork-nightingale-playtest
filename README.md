@@ -27,12 +27,12 @@ Dawn Chorus replaces the earlier Clockwork Nightingale playtest as the main game
 - **One switch:** wait for the highlight, then press your switch to choose.
 - **Two switches:** Next switch moves the highlight; Select switch chooses. Use the Hub's manual scan setting for this mode.
 - Settings offers sound, optional spoken labels/information, scan speed and scanning. When embedded, the game receives shared Hub scan, speech and display settings, including reduced motion. The visual beat patterns and written hints are available without birdsong audio; playing a chorus does not require any timed input.
-- The Hub manifest opts in to player-specific local saves. Solved choruses, encountered birds and the last selected chorus are saved; an unfinished arrangement is not stored. Standalone saves remain separate from Hub-profile records. Use **Continue Story** to return to a saved chorus and **Exit to Hub** from the main menu when embedded.
+- The Hub manifest opts in to player-specific local saves. Each chorus remembers its unfinished arrangement and one undo alongside solved choruses, encountered birds and the last selection. Cancel move puts a lifted bird back. Menu offers Undo last move and Start again. Standalone saves remain separate from Hub-profile records. Use **Continue Story** to return to a saved chorus and **Exit to Hub** from the main menu when embedded.
 - Browser input/audio simulation is not proof of physical-switch or real-audio accessibility. See the [Hub accessibility guide](https://github.com/southernadd-cmyk/switch/blob/main/accessibility.md) for setup and testing criteria.
 
 ## Development
 
-Choruses are one line each in `story.js`. `node story.test.cjs` solves every one, prints the answers, and works out the exact chance of solving it by random legal moves. `story.css` provides the story and puzzle layout; `index.html` provides the game shell and shared scanner integration.
+Run `node story.session.test.cjs` for a simulated save, cancellation, undo and profile check. Choruses are one line each in `story.js`. `node story.test.cjs` solves every one, prints the answers, and works out the exact chance of solving it by random legal moves. `story.css` provides the story and puzzle layout; `index.html` provides the game shell and shared scanner integration.
 
 ## Licence
 
