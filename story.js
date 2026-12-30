@@ -145,12 +145,15 @@ function makeRoost({Scene,Camera,Sky,Sun,Geometry,Attribute,Mesh,Material,render
     b.state='away';b.since=performance.now();b.singing=false;
   }
   function frameUp(){
-    const canvas=renderer.domElement;if(!canvas.clientWidth)return false;
-    camera.aspect=canvas.clientWidth/canvas.clientHeight;
-    const width=Math.max(.42,seats*gap+.04)/(sill?.share||1);
+    // The canvas reaches above the birds' own strip, so nobody is cut off flying in.
+    const canvas=renderer.domElement, sky=canvas.closest('.sky');if(!canvas.clientWidth||!sky?.clientHeight)return false;
+    const across=canvas.clientWidth, tall=sky.clientHeight;
+    camera.aspect=across/tall;
+    const width=Math.max(.42,seats*gap+.11)/(sill?.share||1);
     const high=Math.max(.17,width/camera.aspect), d=high/2/Math.tan(Math.PI/12);
-    camera.position.set(0,high*.40+.012,d);camera.lookAt(0,high*.40-.012,0);camera.updateProjectionMatrix();
-    view={wide:high*camera.aspect,high,d};return true;
+    camera.position.set(0,high*.40+.012,d);camera.lookAt(0,high*.40-.012,0);
+    camera.setViewOffset(across,tall,0,tall-canvas.clientHeight,across,canvas.clientHeight);
+    view={wide:high*camera.aspect,high,d,room:high*(canvas.clientHeight/tall-.1)};return true;
   }
   // How far down the picture the birds' feet are, from 0 to 1.
   function feet(){
@@ -166,18 +169,21 @@ function makeRoost({Scene,Camera,Sky,Sun,Geometry,Attribute,Mesh,Material,render
       if(!b.root)continue;
       const x=(b.seat-(seats-1)/2)*gap-.026+(sill?sill.shift*view.wide:0);
       let t=(now-b.since)/1000;const [A,L]=b.profile;
+      // Flights that would leave the top of the screen are flown a little lower.
+      b.peak??=Math.max(...Array.from({length:21},(_,i)=>path(b.profile,A*i/20,true)[1]));
+      const lift=Math.min(1,Math.max(.1,view.room-.15*(size[id]||1))/b.peak);
       if(b.state==='flight'&&t>=A){b.state='landing';b.since=now;t=0;}
       if(b.state==='landing'&&t>=L){b.state='perched';b.since=now;t=0;}
       if(b.state==='away'){
         if(t>=A){leaveNow(id);continue;}
         const [px,py,pz]=path(b.profile,A-t,true), k=ease(0,.45,t/A);
-        b.root.position.set(x+px*k,py*k,pz*k);b.pose('flight',t);
+        b.root.position.set(x+px*k,py*k*lift,pz*k);b.pose('flight',t);
       }else if(b.state==='perched'){
         b.root.position.set(x,0,0);
         if(b.singing)b.pose('song',(now-b.sang)/1000+.25);else b.pose('landed',3.9+t);
       }else{
         const [px,py,pz]=path(b.profile,t,b.state==='flight');
-        b.root.position.set(x+px,py,pz);b.pose(b.state,t);
+        b.root.position.set(x+px,py*lift,pz);b.pose(b.state,t);
       }
       b.shade.visible=!!sill&&(b.state==='perched'||b.state==='landing'&&b.root.position.y<.004);
       b.shade.position.set(x+.012,-.001,-.02);
@@ -229,6 +235,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   let sill=null;
   function lineUp(){
     const box=get('.sky').getBoundingClientRect(), on=!!sill&&stage.classList.contains('playing')&&box.height>0;
+    stage.style.setProperty('--over',Math.max(0,box.top)+'px');
     stage.classList.toggle('sill',on);
     if(!on)return roost?.rest(null);
     const [line,left,right]=sill, W=stage.clientWidth;
