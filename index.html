@@ -4878,7 +4878,15 @@ function speak(text,queue=false){
 }
 function speakAlways(text){const was=speechOn;speechOn=true;speak(text);speechOn=was;}
 window.__clockworkSay=text=>speak(text);
-function scanLabel(el){return el.dataset.note||el.textContent.trim();}
+function scanLabel(el){return (scanGroup==='story'&&el.getAttribute('aria-label'))||el.dataset.note||el.textContent.trim();}
+function announceStoryScan(el,items=[]){
+   if(scanGroup!=='story')return;
+   const region=Vt('#story-scan-status');if(!region)return;
+   const text=el?scanLabel(el)+' · '+(items.indexOf(el)+1)+' of '+items.length:'';
+   // Updates even with optional game speech off; avoid repeats from resize,
+   // setting sync and focus refresh when the choice has not changed.
+   if(region.textContent!==text)region.textContent=text;
+ }
 function showPanels(){
   morePanel.hidden=scanGroup!=='more';
   settingsPanel.hidden=scanGroup!=='settings';
@@ -4899,14 +4907,15 @@ function scanItems(){
 function hl(advance=false,target=null){
   showPanels();
   const items=scanItems();
-  if(!items.length){en=null;document.querySelectorAll('button.scanned').forEach(el=>el.classList.remove('scanned'));ll.setAttribute('aria-label','Select highlighted: nothing yet');return;}
+  if(!items.length){en=null;document.querySelectorAll('button.scanned').forEach(el=>el.classList.remove('scanned'));ll.setAttribute('aria-label','Select highlighted: nothing yet');announceStoryScan(null);return;}
   const prev=en;
   if(hubMode&&hubNeutral&&!target){
-    if(!advance){en=null;document.querySelectorAll('button.scanned').forEach(el=>el.classList.remove('scanned'));ll.setAttribute('aria-label','Select highlighted: nothing yet');return;}
+    if(!advance){en=null;document.querySelectorAll('button.scanned').forEach(el=>el.classList.remove('scanned'));ll.setAttribute('aria-label','Select highlighted: nothing yet');announceStoryScan(null);return;}
     hubNeutral=false;en=items[0];
     document.querySelectorAll('button.scanned').forEach(el=>el.classList.remove('scanned'));en.classList.add('scanned');
     ll.setAttribute('aria-label','Select highlighted: '+scanLabel(en));
     en.scrollIntoView({block:'nearest',inline:'nearest'});
+    announceStoryScan(en,items);
     if(qn)speak(scanLabel(en));
     return;
   }
@@ -4918,6 +4927,7 @@ function hl(advance=false,target=null){
   ll.setAttribute('aria-label','Select highlighted: '+scanLabel(en));
   const r=en.getBoundingClientRect();
   if(r.bottom>innerHeight-6||r.top<6||r.right>innerWidth-6||r.left<6)en.scrollIntoView({block:'nearest',inline:'nearest'});
+  announceStoryScan(en,items);
   if(qn&&en!==prev)speak(scanLabel(en));
 }
 function setScanGroup(group,target=null){

@@ -7,6 +7,7 @@ class Element{
   replaceChildren(...args){this.children=args}
   get firstChild(){return this.children[0]}
   setAttribute(k,v){this[k]=v}
+  getAttribute(k){return this[k]??null}
   getBoundingClientRect(){return {height:0,top:0}}
   querySelectorAll(q){return q==='.beat'?dom['.score'].children.filter(c=>c.className?.startsWith('beat')):[]}
   querySelector(q){return q==='.spot'?dom['.score'].children.find(c=>c.className==='spot'):dom[q]??=new Element()}
