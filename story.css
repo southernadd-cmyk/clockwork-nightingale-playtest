@@ -156,3 +156,136 @@
 #story.sill .sky>img{border-bottom:0}
 @media(orientation:portrait) and (max-width:620px){#story.playing button.bird{font-size:clamp(14px,4vw,22px)}} /* room for Woodpecker */
 #story.credits .line{white-space:pre-line;overflow-wrap:anywhere;width:min(100%,34em)}
+
+/* Garden journal / conductor's desk. Keep the actual scene and perch clear;
+   the score is a ruled strip of paper on the same instrument as the bird keys. */
+#story{
+  --brass:#b18b4d;--vellum:#e8d4aa;--paper-light:#fff2d3;--wood:#392b1d;
+  --deep-ink:#20342e;
+}
+#story.playing article::after{
+  background:radial-gradient(ellipse 75% 35% at 0 0,#08130fe8,#08130f90 58%,transparent),
+    linear-gradient(transparent 50%,#10181078 70%,#171d14ed 92%);
+}
+#story.playing header{letter-spacing:.10em;font-variant-caps:small-caps}
+#story.playing h2{color:#fff2ce;text-shadow:0 2px 4px #000,0 0 14px #000}
+#story.playing .line{font-weight:500;text-shadow:0 1px 3px #000,0 0 8px #000,0 0 3px #000}
+
+/* The beat numbering is visual only; announcement and scan positions are
+   still supplied by the original score group and the existing spot buttons. */
+#story.playing .score{
+  margin-top:calc(1.2dvh + 18px);margin-bottom:2dvh;
+  border-radius:2px;
+  background:#b59b69;
+  box-shadow:0 0 0 5px #b59b69,0 0 0 7px #574129,0 0 0 8px #c5a36a,0 7px 10px 6px #0007;
+}
+#story.playing .score::before{
+  content:'SCORE  ·  ' attr(data-progress);position:absolute;bottom:calc(100% + 5px);left:0;
+  font:700 clamp(10px,1vw,14px)/1.1 system-ui,sans-serif;letter-spacing:.07em;
+  color:#211b13;background:#e8d4aa;padding:3px 10px 2px;box-shadow:0 -1px 0 #c8a770;
+  border-radius:2px 2px 0 0;white-space:nowrap;pointer-events:none;
+}
+#story.round .score::before{content:'LOOP SCORE  ·  ' attr(data-progress)}
+#story .beat{
+  position:relative;border:2px solid #544630;border-radius:2px;
+  background:repeating-linear-gradient(0deg,transparent 0 16%,#76633a35 16% 19%,transparent 19% 20%),#edddb8;
+  color:#2b3128;
+}
+#story .beat:not(.full){background-color:#e7d3a7}
+#story .beat::before{
+  content:attr(data-number);position:absolute;left:3px;top:2px;z-index:1;
+  font:700 clamp(9px,.95vw,13px)/1.12 system-ui,sans-serif;
+  background:#f9edcf;color:#252b23;padding:1px 3px;border-radius:1px;
+}
+#story .beat:not(.full)::after{
+  content:'';position:absolute;inset:43%;border:1px solid #806e48;border-radius:50%;
+}
+#story .beat.full{border-color:#4d402c;background:color-mix(in srgb,var(--bird) 44%,#f3e4c6)}
+#story .beat.full img{filter:drop-shadow(0 1px 2px #2b281b70)}
+#story .beat.fixed::after{
+  content:'FIXED';position:absolute;bottom:2px;right:2px;font:700 9px/1.2 system-ui,sans-serif;
+  color:#fff4d8;background:#293d34;padding:1px 2px;
+}
+#story .beat.now{outline:3px solid #fff;outline-offset:2px}
+#story .score button.spot{border-radius:2px;border-color:#344b3d}
+#story .score button.spot::after{border:2px solid #29372b;inset:38%;background:var(--bird)}
+#story .ghost{border-radius:2px;opacity:.76;box-shadow:inset 0 0 0 2px #263c30,0 0 10px #fff3c0}
+#story .spot.scanned,#story:not(:has(.scanned)) .spot:focus-visible{
+  outline:4px solid #fff4ca;outline-offset:2px;
+  box-shadow:0 0 0 3px #29372b;color:#20342e;
+}
+
+/* An unbroken wooden rail and inset cream "field guide" keys, not web cards. */
+#story.playing footer{
+  align-items:stretch;align-content:center;justify-content:center;
+  min-height:clamp(104px,22dvh,180px);width:min(100%,calc(var(--seats,3)*216px + 22px));align-self:center;
+  border-radius:2px;background:linear-gradient(0deg,#2c2118,#533c26 18%,#3c2d1d 90%,#8a6940);
+  box-shadow:0 0 0 2px #271f17,0 0 0 3px #b79966,inset 0 1px 0 #e3bd82;
+  padding:clamp(5px,1dvh,10px);gap:clamp(4px,.7vw,10px);
+}
+#story.playing footer:has(.utility)::before{order:1}
+#story.playing footer button{
+  position:relative;color:#20342e;background:linear-gradient(#f9eac7,#ddc393);
+  border:1px solid #a98a58;border-radius:2px;box-shadow:0 3px 0 #21180f;
+  text-shadow:none;
+}
+#story.playing footer button.bird{
+  gap:2px;padding:.25em .3em .4em;flex-basis:clamp(116px,15vw,205px);
+  border-top:4px solid #92713a;font-weight:600;
+}
+#story.playing footer button.bird img{height:clamp(28px,6.5dvh,69px);filter:drop-shadow(0 1px 1px #2226)}
+#story.playing footer button.bird small{
+  display:block;align-self:stretch;border-top:1px solid #98885f;padding-top:3px;color:#304e3a;
+}
+#story.playing button.bird.out{opacity:1;border-top-color:#56794d;background:#cfdeba}
+#story.playing footer button.bird.out small{color:#203c27}
+#story.playing .rhythm i{border-color:#344b3d;opacity:1;border-radius:2px}
+#story.playing .rhythm .sing{box-shadow:0 0 0 1px #695c3d}
+#story.playing footer button.utility{
+  background:linear-gradient(#4b5845,#243a30);color:#fff1d0;border:1px solid #bda36d;
+}
+#story.playing footer button:is(:hover,.scanned),#story.playing:not(:has(.scanned)) footer button:focus-visible,#story.playing footer button.bird.out:is(:hover,.scanned),#story.playing:not(:has(.scanned)) footer button.bird.out:focus-visible{
+  background:#ffe6a3;color:#192c23;border-color:#402c17;outline:3px solid #ffe09a;outline-offset:2px;
+}
+#story.playing footer button.scanned::after,#story.playing:not(:has(.scanned)) footer button:focus-visible::after{
+  content:'';position:absolute;top:3px;left:3px;width:0;height:0;border-top:5px solid transparent;
+  border-bottom:5px solid transparent;border-left:7px solid #24372c;
+}
+#story.playing .ask,#story.playing .listening{color:#fff0cf;text-shadow:0 1px 2px #000}
+#story.playing footer:has(.ask),#story.playing footer:has(.listening){min-height:0}
+#story.playing footer:has(.ask) .rhythm{padding:7px;background:#edddb8;border:1px solid #ac915d;border-radius:2px}
+
+/* Reading pages act like pages of the journal; the title keeps its existing
+   full-screen painted composition and animation. */
+#story.page footer button{border-radius:2px;border-color:#ba9d63;background:#263b30;box-shadow:0 3px 0 #090e0a}
+#story.page footer button:is(:hover,.scanned),#story.page:not(:has(.scanned)) footer button:focus-visible{background:#ffe6a3;color:#192c23}
+#story.title-screen button{border-radius:2px}
+#story.title-screen button.scanned{box-shadow:0 3px 0 #61472a}
+@media(min-width:901px){
+  #story.playing footer:has(.bird:nth-of-type(6)) .bird{flex:0 1 calc((100% - 60px)/6)}
+}
+@media(max-width:620px){
+  #story .beat.fixed::after{content:'F';font-size:9px}
+  #story.playing footer button.bird{flex-basis:31%;padding:.2em .12em}
+  #story.playing footer button.bird img{height:26px}
+}
+@media(max-height:700px) and (orientation:portrait){
+  #story.playing footer button.bird img{display:none}
+  #story.playing footer button.bird small{padding-top:0}
+}
+@media(max-height:560px) and (orientation:landscape){
+  #story.playing footer{min-height:0;padding:4px}
+  #story.playing footer button.bird{flex-basis:auto;padding:.12em .45em;border-top-width:2px}
+  #story.playing footer button.bird img{display:none}
+  #story.playing footer button.bird small{padding-top:0}
+  #story.playing .score{margin-top:16px;margin-bottom:7px}
+  #story .beat.fixed::after{content:'F';font-size:9px}
+}
+@media(forced-colors:active){
+  #story.playing .score,#story.playing footer{border:1px solid CanvasText;box-shadow:none}
+  #story .beat:not(.full)::after{border-color:CanvasText}
+  #story .beat.full{border-width:3px}
+  #story .score button.spot::after{background:Highlight;border-color:HighlightText}
+  #story .ghost{background:Highlight;outline:2px solid Highlight}
+  #story button.scanned,#story button:focus-visible{outline:3px solid Highlight!important;outline-offset:2px}
+}
