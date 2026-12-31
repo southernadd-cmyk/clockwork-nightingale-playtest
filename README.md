@@ -22,6 +22,10 @@
 3. Arrange the other birds so all beats are covered without overlap. You can move a bird again, send it away, ask for a hint or listen to the current chorus. Later gardens include spare birds and looping beats.
 4. Completing a chorus plays the arrangement using the real bird recordings and lets you progress towards the next part of the clockmaker's story. Finished choruses can be replayed.
 
+## Expert choruses
+
+Optional **Expert choruses** on the main menu opens four 18-beat window puzzles: First light, After the rain, Tangled refrain and Before sunrise. Each mixes fixed woodpigeon beats, a different spare bird and a looping score. Every puzzle has one solver-verified solution that requires wrapping a song across beat 18 and beat 1. Hints, undo, cancellation and listening work as before. Expert completion and unfinished arrangements save separately for each player; they never change the original 24-chorus story, bird discoveries or ending.
+
 ## Switch controls and accessibility
 
 - **One switch:** wait for the highlight, then press your switch to choose.

@@ -20,6 +20,14 @@ console.log(JSON.stringify(puzzles.map(p=>{
   return {birds:p.birds.length,wrong,right:order.map(b=>[birds[b].name,right[b]+1])};
 })))"""], cwd=ROOT, text=True, encoding='utf8'))
 
+EXPERTS = json.loads(subprocess.check_output(['node', '-e', """
+const {experts,birds,solve,spots}=require('./story.js');
+console.log(JSON.stringify(experts.map(p=>{
+ const right=solve(p)[0];let wrong=null;
+ for(const b of p.birds)for(const o of spots(p,{},b))if(!wrong&&!solve(p,{[b]:o}).length)wrong=[birds[b].name,o+1];
+ return {name:p.name,wrong,right:Object.entries(right).map(([b,o])=>[birds[b].name,o+1])};
+})))"""], cwd=ROOT, text=True, encoding='utf8'))
+
 CHECK = """()=>{
   const d=document.querySelector('#story'),bad=[];
   const box=e=>e.getBoundingClientRect(),seen=e=>box(e).height&&getComputedStyle(e).visibility==='visible';
@@ -122,6 +130,35 @@ WALK = """async songs=>{
 }""" % CHECK
 
 
+EXPERT_WALK = """async songs=>{
+ const check=%s,d=document.querySelector('#story'),bad=[];
+ const look=where=>{for(const x of check())bad.push(where+': '+x);};
+ const press=label=>{const b=[...d.querySelectorAll('button')].find(b=>(b.dataset.note||b.textContent).startsWith(label));if(!b)throw Error('No '+label+' in '+d.innerText);b.click();};
+ const beat=n=>{const b=d.querySelector('.spot[data-note="Beat '+n+'"]');if(!b)throw Error('No beat '+n);b.click();};
+ const need=(ok,why)=>{if(!ok)throw Error(why);};
+ const key=Object.keys(localStorage).find(k=>k.endsWith(':story-v3')),before=localStorage.getItem(key);
+ press('Expert choruses');look('expert menu');
+ for(const [i,song] of songs.entries()){
+  press(song.name);look(song.name+' start');
+  need(d.querySelector('header').textContent.startsWith('Expert '+(i+1)+' of 4'),'Wrong expert');
+  need(d.querySelectorAll('.beat').length===18,'Wrong score');
+  const [bird,at]=song.wrong;press(bird);beat(at);press('Hint');look(song.name+' wrong hint');
+  need(d.querySelector('.line').textContent.includes('cannot stay where it is'),'Bad expert hint');
+  press(bird);press('Send it away');
+  for(const [bird,at] of song.right){press(bird);look(song.name+' '+bird);beat(at);}
+  const save=JSON.parse(localStorage.getItem(key+':expert-v1'));
+  need(save.solved[i]===true,'Expert not saved before performance');
+  for(let t=0;d.querySelector('.listening');t++){if(t>1000)throw Error('Performance stuck');await new Promise(r=>setTimeout(r,200));}
+  look(song.name+' win');need(d.querySelector('.line').textContent.includes('Expert chorus complete'),'No expert result');
+  press('Expert choruses');look(song.name+' shelf');
+ }
+ need(d.querySelector('header').textContent==='4 of 4 expert choruses sung','Wrong expert tally');
+ need(localStorage.getItem(key)===before,'Expert play changed completed story save');
+ press('Main menu');look('title after expert');need(d.querySelector('.line').textContent.includes('24 of 24'),'Story tally changed');
+ return bad;
+}""" % CHECK
+
+
 def layout(browser, size):
     width, height = map(int, size.split('x'))
     page = browser.new_page(viewport=dict(width=width, height=height), reduced_motion='reduce')
@@ -134,6 +171,11 @@ def layout(browser, size):
     bad = page.evaluate(WALK, SONGS)
     page.reload()
     assert '24 of 24' in page.locator('#story .line').inner_text()
+    bad += page.evaluate(EXPERT_WALK, EXPERTS)
+    page.reload()
+    assert '24 of 24' in page.locator('#story .line').inner_text()
+    page.locator('#story footer button',has_text='Expert choruses').click()
+    assert '4 of 4' in page.locator('#story header').inner_text()
     assert not errors, errors
     assert not bad, '\n'.join(bad)
 
@@ -159,6 +201,12 @@ def switches(browser):
                 return key('Enter')
             key('Space')
         raise AssertionError('Could not reach ' + label)
+    choose('Expert choruses')
+    choose(EXPERTS[0]['name'])
+    first_bird, first_beat = EXPERTS[0]['right'][0]
+    choose(first_bird); choose('Beat ' + str(first_beat))
+    game.locator('#story button.out').wait_for()
+    choose('Menu'); choose('Main menu')
     choose('Start Story')
     n = 0
     for bird, beat in SONGS[0]['right']:
@@ -183,6 +231,12 @@ def switches(browser):
     bird, beat = SONGS[2]['right'][0]
     wait_for(bird); wait_for('Beat ' + str(beat))
     game.locator('#story button.out').wait_for()
+    wait_for('Menu'); wait_for('Main menu')
+    wait_for('Expert choruses'); wait_for(EXPERTS[0]['name'])
+    game.locator('#story button.out',has_text=first_bird).wait_for()
+    bird, beat = EXPERTS[0]['right'][1]
+    wait_for(bird); wait_for('Beat ' + str(beat))
+    assert game.locator('#story button.out').count() == 2
 
 
 def birds(browser):

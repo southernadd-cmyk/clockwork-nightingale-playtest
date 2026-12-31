@@ -61,3 +61,25 @@ for(const p of puzzles){
   const [a,b]=p.birds;
   assert.equal(restore(p,{[a]:0,[b]:0}),null);
 }
+
+// Expert scores are separate from the story; every solution needs a wrapped song.
+const {experts,sung}=require('./story.js');
+assert.equal(experts.length,4);
+assert.equal(puzzles.length,24,'Story length stays unchanged');
+const omitted=new Set();
+for(const p of experts){
+  const answers=solve(p,{},2);
+  assert.equal(answers.length,1,p.name+' must have exactly one solution');
+  const ans=answers[0],spare=p.birds.filter(b=>ans[b]===undefined);
+  assert.equal(spare.length,1);omitted.add(spare[0]);
+  assert.ok(p.pigeon.length&&p.round);
+  assert.ok(Object.entries(ans).some(([b,o])=>sung(p,b,o).some(i=>i<o)),p.name+' must require a wrapped song');
+  const rate=guess(p);
+  assert.ok(rate<.0025,p.name+' is too easy by random legal moves');
+  for(const b of p.birds)for(const o of spots(p,{},b)){
+    if(!solve(p,{[b]:o}).length)assert.equal(advice(p,{[b]:o}).move,b,p.name+' bad hint');
+  }
+  console.log(p.name+': unique solution; '+(rate*100).toFixed(3)+'% random success');
+}
+assert.equal(omitted.size,experts.length,'Every expert chorus has a different spare bird');
+require('./story.session.test.cjs');
