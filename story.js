@@ -312,7 +312,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     return left+'. '+(spare?spare.trim():(w===1?'1 bird is':w+' birds are')+' waiting.');
   }
   function board(line){
-    stage.className='playing'+(p.round?' round':'');scene(p.place,p.n);
+    stage.className='playing'+(p.round?' round':'');stage.style.setProperty('--seats',p.birds.length);scene(p.place,p.n);
     get('header').textContent='Chorus '+(index+1)+' of '+puzzles.length+(saved?'':' · Not saved on this device');
     get('h2').textContent=places[p.place].name;get('.line').textContent=line;
   }
@@ -323,13 +323,16 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       for(const [k,v] of [['--col',i+1],['--col2',i%half+1],['--row2',row(i)+1]])e.style.setProperty(k,v);
     };
     box.replaceChildren();box.style.setProperty('--beats',p.beats);box.style.setProperty('--half',half);
+    box.dataset.progress=(cells.filter(Boolean).length)+' / '+p.beats+' beats filled';
     cells.forEach((b,i)=>{
-      const c=el('span','beat'+(b?' full':''));put(c,i);
+      const c=el('span','beat'+(b?' full':'')+(p.pigeon.includes(i)?' fixed':''));put(c,i);
+      c.dataset.number=i+1;
+      c.title='Beat '+(i+1)+': '+(b?birds[b].name:'empty')+(p.pigeon.includes(i)?' (fixed)':'');
       if(b){c.style.setProperty('--bird',birds[b].colour);c.append(portrait(b));}
       box.append(c);
     });
     box.setAttribute('role',held?'group':'img');
-    box.setAttribute('aria-label',held?'Beats':cells.map((b,i)=>(i+1)+' '+(b?birds[b].name:'empty')).join(', '));
+    box.setAttribute('aria-label',held?'Beats':cells.map((b,i)=>(i+1)+' '+(b?birds[b].name:'empty')+(p.pigeon.includes(i)?' (fixed)':'')).join(', '));
     if(!held)return;
     for(const o of spots(p,at,held)){
       const b=el('button','spot');b.type='button';put(b,o);b.style.setProperty('--bird',birds[held].colour);

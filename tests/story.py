@@ -32,6 +32,15 @@ CHECK = """()=>{
     if(Math.min(p.bottom,q.bottom)>Math.max(p.top,q.top)+2&&Math.min(p.right,q.right)>Math.max(p.left,q.left)+2)
       bad.push('overlap '+(a.textContent||a.className)+' / '+(b.textContent||b.className));}
   for(const e of d.querySelectorAll('.spot'))if(box(e).width<24)bad.push('small beat '+box(e).width);
+  // The score rail labels must reflect the actual occupied beats, not a decorative meter.
+  const score=d.querySelector('.score'), beats=[...score.querySelectorAll('.beat')];
+  if(beats.length&&seen(score)){
+    if(score.dataset.progress!==beats.filter(b=>b.classList.contains('full')).length+' / '+beats.length+' beats filled')bad.push('score progress disagrees with board');
+    for(const [i,beat] of beats.entries()){
+      if(beat.dataset.number!==String(i+1))bad.push('wrong beat label');
+      if(beat.classList.contains('fixed')&&(!beat.title.includes('woodpigeon')&&!beat.title.includes('Woodpigeon')||!beat.title.includes('(fixed)')))bad.push('fixed beat not labelled');
+    }
+  }
   // Every beat of a preview has to sit exactly on a silent beat.
   const silent=[...d.querySelectorAll('.beat:not(.full)')].map(box);
   for(const spot of d.querySelectorAll('.spot')){
