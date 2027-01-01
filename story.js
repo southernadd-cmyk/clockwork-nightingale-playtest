@@ -222,7 +222,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   const stage=document.createElement('main');
   stage.id='story';stage.hidden=true;stage.tabIndex=-1;
   stage.setAttribute('aria-labelledby','story-title');
-  stage.innerHTML='<article><header></header><h2 id="story-title"></h2><p class="line" aria-live="polite"></p><div class="sky"></div><div class="score"></div><footer></footer></article>';
+  stage.innerHTML='<article><header></header><h2 id="story-title"></h2><p class="line" aria-live="polite"></p><div class="sky"></div><div class="score"></div><footer></footer></article><p id="story-scan-status" class="sr" role="status" aria-live="polite" aria-atomic="true"></p>';
   document.body.append(stage);
   const get=selector=>stage.querySelector(selector);
 
@@ -295,25 +295,26 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
   const portrait=id=>{const i=el('img');i.decoding='sync';i.src='art/perch/'+id+'.webp';i.alt='';i.draggable=false;return i;};
   const pictures=Object.keys(birds).map(portrait); // loaded early, so no bird blinks in
+  const spoken=b=>[...birds[b].song].map(c=>c==='x'?'sing':'rest').join(', ');
   const rhythm=b=>{
     const r=el('span','rhythm');r.style.setProperty('--bird',birds[b].colour);
+    r.setAttribute('role','img');r.setAttribute('aria-label','Song pattern: '+spoken(b));
     for(const c of birds[b].song)r.append(el('i',c==='x'?'sing':''));
     return r;
   };
-  const spoken=b=>[...birds[b].song].map(c=>c==='x'?'sing':'rest').join(', ');
 
   function button(label,act,{bird,small,rule,id}={}){
     const b=el('button',small?'utility':bird?'bird':'');b.type='button';if(id)b.id=id;
     if(bird){b.append(portrait(bird));b.classList.toggle('out',at[bird]!==undefined);}
     b.append(el('span','',label));
-    if(bird)b.append(rhythm(bird));
-    if(rule){b.append(el('small','',rule));b.dataset.note=label+'. '+spoken(bird)+'. '+rule;}
+    if(bird){const pattern=rhythm(bird);pattern.setAttribute('aria-hidden','true');b.append(pattern);}
+    if(rule){b.append(el('small','',rule));b.dataset.note=label+'. Song pattern: '+spoken(bird)+'. '+rule;b.setAttribute('aria-label',b.dataset.note);}
     b.onclick=act;get('footer').append(b);return b;
   }
   function finish(line,first){
     focus(first);
     if(first.classList.contains('scanned'))stage.focus({preventScroll:true});
-    say(line+' '+(first.dataset.note||first.textContent));
+    say(line+' '+(first.getAttribute('aria-label')||first.dataset.note||first.textContent));
   }
   function page(kind,header,title,line,buttons,bird=null,sing=false){
     run++;stop();roost?.stop();held=null;
@@ -363,7 +364,9 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     if(!held)return;
     for(const o of spots(p,at,held)){
       const b=el('button','spot');b.type='button';put(b,o);b.style.setProperty('--bird',birds[held].colour);
-      b.dataset.note='Beat '+(o+1);b.setAttribute('aria-label','Beat '+(o+1));
+      b.dataset.note='Beat '+(o+1);
+      const singing=sung(p,held,o).map(i=>i+1);
+      b.setAttribute('aria-label',b.dataset.note+'. Sings on '+(singing.length===1?'beat ':'beats ')+singing.join(', ')+'.');
       // The preview shows every beat this bird would take, round the end if need be.
       for(const i of sung(p,held,o)){const g=el('i','ghost');g.style.setProperty('--step',i-o);g.style.setProperty('--step2',i%half-o%half);g.style.setProperty('--down',row(i)-row(o));b.append(g);}
       b.onclick=()=>place(o);box.append(b);
@@ -412,6 +415,8 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   }
   function ready(line=state()){
     run++;stop();held=null;board(line);score();get('footer').replaceChildren();
+    // Waiting birds stay first so a player can keep placing birds with fewer
+    // scan steps; the highlight resets to the next waiting bird after a move.
     for(const b of [...loose(),...p.birds.filter(b=>at[b]!==undefined)])
       button(birds[b].name,()=>lift(b),{bird:b,rule:at[b]===undefined?'Waiting':'Comes in on '+(at[b]+1)});
     button('Listen',()=>chorus(false),{small:true});
@@ -586,5 +591,5 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     event.preventDefault();
     if(held)cancel();else menu();
   });
-  return ()=>{collection.inert=true;stage.hidden=false;menu();};
+  return ()=>{collection.inert=true;collection.setAttribute('aria-hidden','true');stage.hidden=false;menu();};
 }

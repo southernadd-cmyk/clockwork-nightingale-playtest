@@ -239,6 +239,71 @@ def switches(browser):
     assert game.locator('#story button.out').count() == 2
 
 
+
+def accessibility(browser):
+    page = browser.new_page(viewport=dict(width=1100, height=720), reduced_motion='reduce')
+    page.set_default_timeout(15000)
+    serve(page, 'https://garden.test/')
+    # Capture calls to the actual Hub speech interface, not audible speech.
+    page.add_init_script("""if(window===window.parent){
+      window.spoken=[];window.closedGame=false;
+      window.SwitchHubSpeech={speak(game,text,done){window.spoken.push(text);done();return true;}};
+      addEventListener('message',e=>{if(e.data?.action==='closeApp')window.closedGame=true;});
+    }""")
+    page.goto('https://garden.test/index.html')
+    page.evaluate("""localStorage.setItem('narbe-scan-settings',JSON.stringify({autoScan:false}));
+       localStorage.setItem('narbe-voice-settings',JSON.stringify({ttsEnabled:false}));""")
+    page.goto('https://garden.test/switch/')
+    game=page.frames[-1]
+    game.locator('#story.title-screen').wait_for()
+    region=game.locator('#story-scan-status')
+    def key(k):
+        page.wait_for_timeout(90);page.keyboard.press(k)
+    def choose(label):
+        for _ in range(40):
+            lit=game.locator('#story .scanned')
+            if lit.count() and (lit.get_attribute('data-note') or lit.inner_text()).startswith(label):
+                key('Enter');return
+            key('Space')
+        raise AssertionError('Could not reach ' + label)
+    def check(label):
+        assert region.text_content().startswith(label), region.text_content()
+    ax=game.locator('body').aria_snapshot()
+    assert 'Start Story' in ax and 'Make a call' not in ax and 'Select highlighted' not in ax, ax
+    check('Start Story')
+    key('Space');check('Choose a chorus · 2 of 5')
+    key('Space');check('Expert choruses · 3 of 5')
+    assert not page.evaluate('window.spoken'), 'Speech off must stay silent'
+    assert game.locator('html').get_attribute('data-last-spoken')=='Expert choruses'
+    choose('Start Story')
+    check('Great tit. Song pattern: sing, rest, sing. Waiting')
+    ax=game.locator('#story').aria_snapshot()
+    assert 'Great tit. Song pattern: sing, rest, sing. Waiting' in ax, ax
+    choose('Chaffinch')
+    check('Beat 1. Sings on beats 1, 2, 4.')
+    assert game.locator('#story .rhythm').get_attribute('aria-label')=='Song pattern: sing, sing, rest, sing'
+    choose('Beat 1')
+    check('Great tit. Song pattern: sing, rest, sing. Waiting')
+    choose('Great tit');choose('Beat 3')
+    # Preserve the established waiting-first behaviour, announce its new focus
+    # and keep all existing beat selection and undo semantics unchanged.
+    check('Dunnock. Song pattern: sing, sing. Waiting')
+    assert game.locator('#story .scanned').inner_text().startswith('Dunnock')
+    assert 'Great tit. Song pattern: sing, rest, sing. Comes in on 3' in game.locator('#story').aria_snapshot()
+    choose('Menu');choose('Main menu')
+    choose('Exit to Hub')
+    page.wait_for_function('window.closedGame')    # Exit must use Hub return bridge
+    page.evaluate("""localStorage.setItem('narbe-voice-settings',JSON.stringify({ttsEnabled:true}))""")
+    page.reload();game=page.frames[-1];region=game.locator('#story-scan-status')
+    game.locator('#story.title-screen').wait_for()
+    key('Space');check('Choose a chorus')
+    assert 'Choose a chorus' in page.evaluate('window.spoken'), 'Enabled Hub speech must still run'
+    choose('Continue Story')
+    check('Dunnock. Song pattern: sing, sing. Waiting')
+    assert any('Dunnock. Song pattern: sing, sing. Waiting' in t for t in page.evaluate('window.spoken'))
+    page.close()
+
+
 def birds(browser):
     page = browser.new_page(reduced_motion='no-preference')
     page.set_default_timeout(40000)
@@ -348,6 +413,6 @@ with sync_playwright() as p:
     mode = sys.argv[1]
     gl = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] if mode == 'birds' else ['--disable-webgl']
     b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM'), args=['--mute-audio', *gl])
-    {'layout': lambda: layout(b, sys.argv[2]), 'switches': lambda: switches(b), 'birds': lambda: birds(b), 'sound': lambda: sound(b)}[mode]()
+    {'layout': lambda: layout(b, sys.argv[2]), 'switches': lambda: switches(b), 'accessibility': lambda: accessibility(b), 'birds': lambda: birds(b), 'sound': lambda: sound(b)}[mode]()
     b.close()
     print('PASS', *sys.argv[1:])
