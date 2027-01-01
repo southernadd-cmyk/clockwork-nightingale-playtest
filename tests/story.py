@@ -384,8 +384,8 @@ def birds(browser):
 
 # Measures with the browser's own filters, separately from the game's sums.
 LEVELS = """async ids=>{
-  const html=await (await fetch('/index.html')).text(), at=html.indexOf('const LOUD=');
-  const game=new Function(html.slice(at,html.indexOf('async function loadRecording',at))+';return {loudness,gainFor,evenOut}')();
+  const engine=await (await fetch('/engine.js')).text(), at=engine.indexOf('const LOUD=');
+  const game=new Function(engine.slice(at,engine.indexOf('async function loadRecording',at))+';return {loudness,gainFor,evenOut}')();
   const bytes=async f=>(await fetch('/'+f)).arrayBuffer(), out={};
   for(const id of ids){
     let data;
@@ -417,8 +417,8 @@ def sound(browser):
     page = browser.new_page()
     serve(page, 'https://garden.test/')
     page.goto('https://garden.test/README.md')
-    html = (ROOT / 'index.html').read_text(encoding='utf8')
-    ids = [b['id'] for b in json.loads(re.search(r'const roster=(\[.*?\]);', html, re.S)[1])]
+    engine = (ROOT / 'engine.js').read_text(encoding='utf8')
+    ids = [b['id'] for b in json.loads(re.search(r'const roster=(\[.*?\]);', engine, re.S)[1])]
     levels = page.evaluate(LEVELS, ids)
     assert len(levels) == 18
     for i, part in enumerate(['whole recording', 'one beat', 'two beats']):

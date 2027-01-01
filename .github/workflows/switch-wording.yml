@@ -19,7 +19,16 @@ jobs:
           import { execFileSync } from 'node:child_process';
           import { tmpdir } from 'node:os';
           import { join } from 'node:path';
+          import { createHash } from 'node:crypto';
           const html = readFileSync('index.html', 'utf8');
+          const engine = readFileSync('engine.js', 'utf8');
+          const fingerprint = createHash('sha256').update(engine).digest('hex').slice(0, 16);
+          const asset = 'engine.js?v=' + fingerprint;
+          assert.ok(html.includes(`<link rel="preload" as="script" href="${asset}">`), 'Update the engine preload fingerprint');
+          assert.ok(html.includes(`<script src="${asset}"></script>`), 'Update the engine script fingerprint');
+          assert.equal((html.match(/<script src="engine\.js\?v=/g) || []).length, 1, 'Engine must load exactly once');
+          execFileSync(process.execPath, ['--check', 'engine.js'], { stdio: 'inherit' });
+          const source = html + '\n' + engine;
           const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
             .filter(match => !/\bsrc\s*=/.test(match[1]) && (!/\btype\s*=/.test(match[1]) || /\btype\s*=\s*["']module["']/.test(match[1])));
           assert.ok(scripts.length > 0, 'Expected the inline game script');
@@ -30,9 +39,9 @@ jobs:
               writeFileSync(file, match[2]);
               execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
             });
-            assert.match(html, /Wait until your choice lights up, then press your switch to choose it/);
-            assert.match(html, /Keyboard: Tab moves focus, Shift\+Tab moves back, Enter or Space activates/);
-            const switchHelp = html.match(/['"]([^'"]*Wait until your choice lights up[^'"]*)['"]/);
+            assert.match(source, /Wait until your choice lights up, then press your switch to choose it/);
+            assert.match(source, /Keyboard: Tab moves focus, Shift\+Tab moves back, Enter or Space activates/);
+            const switchHelp = source.match(/['"]([^'"]*Wait until your choice lights up[^'"]*)['"]/);
             assert.ok(switchHelp, 'Expected switch-mode instructions');
             assert.doesNotMatch(switchHelp[1], /\b(?:Space|Enter|Tab|keyboard)\b/i);
             // The one-switch scan never stops on the on-screen scan buttons, so the
