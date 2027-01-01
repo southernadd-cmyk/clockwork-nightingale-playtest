@@ -36,7 +36,7 @@ Optional **Expert choruses** on the main menu opens four 18-beat window puzzles:
 
 ## Development
 
-Run `node story.session.test.cjs` for a simulated save, cancellation, undo and profile check. Choruses are one line each in `story.js`. `node story.test.cjs` solves every one, prints the answers, and works out the exact chance of solving it by random legal moves. `story.css` provides the illustrated conductor’s desk, numbered score and responsive layout; `index.html` provides the game shell and shared scanner integration.
+Run `node story.session.test.cjs` for a simulated save, cancellation, undo and profile check. Choruses are one line each in `story.js`. `node story.test.cjs` solves every one, prints the answers, and works out the exact chance of solving it by random legal moves. `story.css` provides the illustrated conductor’s desk, numbered score and responsive layout; `index.html` provides the game shell; `engine.js` contains the existing bundled rendering and shared scanner integration. The engine is fetched as a separate versioned file so it can be cached independently of the profile-specific page. After editing `engine.js`, update both `engine.js?v=…` references in `index.html` (first 16 lowercase hex characters of its SHA-256); CI checks the fingerprint and script syntax.
 
 ## Licence
 
