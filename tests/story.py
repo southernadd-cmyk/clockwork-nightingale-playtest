@@ -373,6 +373,10 @@ def birds(browser):
     page.locator('#story button', has_text='Chorus 24').click()
     page.locator(canvas).evaluate("c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
     page.locator('#story .sky > img').first.wait_for()
+    # A solved score now opens the saved-performance view, not an empty puzzle.
+    page.locator('#story button', has_text='Listen to saved chorus').click()
+    page.locator('#story button', has_text='Stop listening').click()
+    page.locator('#story button', has_text='Solve again').click()
     play(SONGS[23])
     page.locator('#story button', has_text='Next').or_(page.locator('#story button', has_text='Hear it again')).first.wait_for()
     assert not errors, errors
