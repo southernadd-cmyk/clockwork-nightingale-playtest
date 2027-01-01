@@ -98,16 +98,22 @@ const DawnChorus = (() => {
     return {move:placed.find(b=>solve(p,without(b)).length)||placed.find(b=>at[b]!==answer[b])};
   }
   // Restore legal moves, including dead ends that the player may want to undo.
-  function restore(p,raw){
+  function validate(p,raw){
     if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
     const at={};
     for(const [b,o] of Object.entries(raw)){
       if(!p.birds.includes(b)||!spots(p,at,b).includes(o))return null;
       at[b]=o;
     }
-    return full(p,at)?null:at;
+    return at;
   }
-  return {birds,places,puzzles,experts,sung,strip,spots,full,solve,advice,restore};
+  const restore=(p,raw)=>{const at=validate(p,raw);return at&&!full(p,at)?at:null;};
+  // An archive is not a hint: it must be the complete, legal score the player saved.
+  const restoreComplete=(p,raw)=>{
+    const at=validate(p,raw);
+    return at&&full(p,at)&&p.birds.length-Object.keys(at).length===p.spare?at:null;
+  };
+  return {birds,places,puzzles,experts,sung,strip,spots,full,solve,advice,restore,restoreComplete};
 })();
 if(typeof module!=='undefined')module.exports=DawnChorus;
 
@@ -227,9 +233,10 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   const get=selector=>stage.querySelector(selector);
 
   let solved=puzzles.map(()=>false), met=[], last=0, index=0, p=puzzles[0], at={}, held=null, run=0, saved=false;
-  const drafts={},expertDrafts={},expertKey=key&&key+':expert-v1';
-  let expertMode=false,expertSolved=experts.map(()=>false),expertSaved=false,before=null;
+  const drafts={},expertDrafts={},archive={},expertArchive={},expertKey=key&&key+':expert-v1';
+  let expertMode=false,expertSolved=experts.map(()=>false),expertSaved=false,before=null,completion=null;
   const activeDrafts=()=>expertMode?expertDrafts:drafts;
+  const activeArchive=()=>expertMode?expertArchive:archive;
   const activePuzzles=()=>expertMode?experts:puzzles;
   const progressTitle=()=>expertMode?'Expert '+(index+1)+' of '+experts.length:'Chorus '+(index+1)+' of '+puzzles.length;
   const puzzleTitle=()=>expertMode?p.name:places[p.place].name;
@@ -242,6 +249,8 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       puzzles.forEach((q,i)=>{
         const d=data.drafts?.[i], current=DawnChorus.restore(q,d?.at);
         if(current)drafts[i]={at:current,undo:DawnChorus.restore(q,d.undo)};
+        const finished=solved[i]&&DawnChorus.restoreComplete(q,data.archive?.[i]);
+        if(finished)archive[i]=finished;
       });
     }
     saved=!!key;
@@ -253,16 +262,18 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       experts.forEach((q,i)=>{
         const d=data.drafts?.[i],current=DawnChorus.restore(q,d?.at);
         if(current)expertDrafts[i]={at:current,undo:DawnChorus.restore(q,d.undo)};
+        const finished=expertSolved[i]&&DawnChorus.restoreComplete(q,data.archive?.[i]);
+        if(finished)expertArchive[i]=finished;
       });
     }
     expertSaved=!!expertKey;
   }catch{}
   function save(){
     if(expertMode){
-      try{if(expertKey)localStorage.setItem(expertKey,JSON.stringify({solved:expertSolved,drafts:expertDrafts}));}catch{expertSaved=false;}
+      try{if(expertKey)localStorage.setItem(expertKey,JSON.stringify({solved:expertSolved,drafts:expertDrafts,archive:expertArchive}));}catch{expertSaved=false;}
       return;
     }
-    try{if(key)localStorage.setItem(key,JSON.stringify({solved,met,last,drafts}));}catch{saved=false;}
+    try{if(key)localStorage.setItem(key,JSON.stringify({solved,met,last,drafts,archive}));}catch{saved=false;}
   }
   const count=()=>solved.filter(Boolean).length;
   const low=b=>birds[b].name.toLowerCase();
@@ -406,7 +417,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   }
   function open(i,mode=expertMode){
     expertMode=mode;index=i;if(!expertMode)last=i;
-    const list=activePuzzles(),draft=activeDrafts()[i];p=list[i];at={...draft?.at};before=null;held=null;save();
+    const list=activePuzzles(),draft=activeDrafts()[i];p=list[i];at={...draft?.at};before=null;held=null;completion=null;save();
     if(list[i+1])new Image().src=painting(list[i+1].place,list[i+1].n); // ready for the next one
     stage.className='playing';perch();
     if(expertMode)return ready(state()+' The beats go round in a loop: after beat '+p.beats+' comes beat 1.');
@@ -451,18 +462,35 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     const b=held;at[b]=o;held=null;
     roost?.arrive(b,p.birds.indexOf(b),still());painted();
     if(full(p,at)){
-      // Award the expert result before the optional performance so a reload
-      // or leaving while the birds sing cannot lose the solved score.
-      if(expertMode){expertSolved[index]=true;delete expertDrafts[index];save();}
+      // Save the player's actual arrangement and award completion before audio.
+      // Reloading or leaving during the performance must not lose the score.
+      complete();
       score();chorus(true);return;
     }
     if(before[b]!==o)remember(before);
     ready();solo(b);
   }
-  async function chorus(won){
+  function complete(){
+    const arrangement=DawnChorus.restoreComplete(p,at);
+    if(!arrangement)return;
+    activeArchive()[index]=arrangement;
+    delete activeDrafts()[index];before=null;
+    if(expertMode)expertSolved[index]=true;
+    else{
+      const first=!solved[index];solved[index]=true;
+      const fresh=[...p.birds,...(p.pigeon.length?['woodpigeon']:[])].filter(b=>!met.includes(b)&&(b==='woodpigeon'||at[b]!==undefined)).at(-1);
+      met.push(...p.birds.filter(b=>!met.includes(b)));
+      if(p.pigeon.length&&!met.includes('woodpigeon'))met.push('woodpigeon');
+      completion={fresh,finished:first&&puzzles.every((q,i)=>q.place!==p.place||solved[i])};
+    }
+    save();
+  }
+  async function chorus(won,replaying=false){
     run++;stop();const own=run;
     board(won?'Every beat is filled.':'Listen for the empty beats.');score();
-    get('footer').replaceChildren(el('span','listening','Listen'));focus(stage);
+    get('footer').replaceChildren(el('span','listening','Listen'));
+    if(replaying){const stopButton=button('Stop listening',review,{small:true});finish('Listening to your saved chorus.',stopButton);}
+    else focus(stage);
     const wait=ms=>new Promise(go=>setTimeout(()=>{if(own===run)go();},ms));
     if(won)for(let i=0;roost&&i<40&&!roost.settled();i++)await wait(120);
     const starts=p.pigeon.map(i=>[i,1,'woodpigeon']);
@@ -480,11 +508,10 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     }
     marks.forEach(m=>m.classList.remove('now'));
     for(const b of cast){roost?.sing(b,false);get('.sky [data-bird='+b+']')?.classList.remove('singing');}
-    if(won)win();else ready();
+    if(replaying)review();else if(won)win();else ready();
   }
   function win(){
     if(expertMode){
-      delete expertDrafts[index];before=null;expertSolved[index]=true;save();
       const quiet=loose(),line='Expert chorus complete. '+(quiet.length?'The '+low(quiet[0])+' was the spare bird. ':'')+'Nobody sang over anybody.';
       board(line);get('footer').replaceChildren();
       button('Expert choruses',expertShelf);
@@ -492,17 +519,11 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       button('Main menu',menu,{small:true});
       finish(line,get('footer').firstChild);return;
     }
-    delete drafts[index];before=null;
-    const first=!solved[index];solved[index]=true;
-    // A newly met bird gets a true fact and its whole recording.
-    const fresh=[...p.birds,...(p.pigeon.length?['woodpigeon']:[])].filter(b=>!met.includes(b)&&(b==='woodpigeon'||at[b]!==undefined)).at(-1);
-    met.push(...p.birds.filter(b=>!met.includes(b)));
-    if(p.pigeon.length&&!met.includes('woodpigeon'))met.push('woodpigeon');
-    save();
+    // Only a newly completed story arrangement can reveal a new fact or letter.
+    const {fresh,finished}=completion||{};completion=null;
     const quiet=loose();
     const line=fresh?birds[fresh].fact:quiet.length?'You did not need the '+low(quiet[0])+'. Nobody sang over anybody.':'Nobody sang over anybody. That is a dawn chorus.';
     board(line);get('footer').replaceChildren();
-    const finished=first&&puzzles.every((q,i)=>q.place!==p.place||solved[i]);
     if(finished&&p.place<3)button('Read the clockmaker’s note',()=>letter(p.place));
     else if(finished)button('Listen at the window',ending);
     else button('Next chorus',forward);
@@ -544,17 +565,35 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       ...(Object.keys(at).length&&(!expertMode||!full(p,at))?[['Start again',()=>{delete work[index];open(index);}]]:[]),
       ...(expertMode?(full(p,at)?[]:[['Expert choruses',expertShelf]]):[['Choose a chorus',()=>shelf(p.place)]]),['Main menu',menu]]);
   }
+  // Selecting a solved score opens a read-only performance page. The unfinished
+  // draft (if any) is separate; listening neither advances nor rewrites progress.
+  function selectScore(i,mode){
+    expertMode=mode;
+    if(!activeArchive()[i])return open(i,mode);
+    index=i;p=activePuzzles()[i];at={...activeArchive()[i]};held=null;before=null;completion=null;
+    stage.className='playing';perch();review();
+  }
+  function review(){
+    run++;stop();held=null;
+    for(const b of [...p.birds,'woodpigeon']){roost?.sing(b,false);get('.sky [data-bird='+b+']')?.classList.toggle('singing',false);}
+    const line='Your saved chorus. Listen to the birds as you arranged them, or try the puzzle again.';
+    board(line);score();get('footer').replaceChildren();
+    button('Listen to saved chorus',()=>chorus(true,true));
+    button(activeDrafts()[index]?'Resume puzzle':'Solve again',()=>open(index,expertMode),{small:true});
+    button('Back',()=>expertMode?expertShelf():shelf(p.place),{small:true});
+    finish(line,get('footer').firstChild);
+  }
   function shelf(place){
     expertMode=false;scene(place);
     page('page shelf',count()+' of '+puzzles.length+' choruses sung',places[place].name,places[place].idea,[
-      ...puzzles.flatMap((q,i)=>q.place===place?[['Chorus '+(i+1)+(solved[i]?' ✓':''),()=>open(i,false)]]:[]),
+      ...puzzles.flatMap((q,i)=>q.place===place?[['Chorus '+(i+1)+(archive[i]?' ✓ · Saved':solved[i]?' ✓':''),()=>selectScore(i,false)]]:[]),
       ['Next garden',()=>shelf((place+1)%places.length),true],['Main menu',menu,true]]);
   }
   function expertShelf(){
     expertMode=true;scene(3,1);
     page('page shelf',expertSolved.filter(Boolean).length+' of '+experts.length+' expert choruses sung',
       'Expert choruses','One spare bird, fixed woodpigeon beats and songs that loop. No time limits.',[
-      ...experts.map((q,i)=>[q.name+(expertSolved[i]?' ✓':expertDrafts[i]&&Object.keys(expertDrafts[i].at).length?' · Resume':''),()=>open(i,true)]),
+      ...experts.map((q,i)=>[q.name+(expertArchive[i]?' ✓ · Saved':expertSolved[i]?' ✓':expertDrafts[i]&&Object.keys(expertDrafts[i].at).length?' · Resume':''),()=>selectScore(i,true)]),
       ['Main menu',menu,true]]);
   }
   function setup(){

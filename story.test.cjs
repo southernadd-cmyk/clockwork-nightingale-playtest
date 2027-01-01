@@ -48,7 +48,7 @@ const hub=require('./hub.config.json');
 assert(hub.title.length<=80&&hub.description.length<=200,'Hub description has '+hub.description.length+' characters');
 console.log('All 24 choruses can be solved');
 
-const {restore}=require('./story.js');
+const {restore,restoreComplete}=require('./story.js');
 for(const p of puzzles){
   const answer=solve(p)[0], partial={};
   for(const [b,o] of Object.entries(answer)){
@@ -56,8 +56,10 @@ for(const p of puzzles){
     partial[b]=o;
   }
   assert.equal(restore(p,answer),null);
+  for(const actual of solve(p,{},20))assert.deepEqual(restoreComplete(p,actual),actual);
+  assert.equal(restoreComplete(p,{}),null);
   for(const invalid of [null,[],{woodpigeon:0},{unknown:1},{[p.birds[0]]:p.beats},{[p.birds[0]]:'0'}])
-    assert.equal(restore(p,invalid),null);
+    {assert.equal(restore(p,invalid),null);assert.equal(restoreComplete(p,invalid),null);}
   const [a,b]=p.birds;
   assert.equal(restore(p,{[a]:0,[b]:0}),null);
 }
@@ -70,6 +72,7 @@ const omitted=new Set();
 for(const p of experts){
   const answers=solve(p,{},2);
   assert.equal(answers.length,1,p.name+' must have exactly one solution');
+  assert.deepEqual(restoreComplete(p,answers[0]),answers[0]);
   const ans=answers[0],spare=p.birds.filter(b=>ans[b]===undefined);
   assert.equal(spare.length,1);omitted.add(spare[0]);
   assert.ok(p.pigeon.length&&p.round);
