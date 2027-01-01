@@ -11,6 +11,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Verify exact offline release manifest
+        run: node tools/build-offline-release.cjs && git diff --exit-code offline-manifest.json
       - name: Verify bundled script and mode-specific instructions
         run: |
           node --input-type=module <<'NODE'
@@ -69,3 +71,17 @@ jobs:
       - run: node story.test.cjs
       - run: pip install playwright==1.51.0 && playwright install --with-deps chromium --only-shell
       - run: python tests/story.py ${{ matrix.check }}
+
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0 && playwright install --with-deps chromium --only-shell
+      - run: python tests/offline.py

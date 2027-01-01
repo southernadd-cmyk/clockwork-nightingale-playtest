@@ -4696,7 +4696,20 @@ const scanSpeeds=[1000,1500,2000,2250,3000,4000,5000];
 let scanSpeed=3000,speechOn=false;
 let memoryMode=false,memoryRevealed=false;
 try{const v=Number(localStorage.getItem('clockwork-scan-speed'));if(scanSpeeds.includes(v))scanSpeed=v;speechOn=localStorage.getItem('clockwork-speech')==='on';}catch{}
-let speechSequence=0;
+let speechSequence=0, offlineVoiceFailed=false;
+const offlineSpeech=()=>navigator.onLine===false||new URLSearchParams(location.search).get('hubOffline')==='1';
+function localDeviceVoice(){
+  try{
+    const vs=speechSynthesis.getVoices(), preferred=(voicePrefs.voiceName&&vs.find(x=>x.name===voicePrefs.voiceName))||vs[voicePrefs.voiceIndex];
+    const local=vs.filter(v=>v.localService===true);
+    return preferred?.localService===true?preferred:local.find(v=>/^en(?:[-_]|$)/i.test(v.lang))||local[0]||null;
+  }catch{return null;}
+}
+function offlineVoiceNotice(){
+  if(!offlineSpeech())return '';
+  return offlineVoiceFailed||!localDeviceVoice()?'Offline speech unavailable. Text remains available.':'Offline device voice (may vary).';
+}
+
 function speak(text,queue=false){
   document.documentElement.dataset.lastSpoken=text;
   if(!speechOn&&!queue)return;
@@ -4706,21 +4719,25 @@ function speak(text,queue=false){
   try{
     // The Hub bridge returns false when it will not speak for the game, for
     // example when Enhanced hub speech is off, so device speech must still run.
-    if(hubMode&&window.parent.SwitchHubSpeech&&typeof window.parent.SwitchHubSpeech.speak==='function'&&window.parent.SwitchHubSpeech.speak(window,text,done)===true){
+    if(!offlineSpeech()&&hubMode&&window.parent.SwitchHubSpeech&&typeof window.parent.SwitchHubSpeech.speak==='function'&&window.parent.SwitchHubSpeech.speak(window,text,done)===true){
       setTimeout(done,Math.max(1500,text.length*110));
       return;
     }
   }catch{}
   try{
-    if(!('speechSynthesis' in window)){done();return;}
+    const offline=offlineSpeech(), local=offline?localDeviceVoice():null;
+    if(!('speechSynthesis' in window)||(offline&&!local)){if(offline)offlineVoiceFailed=true;done();return;}
     if(!queue)speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
     u.rate=voicePrefs.rate;u.pitch=voicePrefs.pitch;u.volume=voicePrefs.volume;
-    try{const vs=speechSynthesis.getVoices();const v=(voicePrefs.voiceName&&vs.find(x=>x.name===voicePrefs.voiceName))||vs[voicePrefs.voiceIndex];if(v)u.voice=v;}catch{}
-    u.onend=done;u.onerror=done;
+    if(local)u.voice=local;
+    else try{const vs=speechSynthesis.getVoices();const v=(voicePrefs.voiceName&&vs.find(x=>x.name===voicePrefs.voiceName))||vs[voicePrefs.voiceIndex];if(v)u.voice=v;}catch{}
+    let finished=false, watchdog;
+    const finish=failed=>{if(finished)return;finished=true;clearTimeout(watchdog);if(offline&&id===speechSequence)offlineVoiceFailed=failed;done();};
+    u.onend=()=>finish(false);u.onerror=()=>finish(true);
     speechSynthesis.speak(u);
-    setTimeout(done,Math.max(2000,text.length*140));
-  }catch{done();}
+    watchdog=setTimeout(()=>{if(offline&&id===speechSequence){try{speechSynthesis.cancel();}catch{}}finish(true);},offline?Math.min(12000,Math.max(2000,text.length*140)):Math.max(2000,text.length*140));
+  }catch{if(offlineSpeech())offlineVoiceFailed=true;done();}
 }
 function speakAlways(text){const was=speechOn;speechOn=true;speak(text);speechOn=was;}
 window.__clockworkSay=text=>speak(text);
@@ -6256,7 +6273,7 @@ if(typeof mountStory==='function'){
     record,still,host:el=>{dismissBird();el.append(Xs);},release:()=>{if(Xs.parentElement!==home)home.prepend(Xs);},
     roost:!webglUnavailable&&wi?makeRoost({Scene:fr,Camera:vt,Sky:Er,Sun:Yi,Geometry:Wt,Attribute:Ot,Mesh:St,Material:hn,
       renderer:wi,loadBird:id=>loadBird(roster.find(b=>b.id===id)),path:flockPath,ease:smoothBird}):null,
-    stop,showBird,
+    stop,showBird,offlineVoiceNotice,
     settings:()=>[rl,speechBtn,speedBtn,Jr],
     quit:hubMode?()=>exitBtn.click():null,
     async hear(id,report){
