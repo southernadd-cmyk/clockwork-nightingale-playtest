@@ -222,7 +222,7 @@ function makeRoost({Scene,Camera,Sky,Sun,Geometry,Attribute,Mesh,Material,render
     settled:()=>[...flock.values()].every(b=>b.state==='perched'),flock};
 }
 
-function mountStory({roost,host,release,record,still,showBird,settings,quit,key,say,focus,hear,stop,recordings}) {
+function mountStory({roost,host,release,record,still,showBird,settings,quit,key,say,focus,hear,stop,recordings,offlineVoiceNotice=()=>''}) {
   const {birds,places,puzzles,experts,sung,strip,spots,full,advice}=DawnChorus, BEAT=400;
   const collection=document.querySelector('main.wrap');
   const stage=document.createElement('main');
@@ -597,7 +597,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       ['Main menu',menu,true]]);
   }
   function setup(){
-    page('page','','Settings','',[...settings().map(b=>[b.textContent,()=>{b.click();setup();}]),['Recording credits',()=>credits(0)],['Main menu',menu]]);
+    page('page','','Settings',offlineVoiceNotice(),[...settings().map(b=>[b.textContent,()=>{b.click();setup();}]),['Recording credits',()=>credits(0)],['Main menu',menu]]);
   }
   // Who recorded the birds. The licences ask for this, so it must stay easy to reach.
   function credits(n){
@@ -617,7 +617,7 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
       if(i<0)shelf(0);else open(i,false);
     };
     page('title-screen','','Dawn Chorus',
-      started?count()+' of '+puzzles.length+' choruses sung.':'The clockmaker’s bird sings over everybody. Learn how the garden takes turns.',[
+      [started?count()+' of '+puzzles.length+' choruses sung.':'The clockmaker’s bird sings over everybody. Learn how the garden takes turns.',offlineVoiceNotice()].filter(Boolean).join(' '),[
       [started?'Continue Story':'Start Story',go],
       ['Choose a chorus',()=>shelf(puzzles[last].place)],
       ['Expert choruses',expertShelf],

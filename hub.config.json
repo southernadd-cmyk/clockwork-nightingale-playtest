@@ -11,7 +11,7 @@
     "switch": true
   },
   "id": "clockwork-nightingale",
-  "image": "cover.png",
+  "image": "cover.webp",
   "launchPath": "./",
   "profileSaves": 1,
   "schemaVersion": 1,

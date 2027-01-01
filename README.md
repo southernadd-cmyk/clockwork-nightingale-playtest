@@ -38,6 +38,10 @@ Optional **Expert choruses** on the main menu opens four 18-beat window puzzles:
 
 Run `node story.session.test.cjs` for a simulated save, cancellation, undo and profile check. Choruses are one line each in `story.js`. `node story.test.cjs` solves every one, prints the answers, and works out the exact chance of solving it by random legal moves. `story.css` provides the illustrated conductor’s desk, numbered score and responsive layout; `index.html` provides the game shell; `engine.js` contains the existing bundled rendering and shared scanner integration. The engine is fetched as a separate versioned file so it can be cached independently of the profile-specific page. After editing `engine.js`, update both `engine.js?v=…` references in `index.html` (first 16 lowercase hex characters of its SHA-256); CI checks the fingerprint and script syntax.
 
+## Offline play (Switch Game Hub)
+
+The game publishes a verified runtime manifest and scoped worker for the Hub's optional downloads. Once the Hub offers Offline options, download while connected; story and expert saves stay in the existing per-player keys. Offline speech uses an available local device voice, or shows the text if unavailable, without changing the saved voice preference. After changing any runtime asset, run `node tools/build-offline-release.cjs` and commit the refreshed `offline-manifest.json`. The original unreferenced `nightingale.glb` and `cover.png` remain archival; the Hub downloads the compressed current cover and all existing runtime art and recordings.
+
 ## Licence
 
 The [MIT licence](LICENSE) covers this game's own source code only. The bird recordings and other third-party work keep their own licences, and some of the recordings are CC BY-SA: see [CREDITS.txt](CREDITS.txt).

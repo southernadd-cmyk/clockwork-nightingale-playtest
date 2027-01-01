@@ -1,0 +1,499 @@
+{
+  "schemaVersion": 1,
+  "gameId": "clockwork-nightingale",
+  "version": "f36510e9e5ca5b5f0711635204531f16fc7b969354cdf8bda8673eda5bdda8af",
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "CREDITS.txt",
+      "bytes": 9435,
+      "sha256": "dbc0b0561d3f090acff0edcf12fb854bf1f10a015dd71f8fd941da2f7e29949a"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1073,
+      "sha256": "4a97afb535d274d5ca81b8af1ab3c823161045a5ffda1f9062e432a228765fb4"
+    },
+    {
+      "path": "art/birds/blackbird.webp",
+      "bytes": 8270,
+      "sha256": "b1461988d71f0f7e49623cc65e8b68773b1617294dcc8c5fc3293a37e862ef2e"
+    },
+    {
+      "path": "art/birds/bluetit.webp",
+      "bytes": 8022,
+      "sha256": "cadcde23da8ea0a3c3fadd274279a95c654761728c57c9f4b2f9c3bd763820f7"
+    },
+    {
+      "path": "art/birds/chaffinch.webp",
+      "bytes": 8478,
+      "sha256": "0d385eb58c0e0e11a7816a4bc798f63abfb3338f402e101ea52f64d45f6045c9"
+    },
+    {
+      "path": "art/birds/dunnock.webp",
+      "bytes": 7310,
+      "sha256": "061fe704a61ab29aef64695eb0d68bf712fdeac7b7b0f68c7a9b6252bc227b87"
+    },
+    {
+      "path": "art/birds/goldfinch.webp",
+      "bytes": 8180,
+      "sha256": "3d24215b75087472f60d08f60a1679ba7bcb127ad34ba9f41b06455eb30b581b"
+    },
+    {
+      "path": "art/birds/greattit.webp",
+      "bytes": 7854,
+      "sha256": "c029000eaea5748fe58a7dbf2191fe9191b644172671c6011fc1fbbec59b43dc"
+    },
+    {
+      "path": "art/birds/greenfinch.webp",
+      "bytes": 8472,
+      "sha256": "8b373ad0408f590408a71de7ba01c0dba24d722695be8e0a15cc16c6de8b2d36"
+    },
+    {
+      "path": "art/birds/jackdaw.webp",
+      "bytes": 6712,
+      "sha256": "aec0e418cdba33da06e22fcc2e925a7e18322cefd4e2b62285045a355e2e0823"
+    },
+    {
+      "path": "art/birds/jay.webp",
+      "bytes": 8006,
+      "sha256": "2d5578de894b7f1e4c5d88e364e1255b6edd2871852d6fc438000ea61aba8ee9"
+    },
+    {
+      "path": "art/birds/magpie.webp",
+      "bytes": 6892,
+      "sha256": "3415591ef41fd8bf5ce160822c57c206508348f143de3fc9c3deb0961442318b"
+    },
+    {
+      "path": "art/birds/nightingale.webp",
+      "bytes": 9098,
+      "sha256": "47420c01d3f77176c54348b84ffe01d495f60e34775cccc0ab0a3afdfc72d95b"
+    },
+    {
+      "path": "art/birds/robin.webp",
+      "bytes": 9290,
+      "sha256": "0ad72aba1589f320ddec4f3f469f6af9a4f7365a55929e7c06a2950d1aa60bd4"
+    },
+    {
+      "path": "art/birds/sparrow.webp",
+      "bytes": 7778,
+      "sha256": "be4c8744afde521979bb0317fe25a2724c370b72e82944b8ec2a52869f0420a2"
+    },
+    {
+      "path": "art/birds/starling.webp",
+      "bytes": 9014,
+      "sha256": "6ee8fb8e8e2a56c3d62fe139da1deb75077732c4943eeb77bc9b5cad0847d97f"
+    },
+    {
+      "path": "art/birds/thrush.webp",
+      "bytes": 8168,
+      "sha256": "4cd7ac30616b7d2b98941b88bf495465ce7c7be3d57c74134f38ecb66a9fb2ee"
+    },
+    {
+      "path": "art/birds/woodpecker.webp",
+      "bytes": 8668,
+      "sha256": "02890b4f210f7a5be60455ecf0b1b6ded5ebc74a3c3f5d57f4646a0d0b4d9e7c"
+    },
+    {
+      "path": "art/birds/woodpigeon.webp",
+      "bytes": 6410,
+      "sha256": "959fca930f3a2af3f499b3c56a16b3b6bf03dd55df698a2bfe7570d7301e905e"
+    },
+    {
+      "path": "art/birds/wren.webp",
+      "bytes": 7742,
+      "sha256": "1c7e106a734d5dd85521c0446a5882761e83d027af9aa7780a2541cde658a4e3"
+    },
+    {
+      "path": "art/clockwork-bird.webp",
+      "bytes": 21752,
+      "sha256": "7acfd44196a98ee62b79aa42ada47874b6e62f62b08db4cb66f6071cc7273770"
+    },
+    {
+      "path": "art/perch/bluetit.webp",
+      "bytes": 16012,
+      "sha256": "4990c6996aa47716604dca7c29f486fdbef1bded63ce5fb037b709a3ddb4022d"
+    },
+    {
+      "path": "art/perch/chaffinch.webp",
+      "bytes": 15890,
+      "sha256": "d548fe82e6729a56a7f5d46ab458823f4a1d0277e58121903a3a9edf07f12948"
+    },
+    {
+      "path": "art/perch/dunnock.webp",
+      "bytes": 14752,
+      "sha256": "495b434629f04d2ec705711f59f1bc82651fe6cbf296c7bf963ec80343f4e6a6"
+    },
+    {
+      "path": "art/perch/greattit.webp",
+      "bytes": 15436,
+      "sha256": "dc4bacfcc8b80636aaf8872e8f8516ac0e606795b235ad9c3dde75e1f1b13318"
+    },
+    {
+      "path": "art/perch/jay.webp",
+      "bytes": 16172,
+      "sha256": "41ddcef1cb3ebb0633eae2da1198cf84231b78c67c0b0ce15d3ddafe596f351e"
+    },
+    {
+      "path": "art/perch/magpie.webp",
+      "bytes": 11172,
+      "sha256": "687273240a2190bc90a298b81ff81a09d244c007688a59287626dcf9981df9bd"
+    },
+    {
+      "path": "art/perch/starling.webp",
+      "bytes": 15776,
+      "sha256": "d83d61c758ee6d5fe50c93e6723b370a901580af927823cc7509fa1868c145c5"
+    },
+    {
+      "path": "art/perch/thrush.webp",
+      "bytes": 16028,
+      "sha256": "6fd12d4e01d3530dfd61c14aab4bbfd293c69fb37f57d6ec66505e22c9bdf8e1"
+    },
+    {
+      "path": "art/perch/woodpecker.webp",
+      "bytes": 15470,
+      "sha256": "a8cd277f8b1e1d4c18022d5908f5ba6e398ea9f1293c96ef50785ff3102e43e9"
+    },
+    {
+      "path": "art/perch/woodpigeon.webp",
+      "bytes": 16322,
+      "sha256": "7d0422aa381c6276164db5cb111eac383f0f9106d349ced0f32bbe26341e8331"
+    },
+    {
+      "path": "art/perch/wren.webp",
+      "bytes": 15140,
+      "sha256": "63ac839e55b983b5be21f2bb3c9f31ab500018423096f1437d35652fde2f1e35"
+    },
+    {
+      "path": "art/scenes/garden-1.webp",
+      "bytes": 235432,
+      "sha256": "15f7776cca256386ccbd0d0eb13fa5cce88d3aeae5063e38f1622ebfb359fcc1"
+    },
+    {
+      "path": "art/scenes/garden-2.webp",
+      "bytes": 238192,
+      "sha256": "5ddd85f46ce246bff64949a93a3c14cec92423ff9f618e32068612bd8758f488"
+    },
+    {
+      "path": "art/scenes/garden-3.webp",
+      "bytes": 233782,
+      "sha256": "3794f3b541b9ed036ba40409422079d632dc334c14967634307919f4de96c93c"
+    },
+    {
+      "path": "art/scenes/glass-1.webp",
+      "bytes": 234286,
+      "sha256": "ade8d3802191050bfd4b9e68903b26463d496ba5bcf3a6b61709e4eb3c74b032"
+    },
+    {
+      "path": "art/scenes/glass-2.webp",
+      "bytes": 213746,
+      "sha256": "9ca115211aeaaa3ccd01fe760b45e8ebec36ca98faf6927dd006dcd8381e22cc"
+    },
+    {
+      "path": "art/scenes/glass-3.webp",
+      "bytes": 240244,
+      "sha256": "ee8cefddc27d2a810b57a6eabb7f436d32e41316c48de2a1d833d1303faa4319"
+    },
+    {
+      "path": "art/scenes/glass-4.webp",
+      "bytes": 236336,
+      "sha256": "9c305903b83e6c36690a9be713e9ca5cc7be39df92e571eff8505c01c461d923"
+    },
+    {
+      "path": "art/scenes/glass-5.webp",
+      "bytes": 233630,
+      "sha256": "6cd0633438a01feb4eef59e555f9efff3cc01d4d5b402aa0baca6eb3ba98a075"
+    },
+    {
+      "path": "art/scenes/path-1.webp",
+      "bytes": 243956,
+      "sha256": "ec5511f3a4dcea4a9832779879938773952ab5f988cb5cd9baa70b11b351a70e"
+    },
+    {
+      "path": "art/scenes/path-2.webp",
+      "bytes": 236646,
+      "sha256": "65547feed236eba494ff697bf410cbdf763d2f9ca63904612ab699e662a01463"
+    },
+    {
+      "path": "art/scenes/path-3.webp",
+      "bytes": 233516,
+      "sha256": "576e34bad3c1e8cea0ecfcbcf19fef3b5e4dd9f33dd30dd074e493ba9dd3255c"
+    },
+    {
+      "path": "art/scenes/window-1.webp",
+      "bytes": 177428,
+      "sha256": "809dbe1a7afa477e4a62ef3fc237f9849cc40880d1f86d50af2985e3ebf27660"
+    },
+    {
+      "path": "art/scenes/window-2.webp",
+      "bytes": 187406,
+      "sha256": "a687035d099fee724cc9b646806e810b774dd0c11f3fa1e542c2b3fae2f3022f"
+    },
+    {
+      "path": "art/scenes/window-3.webp",
+      "bytes": 194726,
+      "sha256": "017cbf0f624f59b6af093f3e65dd98809800dad4a1fa94153c9547e09eaa621f"
+    },
+    {
+      "path": "art/scenes/window-4.webp",
+      "bytes": 181568,
+      "sha256": "1a48e16bfcbe080ff7370debb96b1aa36277ee10934e7ff1a4f7c6b2aa16ec30"
+    },
+    {
+      "path": "cover.webp",
+      "bytes": 132796,
+      "sha256": "114f1d10f2630796c68dc0f9307fdf45ea4e07d3ff81727a665d6f582b53f9f5"
+    },
+    {
+      "path": "engine.js",
+      "bytes": 800438,
+      "sha256": "6e4e8afd4e5a4b963b44f0d7bc3fc6090fb63391d76c6ca3675b1b5d436247e1"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 690,
+      "sha256": "043b364cba6d7b05f65d7dceba1599f3337b7492475d502b8670f2f7ac53ed81"
+    },
+    {
+      "path": "hub.config.json",
+      "bytes": 667,
+      "sha256": "c9c1ae029521391a64c7124a1c08f92cd458576a7b4e4ff4c009f6593883d7af"
+    },
+    {
+      "path": "index.html",
+      "bytes": 68636,
+      "sha256": "514837de356c079bfe52a6d4f0d7cc22c70037f0ee569deec0ac1b295cb56413"
+    },
+    {
+      "path": "nightingale-lite-v2.glb",
+      "bytes": 4613708,
+      "sha256": "907530b4b14c1588a5ed1c4b565c54cae4b14029cf73f44857c10e6e37027ef9"
+    },
+    {
+      "path": "nightingale-quick.v1.glb",
+      "bytes": 294188,
+      "sha256": "13e5e512571c31b24c33fbb15786cb4d254f89434dd874061f59e79817cc161a"
+    },
+    {
+      "path": "nightingale-song.flac",
+      "bytes": 84393,
+      "sha256": "024d949177105832340245756c62eb753386de56f75f27131e711685e92402e5"
+    },
+    {
+      "path": "nightingale-song.wav",
+      "bytes": 384092,
+      "sha256": "f3b61e278ad78e976c26ce6e241c64b75fe1730f5b8220c1adb10926b7e03ff4"
+    },
+    {
+      "path": "packs/CREDITS.txt",
+      "bytes": 150,
+      "sha256": "50fcfd90e56e841703e23b8ef66d3c37c6834944211d589faa9c0b21eaeb6eb9"
+    },
+    {
+      "path": "packs/blackbird.field.v1.mp3",
+      "bytes": 29988,
+      "sha256": "e99b4afbd9c0dbd7cd1ef46fb33c398a4a4d791af586868abb8c2fb3acefa158"
+    },
+    {
+      "path": "packs/blackbird.motion.v1.glb",
+      "bytes": 502700,
+      "sha256": "144e8f108d876fa1f7be013e2ec6e69b54981a111ea5cfe9aa6ce31830604ce1"
+    },
+    {
+      "path": "packs/bluetit.v1.bird",
+      "bytes": 120354,
+      "sha256": "ed6f2d3e70655ab09785a5597b086109bb3ad999c53f6ed0dfb1f785eb25f509"
+    },
+    {
+      "path": "packs/chaffinch.v1.bird",
+      "bytes": 21110,
+      "sha256": "42f9d5fb6fac2308139496ac43c607461a27d82b867c7e67367cfca911194334"
+    },
+    {
+      "path": "packs/dunnock.v1.bird",
+      "bytes": 147873,
+      "sha256": "57fc8c0e8e37640c948dce91f3484999f61ad3432ab558b18e9dca3c0ee98f50"
+    },
+    {
+      "path": "packs/goldfinch.v1.bird",
+      "bytes": 23603,
+      "sha256": "cee371dc3bb6b3aae900353b5bdcccd9d090661505ed72eaddac1c8b6410c2a7"
+    },
+    {
+      "path": "packs/greattit.v1.bird",
+      "bytes": 105954,
+      "sha256": "fc149f03f96022951849bf78c6164571081fc41fd1d80aa995871fe25683394b"
+    },
+    {
+      "path": "packs/greenfinch.v1.bird",
+      "bytes": 24183,
+      "sha256": "17d9ca763d84ae8bb7b191c30dc760c4741b7f7af51c0646d7b2874c27f384d6"
+    },
+    {
+      "path": "packs/jackdaw.v1.bird",
+      "bytes": 29750,
+      "sha256": "96b1ebbfb3b4adc65ef0caf6ad7c2f15f04b1a0fbc768d585afdeb5c33608020"
+    },
+    {
+      "path": "packs/jay.v1.bird",
+      "bytes": 8813,
+      "sha256": "80dcff1421ba2d839d6da7ebff28a363c44fb0d0d656f18be65d4ff567695e97"
+    },
+    {
+      "path": "packs/magpie.v1.bird",
+      "bytes": 34544,
+      "sha256": "0a2567e8eae2374d0c419a694d7570b0817cf91b1bf8149be956739e74ede6a5"
+    },
+    {
+      "path": "packs/robin.field.v1.mp3",
+      "bytes": 41076,
+      "sha256": "c24819f5e2c774666f641b52c26dd761b0d6527a9edd741ad77726194e525dd1"
+    },
+    {
+      "path": "packs/robin.motion.v1.glb",
+      "bytes": 529932,
+      "sha256": "bd91fee926ab54b500918032da3da301bea09a95a34e468b6a18492a22aa0e0d"
+    },
+    {
+      "path": "packs/sparrow.v1.bird",
+      "bytes": 27253,
+      "sha256": "4373695f9e06f6dafbd331c2e342f6942e403a09459b35dfcca3f1a4cd4d6bb3"
+    },
+    {
+      "path": "packs/starling.v1.bird",
+      "bytes": 192412,
+      "sha256": "61408efcf9ba0401f440f4d332d22f894e37ab7f4d5a5cfc5e1bf1a37336952c"
+    },
+    {
+      "path": "packs/thrush.v1.bird",
+      "bytes": 173156,
+      "sha256": "95e38bc6eaa5ea538213bb5de0f0a6ff30e6ca38b75cd4770cc55a4e85422ea6"
+    },
+    {
+      "path": "packs/woodpecker.v1.bird",
+      "bytes": 67613,
+      "sha256": "5d8d941286bf5786543b3d65aa8cee0285073aee0ca43090e995ff243ceb8b2d"
+    },
+    {
+      "path": "packs/woodpigeon.v1.bird",
+      "bytes": 128289,
+      "sha256": "fdd605d9dcfea4604e90cdd47717c2fc70cf76e55292ccb892f7168d68c81f40"
+    },
+    {
+      "path": "packs/wren.v1.bird",
+      "bytes": 39118,
+      "sha256": "0b08ccd560aa3f46add1206b1f66d38fb481854985af160f2d2977529b968f03"
+    },
+    {
+      "path": "stills/README.md",
+      "bytes": 397,
+      "sha256": "18461f4f0dd9f14b1c97beddd150174954d139d1e4b5d1f6ca00067c06de2bcf"
+    },
+    {
+      "path": "stills/blackbird.webp",
+      "bytes": 14744,
+      "sha256": "52c0fa2aff65a286e01e12575a575bb7a50903d1bc613fba0b77b98b2c7a9a8e"
+    },
+    {
+      "path": "stills/bluetit.webp",
+      "bytes": 15806,
+      "sha256": "02e6ae9639c8d29fd194e5377c02df53a2285cfad6a9008b97a858734c5cd0c4"
+    },
+    {
+      "path": "stills/chaffinch.webp",
+      "bytes": 15086,
+      "sha256": "5712a288cdabf03b1dd4d70d267e100e269a78e75c90123a7c21692cd45af4f2"
+    },
+    {
+      "path": "stills/dunnock.webp",
+      "bytes": 15074,
+      "sha256": "551e0e7a19271cb3f800231d474faeea4c7eeebf264ff45ec712cf8b586bb61b"
+    },
+    {
+      "path": "stills/empty.webp",
+      "bytes": 11108,
+      "sha256": "023e9083de20ebadff5171e75fff7638f483eeea1be9e19f29b6177811963bf3"
+    },
+    {
+      "path": "stills/goldfinch.webp",
+      "bytes": 15270,
+      "sha256": "11875f8f6993759ea85e77131d846090d6bc6303423a2e758c576658a29db1e5"
+    },
+    {
+      "path": "stills/greattit.webp",
+      "bytes": 15016,
+      "sha256": "212efa60abf9c2ee7791f806f63820a2714279403efcca8d53bb4f646a319e04"
+    },
+    {
+      "path": "stills/greenfinch.webp",
+      "bytes": 15498,
+      "sha256": "f30b1141f47ba362d0ea9fd6a54441730cfeddac352755121331d6d5de7e09a0"
+    },
+    {
+      "path": "stills/jackdaw.webp",
+      "bytes": 9638,
+      "sha256": "8b73748ed4864ad19429a57d368276dd0f0172b818a04c63168ebc4584646ca3"
+    },
+    {
+      "path": "stills/jay.webp",
+      "bytes": 12606,
+      "sha256": "2dae8f3af8c2a8409a89ae347074ffab68f4a0868a06115e5a3e554959ee9ab6"
+    },
+    {
+      "path": "stills/magpie.webp",
+      "bytes": 10134,
+      "sha256": "e74304022ae6ee8c90d9c8f3749de0c5785a31ffbc5fb59032b21097640c9a6b"
+    },
+    {
+      "path": "stills/nightingale.webp",
+      "bytes": 16326,
+      "sha256": "65a3dcbfe227568981260e05f500ee4a58a006151079b2287e7ac3452c86bdb5"
+    },
+    {
+      "path": "stills/robin.webp",
+      "bytes": 17536,
+      "sha256": "8239107723c29e7ae54f7992e095fc30b1d19d5829ea79cff0333f6644e43853"
+    },
+    {
+      "path": "stills/sparrow.webp",
+      "bytes": 14962,
+      "sha256": "ebfae5095ba02ec8a132cb543920edb5d2b73948970610d6283ad47f7c340589"
+    },
+    {
+      "path": "stills/starling.webp",
+      "bytes": 15182,
+      "sha256": "eba77a035e2575c225aec8367c996e5b4d7468bb5f5a0dbb173a47b55296fac7"
+    },
+    {
+      "path": "stills/thrush.webp",
+      "bytes": 14392,
+      "sha256": "2dbb35cb2d9a19c5d025495a21c54da68b9ff29f2c49d8e45931e29ad0188544"
+    },
+    {
+      "path": "stills/woodpecker.webp",
+      "bytes": 14756,
+      "sha256": "141259f96379e03d548c876061a727ccb10a46680278d226b01582c4ae781570"
+    },
+    {
+      "path": "stills/woodpigeon.webp",
+      "bytes": 9056,
+      "sha256": "777b21da5ef5b651d79c227b2e56062bd81868c9992b7ef6bbc8719101feb946"
+    },
+    {
+      "path": "stills/wren.webp",
+      "bytes": 15248,
+      "sha256": "f06e8bdda1f1a1b29784b3a3e3713c79e8ea9e07d3d9e97c87a83afdad74a426"
+    },
+    {
+      "path": "story.css",
+      "bytes": 19164,
+      "sha256": "33b992793dfc772286a0e9635655600040ac0d83f7376cb7838b818e9fbe2b74"
+    },
+    {
+      "path": "story.js",
+      "bytes": 37023,
+      "sha256": "de072ba6d14910ee48aa55a3c876770155ad30e44960126a2b940f5af74e3f10"
+    }
+  ],
+  "totalBytes": 12617189
+}
