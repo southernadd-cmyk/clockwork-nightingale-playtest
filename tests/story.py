@@ -125,7 +125,12 @@ WALK = """async songs=>{
   press('Listen at the window');
   need(d.querySelector('h2').textContent==='It listens','No ending');look('ending');
   press('Choose a chorus');look('shelf');
-  press('Chorus 24');press('Menu');look('pause');
+  press('Chorus 24');look('saved review');
+  const key=Object.keys(localStorage).find(k=>k.endsWith(':story-v3')),saved=localStorage.getItem(key);
+  need(d.querySelectorAll('.beat.full').length===d.querySelectorAll('.beat').length,'Saved score is not complete');
+  press('Listen to saved chorus');look('saved listening');await settle();look('saved review after playback');
+  need(localStorage.getItem(key)===saved,'Replay changed the story save');
+  press('Solve again');press('Menu');look('pause');
   return [...bad];
 }""" % CHECK
 
@@ -154,7 +159,12 @@ EXPERT_WALK = """async songs=>{
  }
  need(d.querySelector('header').textContent==='4 of 4 expert choruses sung','Wrong expert tally');
  need(localStorage.getItem(key)===before,'Expert play changed completed story save');
- press('Main menu');look('title after expert');need(d.querySelector('.line').textContent.includes('24 of 24'),'Story tally changed');
+ const saved=localStorage.getItem(key+':expert-v1');
+ press(songs[0].name);look('saved expert review');
+ press('Listen to saved chorus');look('saved expert listening');
+ press('Stop listening');look('saved expert stopped');
+ need(localStorage.getItem(key+':expert-v1')===saved,'Replay changed the expert save');
+ press('Back');press('Main menu');look('title after expert');need(d.querySelector('.line').textContent.includes('24 of 24'),'Story tally changed');
  return bad;
 }""" % CHECK
 
@@ -219,6 +229,9 @@ def switches(browser):
         choose(bird); choose('Beat ' + str(beat))
     sung(); choose('Next chorus')
     assert 'Chorus 3' in game.locator('#story header').inner_text()
+    choose('Menu');choose('Main menu');choose('Choose a chorus');choose('Chorus 1')
+    choose('Listen to saved chorus');choose('Stop listening');choose('Back');choose('Main menu');choose('Continue Story')
+    assert 'Chorus 3' in game.locator('#story header').inner_text()
     # One switch: the scan moves by itself, through birds and beats alike.
     page.evaluate("""localStorage.setItem('narbe-scan-settings',JSON.stringify({autoScan:true,scanInterval:1000}))""")
     page.reload()
@@ -232,6 +245,8 @@ def switches(browser):
     wait_for(bird); wait_for('Beat ' + str(beat))
     game.locator('#story button.out').wait_for()
     wait_for('Menu'); wait_for('Main menu')
+    wait_for('Choose a chorus');wait_for('Chorus 1');wait_for('Listen to saved chorus')
+    wait_for('Stop listening');wait_for('Back');wait_for('Main menu')
     wait_for('Expert choruses'); wait_for(EXPERTS[0]['name'])
     game.locator('#story button.out',has_text=first_bird).wait_for()
     bird, beat = EXPERTS[0]['right'][1]
@@ -358,6 +373,10 @@ def birds(browser):
     page.locator('#story button', has_text='Chorus 24').click()
     page.locator(canvas).evaluate("c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
     page.locator('#story .sky > img').first.wait_for()
+    # A solved score now opens the saved-performance view, not an empty puzzle.
+    page.locator('#story button', has_text='Listen to saved chorus').click()
+    page.locator('#story button', has_text='Stop listening').click()
+    page.locator('#story button', has_text='Solve again').click()
     play(SONGS[23])
     page.locator('#story button', has_text='Next').or_(page.locator('#story button', has_text='Hear it again')).first.wait_for()
     assert not errors, errors

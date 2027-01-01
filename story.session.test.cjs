@@ -35,7 +35,7 @@ hit('Menu');hit('Start again');assert.equal(board(),empty);
 console.log('Session OK')
 
 // Expert drafts, undo, completion and profile isolation never change the story save.
-const {experts,birds,solve}=require('./story.js');
+const {puzzles,experts,birds,solve}=require('./story.js');
 const storyBefore=store.get('A'),q=experts[0],answer=solve(q)[0],[[first,offset],...rest]=Object.entries(answer);
 function beat(n){const b=dom['.score'].children.find(c=>c.dataset?.note==='Beat '+(n+1));assert(b,'beat '+n);b.onclick()}
 load('A');hit('Expert choruses');hit(q.name);const expertEmpty=board();
@@ -49,5 +49,30 @@ for(const [b,o] of rest){hit(birds[b].name);beat(o);}
 const expertSave=JSON.parse(store.get('A:expert-v1'));
 assert.equal(expertSave.solved[0],true,'Completing the score saves before the performance');assert.equal(expertSave.drafts[0],undefined);
 assert.equal(store.get('A'),storyBefore);
-load('A');hit('Expert choruses');hit(q.name+' ✓');assert.equal(board(),expertEmpty);assert.equal(store.get('A'),storyBefore);
+assert.deepEqual(expertSave.archive[0],answer);
+const expertBefore=store.get('A:expert-v1'),expertFull=board();
+load('A');hit('Expert choruses');hit(q.name+' ✓ · Saved');assert.equal(board(),expertFull);
+hit('Listen to saved chorus');hit('Stop listening');assert.equal(board(),expertFull);
+assert.equal(store.get('A:expert-v1'),expertBefore);
+hit('Solve again');assert.equal(board(),expertEmpty);hit(birds[first].name);beat(offset);
+hit('Menu');hit('Main menu');hit('Expert choruses');hit(q.name+' ✓ · Saved');
+assert.equal(board(),expertFull);hit('Resume puzzle');assert.equal(board(),expertPlaced);
+assert.equal(store.get('A'),storyBefore);
 console.log('Expert session OK');
+
+// A different real solution, not a solver-generated replacement, is remembered.
+const alternatives=solve(puzzles[0],{},20);assert(alternatives.length>1);
+const actual=alternatives[1];load('C');hit('Start Story');
+for(const [b,o] of Object.entries(actual)){hit(birds[b].name);beat(o);}
+const fullBoard=board(),raw=store.get('C'),story=JSON.parse(raw);
+assert.deepEqual(story.archive[0],actual);assert.equal(story.solved[0],true);
+assert.equal(story.drafts[0],undefined);
+load('C');hit('Choose a chorus');hit('Chorus 1 ✓ · Saved');assert.equal(board(),fullBoard);
+hit('Listen to saved chorus');hit('Stop listening');hit('Back');hit('Main menu');
+assert.equal(store.get('C'),raw);hit('Continue Story');assert.equal(dom.header.textContent,'Chorus 2 of 24');
+const old={solved:[true],met:[],last:0,drafts:{}};
+for(const [key,data,label] of [['legacy',old,'Chorus 1 ✓'],['invalid',{...old,archive:{0:{unknown:0}}},'Chorus 1 ✓'],['unsolved',{...old,solved:[false],archive:{0:actual}},'Chorus 1']]){
+  store.set(key,JSON.stringify(data));load(key);hit('Choose a chorus');hit(label);assert.equal(board(),empty);
+}
+load('D');hit('Choose a chorus');hit('Chorus 1');assert.equal(board(),empty);
+console.log('Story archive, profile isolation and legacy saves OK');

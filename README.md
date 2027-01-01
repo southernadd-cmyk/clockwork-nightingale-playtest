@@ -20,18 +20,18 @@
 1. Choose **Start Story**, or use **Choose a chorus** to revisit a puzzle.
 2. Choose a bird and inspect its pattern of song and silence. Choose a legal beat for the bird to start singing. The numbered score shows the occupied and available beats. Each bird's pattern stays the same, and some beats are already occupied by the woodpigeon.
 3. Arrange the other birds so all beats are covered without overlap. You can move a bird again, send it away, ask for a hint or listen to the current chorus. Later gardens include spare birds and looping beats.
-4. Completing a chorus plays the arrangement using the real bird recordings and lets you progress towards the next part of the clockmaker's story. Finished choruses can be replayed.
+4. Completing a chorus plays the arrangement using the real bird recordings and lets you progress towards the next part of the clockmaker's story. Finished arrangements are remembered as you played them. Use **Choose a chorus**, choose one marked **Saved**, then **Listen to saved chorus** to hear your own finished score without solving it again. Listening does not advance the story or overwrite an unfinished replay. Older completed saves without the original arrangement retain their completion marks but need to be solved once more to record a performance.
 
 ## Expert choruses
 
-Optional **Expert choruses** on the main menu opens four 18-beat window puzzles: First light, After the rain, Tangled refrain and Before sunrise. Each mixes fixed woodpigeon beats, a different spare bird and a looping score. Every puzzle has one solver-verified solution that requires wrapping a song across beat 18 and beat 1. Hints, undo, cancellation and listening work as before. Expert completion and unfinished arrangements save separately for each player; they never change the original 24-chorus story, bird discoveries or ending.
+Optional **Expert choruses** on the main menu opens four 18-beat window puzzles: First light, After the rain, Tangled refrain and Before sunrise. Each mixes fixed woodpigeon beats, a different spare bird and a looping score. Every puzzle has one solver-verified solution that requires wrapping a song across beat 18 and beat 1. Hints, undo, cancellation and listening work as before. Expert completion, finished scores and unfinished arrangements save separately for each player; they never change the original 24-chorus story, bird discoveries or ending.
 
 ## Switch controls and accessibility
 
 - **One switch:** wait for the highlight, then press your switch to choose.
 - **Two switches:** Next switch moves the highlight; Select switch chooses. Use the Hub's manual scan setting for this mode.
 - Settings offers sound, optional spoken labels/information, scan speed and scanning. When embedded, the game receives shared Hub scan, speech and display settings, including reduced motion. The visual beat patterns and written hints are available without birdsong audio; playing a chorus does not require any timed input.
-- The Hub manifest opts in to player-specific local saves. Each chorus remembers its unfinished arrangement and one undo alongside solved choruses, encountered birds and the last selection. Cancel move puts a lifted bird back. The puzzle menu offers **Undo last move** and **Start again**. Standalone saves remain separate from Hub-profile records. Use **Continue Story** to return to a saved chorus and **Exit to Hub** from the main menu when embedded.
+- The Hub manifest opts in to player-specific local saves. Each chorus remembers its unfinished arrangement and one undo alongside solved choruses, saved performances, encountered birds and the last selection. Cancel move puts a lifted bird back. The puzzle menu offers **Undo last move** and **Start again**. Standalone saves remain separate from Hub-profile records. Use **Continue Story** to return to a saved chorus and **Exit to Hub** from the main menu when embedded.
 - Browser input/audio simulation is not proof of physical-switch or real-audio accessibility. See the [Hub accessibility guide](https://github.com/southernadd-cmyk/switch/blob/main/accessibility.md) for setup and testing criteria.
 
 ## Development
