@@ -85,4 +85,60 @@ for(const p of experts){
   console.log(p.name+': unique solution; '+(rate*100).toFixed(3)+'% random success');
 }
 assert.equal(omitted.size,experts.length,'Every expert chorus has a different spare bird');
+// Strong hints are read-only and agree with the complete, independently
+// enumerated solution set for every subset of a legal answer, and every
+// locally legal first move (including dead starts). They never return a
+// start position or a full solution to the player.
+const {reasoning}=require('./story.js');
+let checks=0,filtered=0,commonGaps=0,partialFits=0,multiDead=0;
+for(const p of [...puzzles,...experts]){
+  const answers=solve(p,{},100);
+  assert(answers.length<100,'Test must enumerate all completions');
+  const states=new Map(), add=at=>states.set(p.birds.map(b=>at[b]??'-').join(),at);
+  for(const answer of answers){
+    const entries=Object.entries(answer);
+    for(let mask=0;mask<2**entries.length;mask++)add(Object.fromEntries(entries.filter((_,i)=>mask&(1<<i))));
+  }
+  for(const b of p.birds)for(const o of spots(p,{},b)){
+    const at={[b]:o};add(at);
+    for(const c of p.birds)if(c!==b)for(const co of spots(p,at,c))add({...at,[c]:co});
+  }
+  for(const at of states.values()){
+    const before=JSON.stringify(at),hint=reasoning(p,at),beat=strip(p,at).indexOf(null);
+    const compatible=a=>Object.entries(at).every(([b,o])=>a[b]===o);
+    const remaining=answers.filter(compatible);
+    assert.equal(JSON.stringify(at),before,'Hint mutated the player score');
+    if(beat<0){assert.deepEqual(hint,{beat:-1,options:[]});continue;}
+    if(!remaining.length){
+      assert(p.birds.includes(hint.move)&&at[hint.move]!==undefined,'Hint points at an unplaced bird');
+      const partial={...at};delete partial[hint.move];
+      assert.equal(hint.recoverable,answers.some(a=>Object.entries(partial).every(([b,o])=>a[b]===o)));
+      if(!hint.recoverable)multiDead++;
+    }else{
+      assert.equal(hint.beat,beat);
+      assert.deepEqual(hint.options.map(o=>o.bird),advice(p,at).able);
+      for(const o of hint.options){
+        assert.deepEqual(Object.keys(o).sort(),['bird','fits','gap','viable']);
+        const placements=spots(p,at,o.bird).filter(n=>sung(p,o.bird,n).includes(beat));
+        const good=placements.filter(n=>remaining.some(a=>a[o.bird]===n));
+        assert.equal(o.fits,placements.length);
+        assert.equal(o.viable,good.length);
+        if(!o.viable)filtered++;
+        if(o.viable&&o.viable<o.fits)partialFits++;
+        if(o.gap!==null){
+          commonGaps++;
+          for(const n of placements.filter(n=>!good.includes(n))){
+            const next={...at,[o.bird]:n};
+            assert.equal(strip(p,next)[o.gap],null);
+            assert(!p.birds.some(b=>next[b]===undefined&&spots(p,next,b).some(k=>sung(p,b,k).includes(o.gap))));
+          }
+        }
+      }
+      assert(hint.options.some(o=>o.viable),'Solvable score was given no viable bird');
+    }
+    checks++;
+  }
+}
+assert(filtered&&commonGaps&&partialFits&&multiDead,'Strong hint coverage must include rejected birds, specific gaps, mixed starts and multi-move dead ends');
+console.log('Stronger hint:',checks,'legal partial states; rejected birds',filtered,'specific gaps',commonGaps,'mixed starts',partialFits,'multi-move dead ends',multiDead);
 require('./story.session.test.cjs');
