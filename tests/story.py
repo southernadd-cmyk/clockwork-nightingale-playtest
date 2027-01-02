@@ -78,6 +78,15 @@ WALK = """async songs=>{
   const check=%s, d=document.querySelector('#story'), bad=new Set();
   const look=where=>{for(const x of check())bad.add(where+': '+x);};
   const line=()=>d.querySelector('.line').textContent;
+  const stronger=where=>{
+    const before=JSON.stringify(localStorage),board=d.querySelector('.score').getAttribute('aria-label'),choices=d.querySelectorAll('button').length;
+    need(d.querySelector('button.utility.scanned')?.textContent==='Stronger hint'||[...d.querySelectorAll('button')].some(b=>b.textContent==='Stronger hint'),'No optional stronger hint');
+    press('Stronger hint');look(where+' reasoning');
+    need(JSON.stringify(localStorage)===before,'Hint changed saves');
+    need(d.querySelector('.score').getAttribute('aria-label')===board,'Hint changed score');
+    need(d.querySelectorAll('button').length===choices,'Hint changed routine scan stops');
+    need(line().includes('complete chorus')||line().includes('No chorus can finish'),'Wrong stronger hint text');
+  };
   const press=label=>{
     const b=[...d.querySelectorAll('button')].find(b=>(b.dataset.note||b.textContent).startsWith(label));
     if(!b)throw Error('No '+label+' in '+d.innerText);b.click();
@@ -108,12 +117,12 @@ WALK = """async songs=>{
     }
     if(song.wrong){
       const [bird,at]=song.wrong;press(bird);look(n+' placing');beat(at);
-      press('Hint');look(n+' hint');need(line()==='The '+bird.toLowerCase()+' cannot stay where it is. Something else needs that room.','Bad hint');
+      press('Hint');look(n+' hint');need(line()==='The '+bird.toLowerCase()+' cannot stay where it is. Something else needs that room.','Bad hint');stronger(n+' wrong');
       press(bird);press('Send it away');
       need(![...d.querySelectorAll('button.out')].length,'The bird did not leave');
     }
     for(const [bird,at] of song.right){
-      press('Hint');look(n+' hint');need(line().startsWith('Look at beat'),'Bad hint');
+      press('Hint');look(n+' hint');need(line().startsWith('Look at beat'),'Bad hint');stronger(n+' '+bird);
       press(bird);look(n+' placing '+bird);need(n<19||line().endsWith('carries on from beat 1.'),'The loop is not explained');beat(at);look(n+' '+bird);
     }
     need(line()==='Every beat is filled.','Not solved');
@@ -149,8 +158,9 @@ EXPERT_WALK = """async songs=>{
   need(d.querySelectorAll('.beat').length===18,'Wrong score');
   const [bird,at]=song.wrong;press(bird);beat(at);press('Hint');look(song.name+' wrong hint');
   need(d.querySelector('.line').textContent.includes('cannot stay where it is'),'Bad expert hint');
+  const draft=JSON.stringify(localStorage);press('Stronger hint');look(song.name+' wrong reasoning');need(JSON.stringify(localStorage)===draft,'Hint changed expert draft');
   press(bird);press('Send it away');
-  for(const [bird,at] of song.right){press(bird);look(song.name+' '+bird);beat(at);}
+  for(const [bird,at] of song.right){const before=JSON.stringify(localStorage),rail=d.querySelector('.score').getAttribute('aria-label'),stops=d.querySelectorAll('button').length;press('Hint');press('Stronger hint');look(song.name+' reasoning '+bird);need(JSON.stringify(localStorage)===before&&d.querySelector('.score').getAttribute('aria-label')===rail&&d.querySelectorAll('button').length===stops,'Hint changed expert progress or stops');press(bird);look(song.name+' '+bird);beat(at);}
   const save=JSON.parse(localStorage.getItem(key+':expert-v1'));
   need(save.solved[i]===true,'Expert not saved before performance');
   for(let t=0;d.querySelector('.listening');t++){if(t>1000)throw Error('Performance stuck');await new Promise(r=>setTimeout(r,200));}
@@ -213,6 +223,8 @@ def switches(browser):
         raise AssertionError('Could not reach ' + label)
     choose('Expert choruses')
     choose(EXPERTS[0]['name'])
+    choose('Hint'); choose('Stronger hint')
+    assert 'complete chorus' in game.locator('#story .line').inner_text()
     first_bird, first_beat = EXPERTS[0]['right'][0]
     choose(first_bird); choose('Beat ' + str(first_beat))
     game.locator('#story button.out').wait_for()
@@ -241,6 +253,8 @@ def switches(browser):
         game.locator(f'#story .scanned[data-note^="{label}"]').or_(game.locator('#story .scanned').filter(has_text=label)).first.wait_for()
         key('Enter')                        # the game ignores a second press within 50 ms
     wait_for('Continue Story')
+    wait_for('Hint');wait_for('Stronger hint')
+    assert 'complete chorus' in game.locator('#story .line').inner_text()
     bird, beat = SONGS[2]['right'][0]
     wait_for(bird); wait_for('Beat ' + str(beat))
     game.locator('#story button.out').wait_for()

@@ -97,6 +97,38 @@ const DawnChorus = (() => {
     const answer=solve(p)[0];
     return {move:placed.find(b=>solve(p,without(b)).length)||placed.find(b=>at[b]!==answer[b])};
   }
+  // The stronger hint only tests continuations of the first empty beat.
+  // Keep every legal start available on the board; never return or place a
+  // solution. A failed start can leave a particular beat with no available
+  // song, or the remaining songs may simply not fit together.
+  function reasoning(p,at){
+    const beat=strip(p,at).indexOf(null);
+    if(beat<0)return {beat,options:[]};
+    if(!solve(p,at).length){
+      const {move}=advice(p,at),remaining={...at};delete remaining[move];
+      return {move,recoverable:!!move&&solve(p,remaining).length>0};
+    }
+    const uncovered=partial=>{
+      const cells=strip(p,partial),cover=new Set();
+      for(const b of p.birds)if(partial[b]===undefined)
+        for(const o of spots(p,partial,b))for(const i of sung(p,b,o))cover.add(i);
+      return cells.flatMap((b,i)=>!b&&!cover.has(i)?[i]:[]);
+    };
+    const options=[];
+    for(const b of p.birds)if(at[b]===undefined){
+      const fits=spots(p,at,b).filter(o=>sung(p,b,o).includes(beat));
+      if(!fits.length)continue;
+      let viable=0,gap=null;
+      for(const o of fits){
+        const next={...at,[b]:o};
+        if(solve(p,next).length){viable++;continue;}
+        const missing=uncovered(next);
+        gap=gap===null?missing:gap.filter(i=>missing.includes(i));
+      }
+      options.push({bird:b,fits:fits.length,viable,gap:gap?.[0]??null});
+    }
+    return {beat,options};
+  }
   // Restore legal moves, including dead ends that the player may want to undo.
   function validate(p,raw){
     if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
@@ -113,7 +145,7 @@ const DawnChorus = (() => {
     const at=validate(p,raw);
     return at&&full(p,at)&&p.birds.length-Object.keys(at).length===p.spare?at:null;
   };
-  return {birds,places,puzzles,experts,sung,strip,spots,full,solve,advice,restore,restoreComplete};
+  return {birds,places,puzzles,experts,sung,strip,spots,full,solve,advice,reasoning,restore,restoreComplete};
 })();
 if(typeof module!=='undefined')module.exports=DawnChorus;
 
@@ -223,7 +255,7 @@ function makeRoost({Scene,Camera,Sky,Sun,Geometry,Attribute,Mesh,Material,render
 }
 
 function mountStory({roost,host,release,record,still,showBird,settings,quit,key,say,focus,hear,stop,recordings,offlineVoiceNotice=()=>''}) {
-  const {birds,places,puzzles,experts,sung,strip,spots,full,advice}=DawnChorus, BEAT=400;
+  const {birds,places,puzzles,experts,sung,strip,spots,full,advice,reasoning}=DawnChorus, BEAT=400;
   const collection=document.querySelector('main.wrap');
   const stage=document.createElement('main');
   stage.id='story';stage.hidden=true;stage.tabIndex=-1;
@@ -424,16 +456,17 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
     ready(draft?state():p.n===0?places[p.place].idea:i===3?'The woodpigeon has already started, and will not move. Fill every empty beat around it.'
       :state()+(p.round?' The beats go round in a loop: after beat '+p.beats+' comes beat 1.':''));
   }
-  function ready(line=state()){
+  function ready(line=state(),more=false){
     run++;stop();held=null;board(line);score();get('footer').replaceChildren();
     // Waiting birds stay first so a player can keep placing birds with fewer
     // scan steps; the highlight resets to the next waiting bird after a move.
     for(const b of [...loose(),...p.birds.filter(b=>at[b]!==undefined)])
       button(birds[b].name,()=>lift(b),{bird:b,rule:at[b]===undefined?'Waiting':'Comes in on '+(at[b]+1)});
     button('Listen',()=>chorus(false),{small:true});
-    button('Hint',hint,{small:true});
+    const hintButton=button(more?'Stronger hint':'Hint',more?strongerHint:hint,{small:true});
     button('Menu',pause,{small:true});
-    finish(line,get('footer').firstChild);
+    // The gentle hint offers a deliberate second choice at the same scan stop.
+    finish(line,more?hintButton:get('footer').firstChild);
   }
   function remember(undo){
     activeDrafts()[index]={at:{...at},undo};
@@ -534,10 +567,27 @@ function mountStory({roost,host,release,record,still,showBird,settings,quit,key,
   }
   function hint(){
     const {beat,able,move}=advice(p,at);
-    if(move)return ready('The '+low(move)+' cannot stay where it is. Something else needs that room.');
+    if(move)return ready('The '+low(move)+' cannot stay where it is. Something else needs that room.',true);
     const names=able.map(b=>'the '+low(b));
     ready('Look at beat '+(beat+1)+'. '+(able.length===1?'Only '+names[0]+' can fill it.'
-      :names.slice(0,-1).join(', ').replace(/^t/,'T')+' or '+names.at(-1)+' could fill it. Who leaves room for the rest?'));
+      :names.slice(0,-1).join(', ').replace(/^t/,'T')+' or '+names.at(-1)+' could fill it. Who leaves room for the rest?'),true);
+  }
+  function strongerHint(){
+    const {beat,options,move,recoverable}=reasoning(p,at);
+    if(move)return ready(recoverable
+      ?'No chorus can finish as it stands. Taking the '+low(move)+' out leaves a possible finish.'
+      :'No chorus can finish as it stands. Try moving the '+low(move)+'; more than one bird may need to move.');
+    if(beat<0)return ready('Every beat is filled.');
+    const viable=options.filter(o=>o.viable),rejected=options.filter(o=>!o.viable);
+    const names=viable.map(o=>'the '+low(o.bird));
+    let line='Beat '+(beat+1)+': '+(names.length===1?'only '+names[0]:names.slice(0,-1).join(', ')+' or '+names.at(-1))+' can lead to a complete chorus.';
+    // Give one specific, sound reason when a rejected bird always leaves
+    // the same gap; otherwise explain the whole-score constraint.
+    const blocked=rejected.find(o=>o.gap!==null);
+    if(blocked)line+=' The '+low(blocked.bird)+' leaves beat '+(blocked.gap+1)+' impossible to fill.';
+    else if(rejected.length)line+=' Other fits leave beats that cannot all be filled.';
+    if(viable.some(o=>o.viable<o.fits))line+=' Some starts still lead to a dead end.';
+    ready(line);
   }
   function forward(){
     if(expertMode)return expertShelf();

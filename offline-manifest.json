@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gameId": "clockwork-nightingale",
-  "version": "f36510e9e5ca5b5f0711635204531f16fc7b969354cdf8bda8673eda5bdda8af",
+  "version": "6dafc685cce0c68fd35c86d91589ca3328e567e490e537537be17967fa473153",
   "entry": "index.html",
   "files": [
     {
@@ -491,9 +491,9 @@
     },
     {
       "path": "story.js",
-      "bytes": 37023,
-      "sha256": "de072ba6d14910ee48aa55a3c876770155ad30e44960126a2b940f5af74e3f10"
+      "bytes": 39792,
+      "sha256": "d25293b34ee7798d6fcc5c30e828fe947bcd2ce7172a7522b7815c23d94a798e"
     }
   ],
-  "totalBytes": 12617189
+  "totalBytes": 12619958
 }
